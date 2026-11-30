@@ -33,7 +33,7 @@ export default async function(){
     const index=monthly.findIndex(list=>list.some(e=>e.src==='prepay')&&list.some(e=>e.src==='payment'));
     return {
       nextLabel:withPrepay?.cells[0].textContent,
-      actual:without&&[without.cells[index+1].textContent,without.lastElementChild.textContent,withPrepay.lastElementChild.textContent],
+      actual:without&&[without.cells[index+1].textContent,without.querySelector('.fin-tot').textContent,withPrepay.querySelector('.fin-tot').textContent],
       expected:index>=0&&[total(monthly[index],'payment'),total(events,'payment'),total(events,'payment','prepay')]
     };
   });
