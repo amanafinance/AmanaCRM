@@ -81,18 +81,35 @@ export default async function(){
   await p.click('#cfOk');
 
   await p.setViewportSize({width:320,height:844});
+  const phoneActions=await p.evaluate(()=>{
+    goBase('people');
+    const people=document.getElementById('page-people');
+    const [filter,view]=people.querySelectorAll('.mobile-filter-btn');
+    const fullWidth=page=>{
+      const bar=page.querySelector('.pa');
+      return Math.abs(bar.querySelector('.bg').getBoundingClientRect().width-bar.clientWidth)<2;
+    };
+    const clientsFit=fullWidth(people)&&view.textContent==='Вид карточки'&&
+      filter.getBoundingClientRect().top===view.getBoundingClientRect().top&&view.getBoundingClientRect().right<=320;
+    goBase('clients');
+    const deals=document.getElementById('page-clients');
+    return {clientsFit,dealsFit:fullWidth(deals)&&!deals.querySelector('.xl-btn').getClientRects().length};
+  });
+  check('на телефоне кнопки создания на всю ширину, «Вид карточки» рядом с фильтром клиентов',
+    phoneActions.clientsFit&&phoneActions.dealsFit,phoneActions);
   await p.evaluate(()=>goBase('reminders'));
   const reminderScroll=await p.evaluate(async()=>{
     const page=document.getElementById('page-reminders');
     const list=page.querySelector('.tbl-wrap');
     window.scrollTo(0,list.getBoundingClientRect().top+window.scrollY+100);
     await new Promise(requestAnimationFrame);
-    const result={y:window.scrollY,heading:page.querySelector('h1').getBoundingClientRect().bottom,overflow:getComputedStyle(list).overflowY};
+    const result={y:window.scrollY,heading:page.querySelector('h1').getBoundingClientRect().bottom,
+      overflow:getComputedStyle(list).overflowY,search:page.querySelector('.quick-find').getBoundingClientRect().top};
     window.scrollTo(0,0);
     return result;
   });
   check('на телефоне контроль платежей прокручивается всей страницей',
-    reminderScroll.y>100 && reminderScroll.heading<0 && reminderScroll.overflow==='visible',reminderScroll);
+    reminderScroll.y>100 && reminderScroll.heading<0 && reminderScroll.overflow==='visible'&&Math.abs(reminderScroll.search)<2,reminderScroll);
   const card=p.locator('.rem-mob .mcard').first();
   check('на 320 все действия платежа помещаются в карточку',await card.evaluate(el=>{
     const end=el.getBoundingClientRect().right;
@@ -106,6 +123,56 @@ export default async function(){
   await p.click('#mpFill');
   check('сумму можно подставить и отредактировать',Number((await p.inputValue('#mpAmt')).replace(/\s/g,''))>0 && await p.locator('#mpAmt').isEditable());
   await p.evaluate(()=>closeM('mPay'));
+
+  const fixture=await p.evaluate(()=>{
+    const offset=days=>{const d=today();d.setDate(d.getDate()+days);return d;};
+    const original=offset(-20),deferred=offset(-8),upcoming=offset(4);
+    const contract={id:'paymentfilterfixture',name:'Учебный плательщик',phones:['89990003456'],contractId:'TEST-84',
+      date:fmtD(offset(-45)),price:25000,cost:18000,prepay:0,months:2,
+      'размер1':15000,'дата1':fmtD(original),'размер2':10000,'дата2':fmtD(upcoming),
+      defer:{1:{date:dayKey(deferred)}}};
+    S.clients=[...S.clients,contract];
+    S.payments=[...S.payments,{id:'partialfilterfixture',clientId:contract.id,type:'payment',amount:4000,date:offset(-2)}];
+    renderReminders();
+    return {original:dayKey(original),deferred:dayKey(deferred)};
+  });
+  const remCards=p.locator('#remContent .rem-mob .mcard');
+  for(const query of ['Учебный плательщик','+7 (999) 000-34-56','TEST-84']){
+    await p.fill('#remFind',query);
+    check('контроль платежей: поиск '+query+' находит оба платежа одной сделки',
+      await remCards.count()===2 && (await remCards.allTextContents()).every(text=>text.includes('Учебный плательщик')));
+  }
+  const openFilters=()=>p.locator('#page-reminders .rem-filter-btn').click();
+  const filters=p.locator('#mfOver');
+  const setBound=(name,value)=>filters.locator('input[name="'+name+'"]').fill(value);
+  const applyFilters=()=>filters.getByRole('button',{name:'Применить'}).click();
+  await openFilters();
+  await setBound('date_from',fixture.deferred);
+  await setBound('date_to',fixture.deferred);
+  await setBound('amount_from','11000');
+  await setBound('amount_to','11000');
+  await setBound('days_from','7');
+  await setBound('days_to','9');
+  await applyFilters();
+  check('фильтры платежей используют дату отсрочки, оставшуюся сумму и дни просрочки',
+    await remCards.count()===1&&(await remCards.first().textContent()).includes('отсрочка до')&&
+    (await p.locator('#mfBadgePayments').textContent())==='3');
+  await p.locator('#remTabs').getByRole('button',{name:/^Частично оплаченные/}).click();
+  check('фильтры работают вместе с вкладкой частичных оплат',await remCards.count()===1);
+  await p.locator('#remTabs').getByRole('button',{name:/^Все/}).click();
+  await openFilters();
+  await setBound('date_from',fixture.original);
+  await setBound('date_to',fixture.original);
+  await applyFilters();
+  check('перенесённый платёж исключён из фильтра по исходной дате',await remCards.count()===0);
+  await openFilters();
+  await filters.getByRole('button',{name:'Сбросить'}).click();
+  check('сброс условий сохраняет поиск',await remCards.count()===2&&await p.inputValue('#remFind')==='TEST-84'&&!(await p.locator('#mfBadgePayments').isVisible()));
+  await p.evaluate(()=>{
+    S.clients=S.clients.filter(c=>c.id!=='paymentfilterfixture');
+    S.payments=S.payments.filter(pay=>pay.id!=='partialfilterfixture');
+    clearListSearch('remFind');
+  });
 
   await p.evaluate(()=>openContract('c0'));
   await p.evaluate(()=>previewContract());
