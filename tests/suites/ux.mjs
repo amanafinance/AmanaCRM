@@ -85,17 +85,19 @@ export default async function(){
     goBase('people');
     const people=document.getElementById('page-people');
     const [filter,view]=people.querySelectorAll('.mobile-filter-btn');
+    const tabs=people.querySelector('#pplTabs').getBoundingClientRect();
     const fullWidth=page=>{
       const bar=page.querySelector('.pa');
       return Math.abs(bar.querySelector('.bg').getBoundingClientRect().width-bar.clientWidth)<2;
     };
     const clientsFit=fullWidth(people)&&view.textContent==='Вид карточки'&&
+      filter.getBoundingClientRect().top>=tabs.bottom&&
       filter.getBoundingClientRect().top===view.getBoundingClientRect().top&&view.getBoundingClientRect().right<=320;
     goBase('clients');
     const deals=document.getElementById('page-clients');
     return {clientsFit,dealsFit:fullWidth(deals)&&!deals.querySelector('.xl-btn').getClientRects().length};
   });
-  check('на телефоне кнопки создания на всю ширину, «Вид карточки» рядом с фильтром клиентов',
+  check('на телефоне кнопки создания на всю ширину, фильтр и вид карточки клиентов под вкладками',
     phoneActions.clientsFit&&phoneActions.dealsFit,phoneActions);
   await p.evaluate(()=>goBase('reminders'));
   const reminderScroll=await p.evaluate(async()=>{
