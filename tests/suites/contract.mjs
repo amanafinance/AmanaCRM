@@ -8,8 +8,8 @@ export default async function(){
  const waNumbers=['70000000101','70000000102'];
  const mobiles=await p.evaluate(numbers=>{
   goTo('settings');
-  S.persons=S.persons.map(person=>person.id==='P0'?{...person,whatsapp:numbers[0]}:
-    person.id==='P1'?{...person,whatsapp:numbers[1]}:person);
+  S.persons=S.persons.map(person=>person.id==='P0'?{...person,whatsapp:'8'+numbers[0].slice(1)}:
+    person.id==='P1'?{...person,whatsapp:'+'+numbers[1]}:person);
   openContract('c0');
   return [S.persons.find(person=>person.id==='P0').phones[0],S.persons.find(person=>person.id==='P1').phones[0]];
  },waNumbers);

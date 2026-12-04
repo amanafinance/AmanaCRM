@@ -2725,9 +2725,20 @@ function renderDetail(c){
   // Данные клиента и поручителя
   const _pi=personIndex(),_pl=(n,k)=>'<a href="#" class="plink" onclick="event.preventDefault();openPerson(\''+encodeURIComponent(k||'')+'\')">'+esc(n)+'</a>';
   const contact=c.clientPid&&pMaps().byId.get(c.clientPid);
-  const clientCard='<div class="card"><div class="ct">Данные клиента</div><div class="ig2"><div class="ii"><div class="il">ФИО</div><div class="iv">'+_pl(c.name||'—',dealClientKey(c))+'</div></div><div class="ii"><div class="il">Телефоны</div><div class="iv">'+ph+'</div></div><div class="ii" style="grid-column:1/-1"><div class="il">Номер WhatsApp</div><div class="iv">'+esc(fmtPhone(dealWhatsApp(c))||'—')+'</div></div><div class="ii"><div class="il">Фактический адрес</div><div class="iv">'+esc(contact&&contact.actualAddr||'—')+'</div></div><div class="ii"><div class="il">Адрес по прописке</div><div class="iv">'+esc(c.addr||'—')+'</div></div></div></div>';
+  const clientCard='<div class="card"><div class="ct">Данные клиента</div><div class="ig2"><div class="ii"><div class="il">ФИО</div><div class="iv">'+_pl(c.name||'—',dealClientKey(c))+'</div></div><div class="ii"><div class="il">Телефоны</div><div class="iv">'+ph+'</div></div><div class="ii" style="grid-column:1/-1"><div class="il">Номер WhatsApp</div><div class="iv">'+esc(fmtWhatsAppNumber(dealWhatsApp(c))||'—')+'</div></div><div class="ii"><div class="il">Фактический адрес</div><div class="iv">'+esc(contact&&contact.actualAddr||'—')+'</div></div><div class="ii"><div class="il">Адрес по прописке</div><div class="iv">'+esc(c.addr||'—')+'</div></div></div></div>';
   const _gs=dealGuarantorRefs(c);
-  const guarantorCard='<div class="card"><div class="ct">'+(_gs.length>1?'Поручители':'Поручитель')+'</div>'+(_gs.length?_gs.map((g,i)=>{const n=g.name,p=_pi.get(refKey(g.name,g.pid))||{phones:[],addr:''};return'<div class="ig2"'+(i?' style="margin-top:10px;padding-top:10px;border-top:1px solid var(--brd2)"':'')+'><div class="ii"><div class="il">ФИО</div><div class="iv">'+_pl(n,refKey(g.name,g.pid))+'</div></div><div class="ii"><div class="il">Телефоны</div><div class="iv">'+(p.phones.map(fmtPhone).filter(Boolean).join(', ')||'—')+'</div></div><div class="ii" style="grid-column:1/-1"><div class="il">Адрес</div><div class="iv">'+esc(p.addr||'—')+'</div></div></div>';}).join(''):'<div class="inv-muted">Нет</div>')+'</div>';
+  const guarantorCard='<div class="card"><div class="ct">'+(_gs.length>1?'Поручители':'Поручитель')+'</div>'+
+    (_gs.length?_gs.map((g,i)=>{
+      const key=refKey(g.name,g.pid),p=_pi.get(key)||{phones:[]};
+      const phones=p.phones.map(fmtPhone).filter(Boolean).join(', ');
+      return `<div class="ig2"${i?' style="margin-top:10px;padding-top:10px;border-top:1px solid var(--brd2)"':''}>
+        <div class="ii"><div class="il">ФИО</div><div class="iv">${_pl(g.name,key)}</div></div>
+        <div class="ii"><div class="il">Телефоны</div><div class="iv">${esc(phones||'—')}</div></div>
+        <div class="ii" style="grid-column:1/-1"><div class="il">Номер WhatsApp</div><div class="iv">${esc(fmtWhatsAppNumber(p.whatsapp)||'—')}</div></div>
+        <div class="ii"><div class="il">Фактический адрес</div><div class="iv">${esc(p.actualAddr||'—')}</div></div>
+        <div class="ii"><div class="il">Адрес по прописке</div><div class="iv">${esc(p.addr||'—')}</div></div>
+      </div>`;
+    }).join(''):'<div class="inv-muted">Нет</div>')+'</div>';
   // Товар и финансы
   const itemCard='<div class="card"><div class="ct">Товар</div><div class="ig2"><div class="ii"><div class="il">Товар</div><div class="iv">'+esc(c.product||'—')+'</div></div><div class="ii"><div class="il">Поставщик</div><div class="iv">'+esc(c.partner||'—')+(dealPartnerPhone(c)?'<div style="font-size:var(--fs-xs);color:var(--t2);font-weight:400">'+esc(fmtPhone(dealPartnerPhone(c))||dealPartnerPhone(c))+'</div>':'')+'</div></div><div class="ii"><div class="il">Цена продажи</div><div class="iv">'+fmt(pr)+' ₽</div></div><div class="ii"><div class="il">Предоплата</div><div class="iv">'+fmt(c.prepay)+' ₽</div></div><div class="ii"><div class="il">Себестоимость</div><div class="iv">'+(co?fmt(co)+' ₽':'—')+'</div></div><div class="ii"><div class="il">Закупка товара</div><div class="iv" style="font-size:var(--fs-sm)">'+purchaseInfo(c)+'</div></div><div class="ii"><div class="il">Маржа (ожидаемая)</div><div class="iv '+(co?'cg':'')+'">'+(co?fmt(mg)+' ₽':'—')+'</div></div>'+(()=>{const g=dealMarginGot(c);return'<div class="ii" style="grid-column:1"><div class="il">Маржа (фактическая)</div><div class="iv '+(g===null?'':(g<-0.004?'cr':'cg'))+'">'+(g===null?'—':fmt(R2(g))+' ₽'+(mg>0?'<span style="font-size:var(--fs-xs);color:var(--t2);font-weight:400"> · '+Math.round(g/mg*100)+'% от ожидаемой</span>':''))+'</div></div>';})()+(s.totalDiscount>0?'<div class="ii" style="grid-column:1/-1"><div class="il">Применена скидка</div><div class="iv cy">'+fmt(s.totalDiscount)+' ₽</div></div>':'')+'</div></div>';
   // График платежей
@@ -2904,6 +2915,17 @@ const WA_DEF={
 const WA_KEYS=['soon','today','overdue'],WA_IDS={soon:'waSoon',today:'waToday',overdue:'waOverdue'};
 S.wa={...WA_DEF};
 function waPhone(p){let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);else if(d.length===10&&d[0]==='9')d='7'+d;return d.length>=10?d:'';}
+function fmtWhatsAppNumber(value){
+  const raw=String(value||'').trim();
+  return (raw.startsWith('+')?'+':'')+fmtPhone(raw);
+}
+function whatsAppChatNumber(value){
+  const raw=String(value||'').trim();
+  if(!/^\+?[\d()\s-]+$/.test(raw))return '';
+  const digits=raw.replace(/\D/g,'');
+  const phone=raw.startsWith('+')?digits:waPhone(digits)||digits;
+  return /^[1-9]\d{6,14}$/.test(phone)?phone:'';
+}
 function waFirstName(n){const p=String(n||'').trim().split(/\s+/);return p.length>=3?p[1]+' '+p[2]:(p.length===2?p[1]:p[0]||'');}
 // Ближайший неоплаченный платёж (или конкретный месяц)
 function waItem(c,month){
@@ -2933,7 +2955,7 @@ function dealWhatsApp(c){
 }
 function openWA(cid,month){
   const c=S.clients.find(x=>x.id===cid);if(!c)return;
-  const ph=dealWhatsApp(c);
+  const ph=whatsAppChatNumber(dealWhatsApp(c));
   if(!ph){toast('В карточке клиента не указан номер WhatsApp','ter');return;}
   const x=waItem(c,month);
   if(!x){toast('Неоплаченных платежей нет','ter');return;}
@@ -2944,7 +2966,7 @@ function openWA(cid,month){
 }
 const WA_ICO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 // Просто открыть чат WhatsApp с клиентом — без готового текста (кнопка в сделке)
-function openChat(cid){const c=S.clients.find(x=>x.id===cid);if(!c)return;const ph=dealWhatsApp(c);if(!ph){toast('В карточке клиента не указан номер WhatsApp','ter');return;}window.open('https://wa.me/'+ph,'_blank');}
+function openChat(cid){const c=S.clients.find(x=>x.id===cid);if(!c)return;const ph=whatsAppChatNumber(dealWhatsApp(c));if(!ph){toast('В карточке клиента не указан номер WhatsApp','ter');return;}window.open('https://wa.me/'+ph,'_blank');}
 const TEL_ICO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 function waBtn(cid,month,compact){return'<button class="btn bwa bsm" onclick="event.stopPropagation();openWA(\''+cid+'\''+(month?','+month:'')+')" title="Открыть WhatsApp с готовым текстом">'+WA_ICO+(compact?'':'WhatsApp')+'</button>';}
 function renderWaTpl(){WA_KEYS.forEach(k=>{const el=document.getElementById(WA_IDS[k]);if(el&&document.activeElement!==el)el.value=S.wa[k];});}
@@ -3106,14 +3128,12 @@ function calcSched(){
   applyFmtToInputs(tb);
 }
 function schedPlan(price,prepay,mo){
-  const base=R2(price-prepay);const n=Math.max(1,mo|0);
-  if(!(base>0))return Array(n).fill(0);
-  let step=Math.floor(base/n/100)*100;
-  if(step<=0)step=Math.floor(base/n*100)/100;
-  const arr=Array(n).fill(step);
-  arr[n-1]=R2(base-step*(n-1));
-  if(arr[n-1]<0){const even=Math.floor(base/n*100)/100;for(let i=0;i<n;i++)arr[i]=even;arr[n-1]=R2(base-even*(n-1));}
-  return arr;
+  const n=Math.max(1,mo|0);
+  const remaining=Math.round(price*100)-Math.round(prepay*100);
+  if(!(remaining>0))return Array(n).fill(0);
+  const perMonth=Math.floor(remaining/n);
+  const extra=remaining%n;
+  return Array.from({length:n},(_,i)=>(perMonth+(i<extra?1:0))/100);
 }
 function schedSum(){let t=0;document.querySelectorAll('#schedBody .sz').forEach(i=>t+=parseNum(i.value)||0);return R2(t);}
 function schedTarget(){return R2(parseNum(document.getElementById('f_price').value)-parseNum(document.getElementById('f_prepay').value));}
@@ -4062,7 +4082,7 @@ function renderPerson(){
   const phones=g.phones.map(ph=>esc(fmtPhone(ph))).join(', ')||'—';
   const K=encodeURIComponent(g.key);
   let h='<button class="btn bgh bsm" style="margin-bottom:12px" onclick="goBackTo(\'people\')">'+uiIcon('left')+' Все клиенты</button>'+
-    '<div class="ph"><div><h1 class="pt" tabindex="-1">'+esc(g.name)+(g.no?' <span class="badge bd" style="vertical-align:middle">'+g.no+'</span>':'')+(g.oldNo&&g.oldNo!==g.no?' <span class="inv-muted" style="font-size:var(--fs-xs);font-weight:400">было '+esc(g.oldNo)+'</span>':'')+'</h1><div class="cd-tels" style="margin-top:6px">'+(g.phones.length?g.phones.map(p=>{const t=waPhone(p);return t?'<a class="cd-tel" href="tel:+'+t+'">'+esc(fmtPhone(p))+'</a>':'<span class="cd-tel">'+esc(fmtPhone(p))+'</span>';}).join(''):'<span class="ps">телефон не указан</span>')+'</div>'+(g.actualAddr?'<div class="ps">Фактический адрес: '+esc(g.actualAddr)+'</div>':'')+(personWhatsApp(g)?'<div class="ps">Номер WhatsApp — '+esc(fmtPhone(personWhatsApp(g)))+'</div>':'')+(g.addr?'<div class="ps">Адрес по прописке: '+esc(g.addr)+'</div>':'')+(g.note?'<div class="ps" style="color:var(--t2)">'+esc(g.note)+'</div>':'')+'</div>'+
+    '<div class="ph"><div><h1 class="pt" tabindex="-1">'+esc(g.name)+(g.no?' <span class="badge bd" style="vertical-align:middle">'+g.no+'</span>':'')+(g.oldNo&&g.oldNo!==g.no?' <span class="inv-muted" style="font-size:var(--fs-xs);font-weight:400">было '+esc(g.oldNo)+'</span>':'')+'</h1><div class="cd-tels" style="margin-top:6px">'+(g.phones.length?g.phones.map(p=>{const t=waPhone(p);return t?'<a class="cd-tel" href="tel:+'+t+'">'+esc(fmtPhone(p))+'</a>':'<span class="cd-tel">'+esc(fmtPhone(p))+'</span>';}).join(''):'<span class="ps">телефон не указан</span>')+'</div>'+(g.actualAddr?'<div class="ps">Фактический адрес: '+esc(g.actualAddr)+'</div>':'')+(personWhatsApp(g)?'<div class="ps">Номер WhatsApp — '+esc(fmtWhatsAppNumber(personWhatsApp(g)))+'</div>':'')+(g.addr?'<div class="ps">Адрес по прописке: '+esc(g.addr)+'</div>':'')+(g.note?'<div class="ps" style="color:var(--t2)">'+esc(g.note)+'</div>':'')+'</div>'+
     '<div class="pa">'+(!g.deals.length&&!g.guar.length&&g.id?'<button class="btn br" onclick="delPerson(\''+g.id+'\')">Удалить</button>':'')+'<button class="btn bgh" onclick="openPersonForm(decodeURIComponent(\''+K+'\'))">Изменить</button><button class="btn bg" onclick="openNew(decodeURIComponent(\''+K+'\'))">+ Сделка</button></div></div>'+
     '<div class="sg4">'+
       '<div class="sc"><div class="sl">Сделок</div><div class="sv">'+g.deals.length+'</div><div class="ss">активных '+g.active+' · завершённых '+g.done+'</div></div>'+
@@ -4101,8 +4121,7 @@ function openPersonForm(key,prefill,cb){
   document.getElementById('pf_name').value=p?p.name:(prefill||'');
   document.getElementById('pf_addr').value=p?p.addr:'';
   document.getElementById('pf_actual').value=p?p.actualAddr:'';
-  const wa=p&&personWhatsApp(p);
-  document.getElementById('pf_wa').value=wa?'+'+fmtPhone(wa):'';
+  document.getElementById('pf_wa').value=p?personWhatsApp(p)||'':'';
   document.getElementById('pf_note').value=p?p.note:'';
   const ph=p&&p.phones.length?p.phones:[''];
   document.getElementById('pfPhones').innerHTML=ph.map((x,i)=>'<div class="phr"><input class="inp" type="tel" aria-label="Телефон '+(i+1)+'" placeholder="8 900 123 45 67" value="'+esc(fmtPhone(x))+'"/>'+(i===0?'<button class="ib ig" onclick="addPh(\'pfPhones\')">+</button>':'<button class="ib ir" onclick="markFormDirty(this.closest(\'.mover\'));this.parentElement.remove()">×</button>')+'</div>').join('');
@@ -4116,10 +4135,9 @@ async function savePerson(){
   const phones=[...document.querySelectorAll('#pfPhones input')].map(i=>i.value.replace(/[^\d+]/g,'')).filter(Boolean);
   const addr=document.getElementById('pf_addr').value.trim(),note=document.getElementById('pf_note').value.trim();
   const actualAddr=document.getElementById('pf_actual').value.trim();
-  const waInput=document.getElementById('pf_wa').value.trim();
-  const whatsapp=waInput.startsWith('+')?waInput.replace(/\D/g,''):waPhone(waInput);
+  const whatsapp=document.getElementById('pf_wa').value.trim();
   const warn=t=>{document.getElementById('pfWarn').innerHTML=t;};
-  if(waInput&&(!/^[+\d()\s-]+$/.test(waInput)||!/^([1-9]\d{6,14})$/.test(whatsapp))){markFieldError('pf_wa','Проверьте номер WhatsApp.');return;}
+  if(whatsapp&&!whatsAppChatNumber(whatsapp)){markFieldError('pf_wa','Проверьте номер WhatsApp.');return;}
   if(name.split(' ').length<2){markFieldError('pf_name','Укажите фамилию и имя.');return;}
   const idx=personIndex(),old=_pf.key?idx.get(_pf.key):null;
   // Тёзки: ФИО может повторяться, но переспрашиваем, что это другой человек
@@ -5056,15 +5074,15 @@ function downloadContract(){
 }
 function renderContractSend(){
   const d=contractDraft;if(!d||!d.blob)return;
-  const recipients=d.persons.map((p,i)=>'<div class="contract-recipient"><div><b>'+esc(contractParticipantRole(d,p.role))+' · '+esc(p.name)+'</b><label class="field-control">Номер WhatsApp для отправки<input class="inp" type="tel" autocomplete="off" data-phone="'+i+'" value="'+esc(fmtPhone(p.sendPhone)||p.sendPhone||'')+'" placeholder="Укажите номер WhatsApp"/></label></div><button class="btn bwa" onclick="contractOpenWhatsApp('+i+')">Открыть WhatsApp</button></div>').join('');
+  const recipients=d.persons.map((p,i)=>'<div class="contract-recipient"><div><b>'+esc(contractParticipantRole(d,p.role))+' · '+esc(p.name)+'</b><label class="field-control">Номер WhatsApp для отправки<input class="inp" type="tel" autocomplete="off" data-phone="'+i+'" value="'+esc(fmtWhatsAppNumber(p.sendPhone))+'" placeholder="Укажите номер WhatsApp"/></label></div><button class="btn bwa" onclick="contractOpenWhatsApp('+i+')">Открыть WhatsApp</button></div>').join('');
   document.getElementById('mContract').innerHTML='<div class="modal contract-modal"><div class="mtitle">Отправить договор</div><div class="contract-sub">Один PDF для '+(d.saleType==='service'?'заказчика':'покупателя')+' и всех поручителей.</div><div class="contract-person"><b>'+esc(contractFileName(d))+'</b><div class="contract-actions"><button class="btn bgh" onclick="openContractPdf()">Открыть PDF</button><button class="btn bgh" onclick="downloadContract()">Скачать PDF</button><button class="btn bgh" onclick="shareContract()">Поделиться PDF</button></div></div>'+recipients+'<div class="contract-sub">При открытии чата прикрепите скачанный PDF. На телефоне можно выбрать «Поделиться PDF», WhatsApp и получателя. Изменение номера на этом шаге не меняет готовый PDF.</div><div class="mft"><button class="btn bgh" onclick="renderContractPreview()">Назад</button><button class="btn bg" onclick="closeContract()">Готово</button></div></div>';
   document.querySelectorAll('#mContract [data-phone]').forEach(input=>input.addEventListener('input',()=>{const p=contractDraft&&contractDraft.persons[+input.dataset.phone];if(p)p.sendPhone=input.value;}));
   const layer=document.getElementById('mContract');wrapDialogTitle(layer);enterDialog(layer);
 }
 function contractOpenWhatsApp(index){
   const p=contractDraft&&contractDraft.persons[index];if(!p)return;
-  const raw=String(p.sendPhone||'').trim(),phone=raw.startsWith('+')?raw.replace(/\D/g,''):waPhone(raw);
-  if(!/^[1-9]\d{6,14}$/.test(phone)){toast('Укажите корректный номер WhatsApp: '+p.role,'ter');return;}
+  const phone=whatsAppChatNumber(p.sendPhone);
+  if(!phone){toast('Укажите корректный номер WhatsApp: '+p.role,'ter');return;}
   window.open('https://wa.me/'+phone+'?text='+encodeURIComponent('Здравствуйте! Направляю договор № '+contractDraft.number+'.'),'_blank','noopener');
 }
 async function shareContract(){

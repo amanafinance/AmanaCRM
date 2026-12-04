@@ -77,6 +77,27 @@ export default async function(){
   check('договор без денег и закупок удаляется, даже с долгом',dl.btn&&dl.gone,dl);
   check('договор с платежами удалить нельзя',!dl.btnPay&&dl.blocked,dl);
 
+  await p.evaluate(()=>openNew());
+  await p.fill('#f_months','6');
+  await p.fill('#f_price','132900');
+  await p.fill('#f_prepay','30000');
+  const amounts=()=>p.locator('#schedBody .sz').evaluateAll(fields=>fields.map(field=>parseNum(field.value)));
+  await wait(p,500);
+  const firstPlan=await amounts();
+  check('132 900 ₽ с первым взносом 30 000 ₽ дают шесть платежей по 17 150 ₽',
+    firstPlan.length===6&&firstPlan.every(amount=>amount===17150),firstPlan);
+  await p.fill('#f_price','139200');
+  await wait(p,500);
+  const secondPlan=await amounts();
+  check('139 200 ₽ с первым взносом 30 000 ₽ дают шесть платежей по 18 200 ₽',
+    secondPlan.length===6&&secondPlan.every(amount=>amount===18200),secondPlan);
+  await p.fill('#f_price','139200,01');
+  await p.evaluate(()=>recalcSched(true));
+  const kopeckPlan=await amounts();
+  check('пересчёт распределяет остаток с точностью до копейки',
+    kopeckPlan.length===6&&kopeckPlan[0]===18200.01&&kopeckPlan.slice(1).every(amount=>amount===18200),kopeckPlan);
+  await p.evaluate(()=>closeM('mClient'));
+
   // Новый договор: выбор клиента двумя кнопками, срок 18 месяцев, номер удалённого договора возвращается
   const nd=await p.evaluate(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const r={};
     const make=async(date)=>{openNew();await sl(200);if(date){document.getElementById('f_date').value=date;}

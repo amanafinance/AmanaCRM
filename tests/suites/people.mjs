@@ -10,7 +10,7 @@ export default async function(){
     S.PF={phone:{q:'8 928 100 00 05'}};renderPeople();const byPhone=document.querySelectorAll('.ptbl tbody tr').length;S.PF={};renderPeople();
     return{desc:nos.every((n,i)=>!i||nos[i-1]>=n),first:nos[0],byName,byPhone};});
   check('клиенты по умолчанию — новые номера сверху; фильтры по ФИО и телефону работают',pf.desc&&pf.byName&&pf.byPhone>=1,pf);
-  await p.evaluate(()=>openPersonForm(null,'Клиент 5'));await p.fill('#pfPhones input','89990000005');await p.fill('#pf_wa','+7 999 123 45 67');
+  await p.evaluate(()=>openPersonForm(null,'Клиент 5'));await p.fill('#pfPhones input','89990000005');await p.fill('#pf_wa','8 999 123 45 67');
   await p.fill('#pf_addr','Псков');await p.fill('#pf_actual','Москва');await p.evaluate(()=>savePerson());await wait(p,300);
   check('при тёзке CRM переспрашивает',/Уже есть клиент с таким ФИО/.test(await p.$eval('#pfWarn',e=>e.textContent)));
   await p.evaluate(()=>savePerson());await wait(p,1500);
@@ -18,6 +18,12 @@ export default async function(){
   check('создан второй «Клиент 5» со своим номером',twins.length===2&&twins[0].no!==twins[1].no,twins);
   const nw=twins.find(x=>x.ph==='89990000005'),old=twins.find(x=>x.ph!=='89990000005');
   if(!nw)throw new Error('Созданный клиент не найден по введённому телефону: '+JSON.stringify(twins));
+  await p.evaluate(()=>openPersonForm('p:P9'));
+  await p.fill('#pf_wa','+7 000 000 01 04');
+  await p.fill('#pf_addr','Адрес регистрации поручителя');
+  await p.fill('#pf_actual','Фактический адрес поручителя');
+  await p.evaluate(()=>savePerson());
+  await p.waitForFunction(()=>S.persons.find(x=>x.id==='P9')?.whatsapp==='+7 000 000 01 04');
   // договор на нового тёзку с поручителем
   await p.evaluate(async([pid,gno])=>{goBase('clients');openNew('p:'+pid);await new Promise(r=>setTimeout(r,100));
     document.getElementById('f_product').value='TV';document.getElementById('f_price').value='60000';document.getElementById('f_cost').value='40000';document.getElementById('f_prepay').value='0';calcSched();
@@ -26,15 +32,25 @@ export default async function(){
   const deal=await p.evaluate(pid=>{const c=S.clients.find(x=>x.clientPid===pid);return c&&{name:c.name,ph:c.phones[0],g:c.guarantors};},nw.id);
   check('договор привязан к выбранному тёзке',deal&&deal.ph==='89990000005',deal);
   check('поручитель сохранён со ссылкой на карточку',deal&&deal.g&&deal.g[0]&&deal.g[0].pid==='P9',deal&&deal.g);
+  await p.setViewportSize({width:320,height:640});
+  await p.evaluate(pid=>openC(S.clients.find(x=>x.clientPid===pid).id),nw.id);
+  const cardData=await p.evaluate(()=>[...document.querySelectorAll('#cDetail .cd-main .card')].slice(0,2).map(card=>
+    Object.fromEntries([...card.querySelectorAll('.ii')].map(row=>[
+      row.querySelector('.il').textContent,row.querySelector('.iv').textContent.replace(/\s+/g,' ')
+    ]))));
+  check('на телефоне видны сохранённый WhatsApp клиента, WhatsApp поручителя и оба его адреса',
+    cardData[0]?.['Номер WhatsApp']==='8 999 123 45 67'&&cardData[1]?.['Номер WhatsApp']==='+7 000 000 01 04'&&
+    cardData[1]?.['Фактический адрес']==='Фактический адрес поручителя'&&cardData[1]?.['Адрес по прописке']==='Адрес регистрации поручителя',cardData);
+  await p.setViewportSize({width:1280,height:850});
   const contact=await p.evaluate(pid=>{
     const c=S.clients.find(x=>x.clientPid===pid),urls=[],open=window.open;
     window.open=url=>urls.push(url);
     try { openChat(c.id);openWA(c.id); } finally { window.open=open; }
     openPersonForm('p:'+pid);
-    return {urls,mobile:c.phones[0],reg:document.querySelector('#pf_addr').value,actual:document.querySelector('#pf_actual').value,wa:document.querySelector('#pf_wa').value.replace(/\D/g,'')};
+    return {urls,mobile:c.phones[0],reg:document.querySelector('#pf_addr').value,actual:document.querySelector('#pf_actual').value,wa:document.querySelector('#pf_wa').value};
   },nw.id);
   check('чат и напоминание открывают WhatsApp клиента, звонок сохраняет сотовый',contact.urls[0]==='https://wa.me/79991234567'&&contact.urls[1]?.startsWith('https://wa.me/79991234567?text=')&&contact.mobile==='89990000005',contact);
-  check('форма редактирования сохраняет оба адреса и номер WhatsApp',contact.reg==='Псков'&&contact.actual==='Москва'&&contact.wa==='79991234567',contact);
+  check('форма редактирования сохраняет оба адреса и введённый WhatsApp с 8',contact.reg==='Псков'&&contact.actual==='Москва'&&contact.wa==='8 999 123 45 67',contact);
   await p.fill('#pf_wa','');await p.evaluate(()=>savePerson());
   if(await p.isVisible('#pfSave') && /другой человек/.test(await p.textContent('#pfSave'))) await p.evaluate(()=>savePerson());
   await p.waitForFunction(pid=>S.persons.find(x=>x.id===pid)?.whatsapp==='',nw.id);
