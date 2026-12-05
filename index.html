@@ -265,6 +265,16 @@ body.light .bwa{color:#128c4a}
 .k-recon>summary .recon-toggle{display:inline-flex;align-items:center;margin-left:auto;font-size:var(--fs-xs);font-weight:700;letter-spacing:0;text-transform:none;color:var(--t2);padding:6px 12px;border:1px solid var(--brd2);border-radius:999px;background:var(--bg3);white-space:nowrap}
 .recon-hide,.k-recon[open]>summary .recon-show{display:none}
 .k-recon[open]>summary .recon-hide{display:inline}
+#kPurchaseDebts summary{margin:0;cursor:pointer}
+.purchase-debt-summary{display:grid;min-width:0;gap:4px}
+#kPurchaseDebtTotal{font-size:var(--fs-sm);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
+.purchase-debt-list{margin-top:var(--sp-3)}
+.purchase-debt-group{border-top:1px solid var(--brd2);padding:var(--sp-3) 0}
+.purchase-debt-heading,.purchase-debt-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-2)}
+.purchase-debt-heading{margin:0 0 var(--sp-1);font-size:var(--fs-sm)}
+.purchase-debt-heading>span,.purchase-debt-row>div{min-width:0;overflow-wrap:anywhere}
+.purchase-debt-row{padding:var(--sp-2) 0;border-top:1px solid var(--brd2);font-size:var(--fs-sm)}
+.purchase-debt-heading>strong,.purchase-debt-row>strong{flex-shrink:0;white-space:nowrap}
 .pick{position:relative}
 .pick-btns{display:flex;gap:8px;flex-wrap:wrap}.pick-btns .btn{flex:1;justify-content:center;padding:10px 12px;min-height:40px}
 .pick-box{display:none;position:relative}.pick.pick-has .pick-box{display:block}.pick.pick-has .pick-btns{display:none}
@@ -302,7 +312,7 @@ body.light .bwa{color:#128c4a}
 .slist{display:flex;flex-direction:column;gap:7px}
 /* Права сотрудников: без права кнопка и раздел скрыты (а сервер действие не выполнит) */
 body.no-v_fin #nav-dashboard,body.no-v_fin [onclick^="goTo('finance'"],body.no-v_fin [onclick^="goTo('dashboard'"],
-body.no-v_kassa [onclick^="goTo('kassa'"],body.no-v_inv [onclick^="goTo('investors'"],body.no-v_inv [onclick^="openInv("],body.no-v_journal [onclick^="goTo('journal'"],
+body.no-v_cost #kPurchaseDebts,body.no-v_kassa #kPurchaseDebts,body.no-v_kassa [onclick^="goTo('kassa'"],body.no-v_inv [onclick^="goTo('investors'"],body.no-v_inv [onclick^="openInv("],body.no-v_journal [onclick^="goTo('journal'"],
 body.no-deal_new [onclick^="openNew("],body.no-deal_edit [onclick^="openEdit("],body.no-deal_arch [onclick^="archiveClient("],body.no-deal_del [onclick^="delClient("],
 body.no-people [onclick^="openPersonForm("],body.no-people [onclick^="delPerson("],body.no-people [onclick^="pickCreate("],
 body.no-pay [onclick^="openPay("],body.no-disc [onclick^="openDisc("],body.no-pay_cancel [onclick^="cancelPay("],
@@ -1416,6 +1426,16 @@ details>summary::-webkit-details-marker{display:none}
 <div id="page-kassa" class="page" style="display:none">
 <div class="ph"><div><h1 class="pt" tabindex="-1">Касса</h1><div class="ps" id="kassaDate"></div></div><div class="pa"><button class="btn bg" onclick="openKassaOp()">+ Операция</button></div></div>
 <div id="kWallets" class="sg4"></div>
+<details class="card k-recon" id="kPurchaseDebts" hidden>
+  <summary class="ct">
+    <span class="purchase-debt-summary">
+      <span>Долги поставщикам</span>
+      <strong id="kPurchaseDebtTotal" class="cy"></strong>
+    </span>
+    <span class="recon-toggle"><span class="recon-show">Показать</span><span class="recon-hide">Скрыть</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+  </summary>
+  <div id="kPurchaseDebtList" class="purchase-debt-list"></div>
+</details>
 <details class="card k-recon" id="kRecon"><summary class="ct" style="margin:0;cursor:pointer;list-style:none">Сверка касс <span id="reconBadge"></span><span class="recon-toggle"><span class="recon-show">Показать</span><span class="recon-hide">Скрыть</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></summary><div style="font-size:var(--fs-xs);color:var(--t3);margin:10px 0 8px;line-height:1.5">Как работает: остаток каждого счёта, который хранится в базе, сравнивается с суммой всех операций по этому счёту (приходы − расходы ± переводы). Если сходится — всё записалось правильно. Если нет — значит, когда-то остаток внесли вручную, не через операцию кассы, или запись прошла не полностью. «Исправить» приводит остаток к сумме операций.</div><div id="reconList"></div></details>
 <details class="card k-recon" id="kCheck"><summary class="ct" style="margin:0;cursor:pointer;list-style:none">Проверка базы <span id="checkBadge"></span><span class="recon-toggle"><span class="recon-show">Показать</span><span class="recon-hide">Скрыть</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></summary><div style="font-size:var(--fs-xs);color:var(--t3);margin:10px 0 8px;line-height:1.5">Ищет то, что не должно быть: оплату без операции в кассе и наоборот, переплату, график, который не сходится с ценой, сделку без карточки клиента, изменения в месяцах, уже закрытых у инвесторов. Нажмите на строку, чтобы открыть сделку.</div><div id="checkList"></div></details>
 <div class="ftabs" id="kTabs"><button class="ft on" onclick="setKTab('all',this)">Все</button><button class="ft" onclick="setKTab('payment',this)">Оплаты</button><button class="ft" onclick="setKTab('purchase',this)">Закупки</button><button class="ft" onclick="setKTab('salary',this)">Зарплата</button><button class="ft" onclick="setKTab('opex',this)">Расходы</button><button class="ft" onclick="setKTab('transfer',this)">Переводы</button><button class="ft" onclick="setKTab('invest',this)">Инвесторы</button></div>
@@ -1768,9 +1788,10 @@ window.addEventListener('amanaWriteRecovered',e=>{
 });
 window.addEventListener('dbReady',()=>{window.ON_AUTH(window.AUTH,u=>{if(u)enterApp();});});
 
+const purchaseDebtLoaded={deals:false,cash:false};
 function initApp(){if(_inited)return;_inited=true;installPermGuards();applyPerms();const vEl=document.getElementById('crmVer');if(vEl)vEl.textContent='версия '+CRM_VERSION;initMenuGroups();document.getElementById('dashDate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});restoreRoute();if(window.DB)startAll();else window.addEventListener('dbReady',startAll);}
 async function startAll(){const{live,liveTombs,checkEpoch}=window.DB;await checkEpoch();loadSettings();await liveTombs();if(typeof startInv==='function')startInv();
-  live('persons',{},s=>{S.persons=s.docs.map(d=>({id:d.id,...d.data()}));const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();if(pageOn('client')&&S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c)renderDetail(c);}});let c0=false,p0=false;live('clients',{},s=>{S.clients=s.docs.map(d=>({id:d.id,...d.data()}));c0=true;if(p0)refreshAll();},e=>toast('Err: '+e.message,'ter'));live('payments',{order:'date'},s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));p0=true;if(c0)refreshAll();},()=>{p0=true;if(c0)refreshAll();});live('wallets',{},s=>{S.wallets=s.docs.map(d=>({id:d.id,...d.data()}));ensureCashWallet();if(c0&&p0){renderKassa();renderDashIfVisible();}renderSettings();});live('kassaOps',{order:'date'},s=>{S.kassaOps=s.docs.map(d=>({id:d.id,...d.data()}));if(c0&&p0){renderKassa();renderDashIfVisible();}renderRecon();if(pageOn('settings'))renderWalletSettings();if(typeof renderInvIfVisible==='function')renderInvIfVisible();},()=>{});}
+  live('persons',{},s=>{S.persons=s.docs.map(d=>({id:d.id,...d.data()}));const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();if(pageOn('client')&&S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c)renderDetail(c);}});let c0=false,p0=false;live('clients',{},s=>{S.clients=s.docs.map(d=>({id:d.id,...d.data()}));c0=true;purchaseDebtLoaded.deals=true;if(p0)refreshAll();},e=>toast('Err: '+e.message,'ter'));live('payments',{order:'date'},s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));p0=true;if(c0)refreshAll();},()=>{p0=true;if(c0)refreshAll();});live('wallets',{},s=>{S.wallets=s.docs.map(d=>({id:d.id,...d.data()}));ensureCashWallet();if(c0&&p0){renderKassa();renderDashIfVisible();}renderSettings();});live('kassaOps',{order:'date'},s=>{S.kassaOps=s.docs.map(d=>({id:d.id,...d.data()}));purchaseDebtLoaded.cash=true;if(c0&&p0){renderKassa();renderDashIfVisible();}renderRecon();if(pageOn('settings'))renderWalletSettings();if(typeof renderInvIfVisible==='function')renderInvIfVisible();},()=>{});}
 // Открыта ли страница. Скрытые страницы не перерисовываются — их рисует переход на страницу (goTo)
 function pageOn(p){const e=document.getElementById('page-'+p);return!!e&&e.style.display!=='none';}
 function refreshAll(){if(pageOn('finance'))renderFinance();if(typeof renderInvIfVisible==='function')renderInvIfVisible();renderDash();renderClients();renderKassa();if(typeof renderReminders==='function')renderReminders();{const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();}if(S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c&&document.getElementById('page-client').style.display!=='none')renderDetail(c);}}
@@ -3383,7 +3404,19 @@ function kDescHtml(o,auto,empty,card){const cid=kOpClient(o),au=auto?' <span sty
   const arrow=cid?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>':'';
   const t=glueTail(o.desc||empty,au+arrow);
   return cid?'<span class="k-deal"'+(card?'':' role="link" tabindex="0" title="Открыть сделку" onclick="openC(\''+cid+'\')" onkeydown="if(event.key===\'Enter\')openC(\''+cid+'\')"')+'>'+t+'</span>':t;}
-function purchasesOf(id){return S.kassaOps.filter(o=>o.type==='purchase'&&o.refType==='client'&&o.refId===id);}
+let purchaseIndex={source:null,byDeal:new Map()};
+function purchasesOf(id){
+  if(purchaseIndex.source!==S.kassaOps){
+    const byDeal=new Map();
+    for(const op of S.kassaOps){
+      if(op.type!=='purchase'||op.refType!=='client')continue;
+      if(!byDeal.has(op.refId))byDeal.set(op.refId,[]);
+      byDeal.get(op.refId).push(op);
+    }
+    purchaseIndex={source:S.kassaOps,byDeal};
+  }
+  return purchaseIndex.byDeal.get(id)||[];
+}
 function purchasePaid(id,except){return R2(purchasesOf(id).filter(o=>o.id!==except).reduce((a,o)=>a+(parseFloat(o.amount)||0),0));}
 function purchaseInfo(c){
   const ops=purchasesOf(c.id).slice().sort((a,b)=>(opDate(a)||0)-(opDate(b)||0));
@@ -4259,8 +4292,8 @@ function pickReset(id){markFormDirty(document.querySelector('#mClient.on'));cons
 function pickChoose(id){const w=document.getElementById(id+'_w');if(w)w.classList.add('pick-has');const i=document.getElementById(id);if(i){i.focus();pickOpen(i);}}
 function pickOpen(inp){
   const id=inp.id,q=personKey(inp.value),qd=inp.value.replace(/\D/g,''),idx=personIndex(),all=[...idx.values()];
-  let m=q?all.filter(p=>personKey(p.name).includes(q)||(p.no&&p.no.toLowerCase().includes(q))||(qd.length>=3&&p.phones.some(ph=>String(ph).replace(/\D/g,'').includes(qd)))):all;
-  m=m.sort((a,b)=>a.name.localeCompare(b.name,'ru')).slice(0,10);
+  const matches=q?all.filter(p=>personKey(p.name).includes(q)||(p.no&&p.no.toLowerCase().includes(q))||(qd.length>=3&&p.phones.some(ph=>String(ph).replace(/\D/g,'').includes(qd)))):all;
+  const m=matches.sort((a,b)=>noNum(b.no)-noNum(a.no)||a.name.localeCompare(b.name,'ru')).slice(0,10);
   let h=m.map((p,i)=>'<div class="pick-it" role="option" aria-selected="false" id="'+id+'_opt_'+i+'" data-person-key="'+esc(p.key)+'"><b>'+esc(p.name)+(p.no?' <i>'+esc(p.no)+'</i>':'')+'</b><span>'+esc([p.phones[0]?fmtPhone(p.phones[0]):'',p.addr].filter(Boolean).join(' · '))+'</span></div>').join('');
   const nm=cleanName(inp.value.replace(/[\d+()\-]/g,''));
   if(!m.length)h='<div class="pick-it" style="color:var(--t3);cursor:default">Никого не найдено</div>';
@@ -4577,8 +4610,65 @@ function setKTab(t,b){S.kTab=t;_kassaShown=50;document.querySelectorAll('#kTabs 
 let _kassaShown=50;
 function loadMoreKassa(){_kassaShown+=50;renderKassa();}
 
+function renderPurchaseDebts(){
+  const card=document.getElementById('kPurchaseDebts');
+  const list=document.getElementById('kPurchaseDebtList');
+  const total=document.getElementById('kPurchaseDebtTotal');
+  card.hidden=!can('v_kassa')||!can('v_cost');
+  if(card.hidden){total.textContent='';list.replaceChildren();return;}
+  if(!purchaseDebtLoaded.deals||!purchaseDebtLoaded.cash){
+    total.textContent='';
+    list.textContent='Загружаем сделки и закупки…';
+    return;
+  }
+  const groups=new Map();
+  let totalCents=0;
+  for(const deal of S.clients){
+    const cost=R2(deal.cost),paid=purchasePaid(deal.id);
+    const cents=Math.round((cost-paid)*100);
+    if(!(cost>0)||cents<=0)continue;
+    const supplier=deal.partner||'';
+    if(!groups.has(supplier))groups.set(supplier,{cents:0,rows:[]});
+    const group=groups.get(supplier);
+    group.cents+=cents;
+    group.rows.push({deal,paid,cents});
+    totalCents+=cents;
+  }
+  total.textContent=fmt(totalCents/100)+' ₽';
+  if(!card.open)return;
+  if(!groups.size){list.innerHTML='<div class="inv-muted">Неоплаченных закупок нет.</div>';return;}
+  const rowsHtml=group=>group.rows.sort((a,b)=>dealSortKey(b.deal.contractId)-dealSortKey(a.deal.contractId)).map(({deal,paid,cents})=>{
+    const ref=encodeURIComponent(deal.id);
+    const phone=deal.partner==='Сторонний'&&fmtPhone(dealPartnerPhone(deal));
+    return `<div class="purchase-debt-row">
+      <div>
+        <a class="plink k-deal" href="#client/${ref}" data-debt-deal="${ref}">${esc(deal.contractId||'—')} · ${esc(deal.product||'Товар')}</a>
+        <div class="inv-muted">${esc(deal.name||'')}${phone?' · тел. поставщика '+esc(phone):''}</div>
+        <div class="inv-muted">Оплачено ${fmt(paid)} ₽</div>
+      </div>
+      <strong class="cy">${fmt(cents/100)} ₽</strong>
+    </div>`;
+  }).join('');
+  list.innerHTML='<p class="inv-muted">Остаток по сделкам с учётом закупок, записанных в кассе.</p>'+
+    [...groups].sort((a,b)=>b[1].cents-a[1].cents||a[0].localeCompare(b[0],'ru')).map(([supplier,group])=>
+      `<section class="purchase-debt-group">
+        <h2 class="purchase-debt-heading"><span>${esc(supplier==='Сторонний'?'Сторонние поставщики':supplier||'Поставщик не указан')}</span><strong>${fmt(group.cents/100)} ₽</strong></h2>
+        ${rowsHtml(group)}
+      </section>`).join('');
+}
+document.getElementById('kPurchaseDebts').addEventListener('toggle',event=>{
+  if(event.target.open&&pageOn('kassa'))renderPurchaseDebts();
+});
+document.getElementById('kPurchaseDebtList').addEventListener('click',event=>{
+  const link=event.target.closest('a[data-debt-deal]');
+  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  openC(decodeURIComponent(link.dataset.debtDeal));
+});
+
 function renderKassa(){
   const el=document.getElementById('kWallets');if(!el||!pageOn('kassa'))return;
+  renderPurchaseDebts();
   const totalBal=S.wallets.reduce((s,w)=>s+(parseFloat(w.balance)||0),0);
   const wallets=activeWallets();
   const cashBal=wallets.filter(w=>w.type==='cash').reduce((s,w)=>s+(parseFloat(w.balance)||0),0);

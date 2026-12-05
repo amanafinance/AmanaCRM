@@ -18,6 +18,25 @@ export default async function(){
   check('создан второй «Клиент 5» со своим номером',twins.length===2&&twins[0].no!==twins[1].no,twins);
   const nw=twins.find(x=>x.ph==='89990000005'),old=twins.find(x=>x.ph!=='89990000005');
   if(!nw)throw new Error('Созданный клиент не найден по введённому телефону: '+JSON.stringify(twins));
+  const pickOrder=await p.evaluate(()=>{
+    openNew();
+    const numbers=id=>[...document.querySelectorAll('#'+id+'_l [data-person-key] i')].slice(0,3).map(item=>noNum(item.textContent));
+    pickChoose('f_name');
+    const client=numbers('f_name');
+    addGuarRow();
+    const field=document.querySelector('#guarRows .pick-in');
+    pickChoose(field.id);
+    const guarantor=numbers(field.id);
+    field.value='Клиент 5';
+    pickOpen(field);
+    const filtered=numbers(field.id);
+    closeM('mClient');
+    return {client,guarantor,filtered};
+  });
+  check('в списках клиента и поручителя первыми показаны самые новые номера',
+    pickOrder.client.join() === '151,150,149' && pickOrder.guarantor.join() === '151,150,149',pickOrder);
+  check('поиск поручителей сохраняет порядок по номеру',
+    pickOrder.filtered.join() === '151,60,59',pickOrder.filtered);
   await p.evaluate(()=>openPersonForm('p:P9'));
   await p.fill('#pf_wa','+7 000 000 01 04');
   await p.fill('#pf_addr','Адрес регистрации поручителя');

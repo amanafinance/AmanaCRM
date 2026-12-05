@@ -38,6 +38,9 @@ export default async function(){
   check('без права на дашборд открывается «База»',st.page!=='dashboard',st);
   const nav={dash:await vis(K.p,'#nav-dashboard'),inv:await vis(K.p,'#nav-investors'),jr:await vis(K.p,'#nav-journal'),kassa:await vis(K.p,'#nav-kassa')};
   check('в меню нет дашборда, инвесторов и истории; касса есть',!nav.dash&&!nav.inv&&!nav.jr&&nav.kassa,nav);
+  await K.p.evaluate(()=>goTo('kassa'));
+  check('в кассе без права видеть себестоимость долги поставщикам скрыты',await K.p.isVisible('#page-kassa')&&
+    !(await K.p.isVisible('#kPurchaseDebts'))&&!(await K.p.textContent('#kPurchaseDebtTotal')));
   await K.p.evaluate(()=>goBase('clients'));await wait(K.p,400);
   check('нет кнопки «Новый договор»',!(await K.p.evaluate(()=>[...document.querySelectorAll('[onclick^="openNew("]')].some(b=>b.offsetParent!==null))));
   const blocked=await K.p.evaluate(async()=>{const r={};const t=document.getElementById('toast');openNew();await new Promise(x=>setTimeout(x,100));r.toast=t.textContent;r.modal=document.getElementById('mClient').classList.contains('on');
