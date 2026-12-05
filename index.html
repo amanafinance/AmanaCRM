@@ -1461,10 +1461,34 @@ details>summary::-webkit-details-marker{display:none}
 <div class="sdiv">Основное</div><div class="fg"><div class="fgp ff"><label class="lbl">Дата оформления</label><input class="inp" type="date" id="f_date" oninput="onDateChange()" autocomplete="off"/></div></div>
 <div class="sdiv">Клиент</div><div class="fg"><div class="fgp ff"><label class="lbl">Клиент *</label><div id="pk_client"></div></div></div>
 <div class="sdiv sdiv-sched"><span>Поручители</span><span class="sched-acts"><button class="btn bgh bsm" onclick="addGuarRow()">+ Поручитель</button></span></div><div id="guarRows" style="margin-bottom:6px"></div>
-<div class="sdiv">Товар и финансы</div><div class="fg"><div class="fgp"><label class="lbl">Товар *</label><input class="inp" type="text" id="f_product" autocomplete="off"/></div><div class="fgp"><label class="lbl">Поставщик</label><select class="inp sel" id="f_partner" onchange="partPhoneSync()"></select></div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Предоплата (&#8381;)</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Кол-во месяцев *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div><div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Способ оплаты предоплаты</label><select class="inp sel" id="f_prepayPt"></select></div></div>
+<div class="sdiv">Товар и финансы</div><div class="fg"><div class="fgp"><label class="lbl">Товар *</label><input class="inp" type="text" id="f_product" autocomplete="off"/></div><div class="fgp">
+  <label class="lbl" for="f_partner">Поставщик</label>
+  <select class="inp sel" id="f_partner" onchange="partPhoneSync()"></select>
+  <button type="button" class="btn bgh bsm perm-settings" id="dealPartAdd" onclick="openDealPartner()">+ Поставщик</button>
+</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Предоплата (&#8381;)</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Кол-во месяцев *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div><div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Способ оплаты предоплаты</label><select class="inp sel" id="f_prepayPt"></select></div></div>
 <div id="schedWarn" class="sched-warn"></div><div class="sdiv sdiv-sched"><span>График платежей</span><span class="sched-acts"><button class="btn bgh bsm" onclick="recalcSched()">Пересчитать суммы</button><button class="btn bgh bsm" onclick="recalcDates()">Пересчитать даты</button></span></div>
 <table class="stbl"><thead><tr><th>&#8470;</th><th>Сумма</th><th>Дата</th></tr></thead><tbody id="schedBody"></tbody></table>
 <div class="mft"><button class="btn bgh" onclick="requestDialogClose('mClient')">Отмена</button><button class="btn bg" id="mCBtn" onclick="saveClient()">Сохранить</button></div></div></div>
+
+<div class="mover" id="mDealPartner">
+  <form class="modal msm" onsubmit="event.preventDefault();saveDealPartner()">
+    <div class="mtitle">Новый поставщик</div>
+    <div class="field-stack">
+      <div class="field-control">
+        <label class="lbl" for="dealPartName">Название *</label>
+        <input class="inp" type="text" id="dealPartName" autocomplete="off" required/>
+      </div>
+      <div class="field-control">
+        <label class="lbl" for="dealPartPhone">Телефон (необязательно)</label>
+        <input class="inp" type="tel" id="dealPartPhone" autocomplete="off"/>
+      </div>
+    </div>
+    <div class="mft">
+      <button type="button" class="btn bgh" onclick="requestDialogClose('mDealPartner')">Отмена</button>
+      <button type="submit" class="btn bg">Добавить</button>
+    </div>
+  </form>
+</div>
 
 <div class="mover" id="mPay"><div class="modal msm"><div class="mtitle">Внести оплату</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mpName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mpAmt"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Способ оплаты</label><select class="inp sel" id="mpPt"></select></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpDate">Дата оплаты</label><input class="inp" type="date" id="mpDate"/><div class="ko-amt-hint" id="mpDateHint"></div></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpNote">Комментарий к платежу</label><input class="inp" type="text" id="mpNote" maxlength="200" placeholder="Например: клиент внёс 28.10, записали позже"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPay')">Отмена</button><button class="btn bg" onclick="confirmPay()">Записать</button></div></div></div>
 
@@ -1733,7 +1757,15 @@ function toggleLoginPassword(){
 function doLogin(){const em=document.getElementById('lemail').value.trim(),pw=document.getElementById('lpass').value,er=document.getElementById('lerr');er.style.display='none';if(!em||!pw){er.textContent='Заполните поля';er.style.display='block';return;}document.getElementById('loginFields').style.display='none';document.getElementById('loginLoading').style.display='block';if(!window.SIGN_IN){document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';er.textContent='Нет подключения к базе. Проверь интернет';er.style.display='block';return;}window.SIGN_IN(window.AUTH,em,pw).then(()=>enterApp()).catch(e=>{document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';const c=e&&e.code;er.textContent=(c==='auth/too-many-requests'?'Слишком много попыток, подожди немного':(c==='auth/network-request-failed'?'Нет интернета':'Неверный email или пароль'));er.style.display='block';});}
 function enterApp(){document.getElementById('loginWrap').style.display='none';document.getElementById('app').classList.add('on');initApp();}
 function doLogout(){if(window.SIGN_OUT)window.SIGN_OUT(window.AUTH).finally(()=>location.reload());else location.reload();}
-window.addEventListener('amanaWriteRecovered',e=>{const d=e.detail||{},form=d.formId&&document.getElementById(d.formId);if(form&&form.dataset.pendingWrite===d.requestId)closeM(d.formId);});
+window.addEventListener('amanaWriteRecovered',e=>{
+  const d=e.detail||{},form=d.formId&&document.getElementById(d.formId);
+  if(!form||form.dataset.pendingWrite!==d.requestId)return;
+  if(d.formId==='mDealPartner'&&form.classList.contains('on')){
+    const name=partnerName(document.getElementById('dealPartName'));
+    rememberPartner(name,partnerPhone(document.getElementById('dealPartPhone')));
+    selectDealPartner(name);
+  }else closeM(d.formId);
+});
 window.addEventListener('dbReady',()=>{window.ON_AUTH(window.AUTH,u=>{if(u)enterApp();});});
 
 function initApp(){if(_inited)return;_inited=true;installPermGuards();applyPerms();const vEl=document.getElementById('crmVer');if(vEl)vEl.textContent='версия '+CRM_VERSION;initMenuGroups();document.getElementById('dashDate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});restoreRoute();if(window.DB)startAll();else window.addEventListener('dbReady',startAll);}
@@ -3172,7 +3204,10 @@ function recalcDates(){
   _schedManual.dates=false;schedWarn();
   toast('Даты пересчитаны','tok');
 }
-function updSels(prepayWallet){const p=document.getElementById('f_partner');if(p)p.innerHTML=S.partners.map(x=>'<option>'+esc(x)+'</option>').join('');updPt('f_prepayPt',prepayWallet);updPt('mpPt');}
+function updPartOptions(){
+  document.getElementById('f_partner').replaceChildren(...S.partners.map(name=>new Option(name,name)));
+}
+function updSels(prepayWallet){updPartOptions();updPt('f_prepayPt',prepayWallet);updPt('mpPt');}
 function updPt(id,historicalId){
   const e=document.getElementById(id);if(!e)return;
   const active=activeWallets(),previous=e.value,old=walletByVal(historicalId);
@@ -3419,7 +3454,7 @@ function loadSettings(){
     let hasPart=false;const was=_setJ;_setJ={};
     s.docs.forEach(d=>{const x=d.data(),j=JSON.stringify(x,(k,v)=>k==='_u'?undefined:v);_setJ[d.id]=j;if(was[d.id]===j)return;
       if(d.id==='contractSeller'){sellerDetails={name:String(x.name||''),phone:String(x.phone||'')};renderSellerSettings();}
-      if(d.id==='partners'){S.partners=(x.list||[]).slice();S.partnerPhones={...(x.phones||{})};}
+      if(d.id==='partners'){S.partners=[...new Set(x.list||[])];S.partnerPhones={...(x.phones||{})};}
       if(d.id==='ui'&&typeof uiApplyRemote==='function')uiApplyRemote(x);
       if(d.id==='wa')S.wa={soon:x.soon||WA_DEF.soon,today:x.today||WA_DEF.today,overdue:x.overdue||WA_DEF.overdue};});
     if(!_setJ.contractSeller){sellerDetails={name:'',phone:''};renderSellerSettings();}
@@ -3513,7 +3548,7 @@ window.addEventListener('permsChanged',()=>{if(_inited)applyPerms();});
 const PERM_GUARD={openNew:'deal_new',openEdit:'deal_edit',archiveClient:'deal_arch',delClient:'deal_del',openPersonForm:'people',delPerson:'people',
   openDefer:'deal_edit',openPay:'pay',openDisc:'disc',cancelPay:'pay_cancel',openKassaEdit:'kassa_ops',delKassaOp:'kassa_ops',fixWallet:'kassa_ops',
   openInvOp:'inv_ops',openInvForm:'inv_ops',invCloseMonth:'inv_ops',invReopenMonth:'inv_ops',invFormDelete:'inv_ops',saveDepEdit:'inv_ops',
-  exportExcel:'backup',bkSave:'backup',bkPick:'restore',renumberAsk:'settings',addPart:'settings',renamePart:'settings',removePart:'settings',setPartPhone:'settings',
+  exportExcel:'backup',bkSave:'backup',bkPick:'restore',renumberAsk:'settings',addPart:'settings',openDealPartner:'settings',saveDealPartner:'settings',renamePart:'settings',removePart:'settings',setPartPhone:'settings',
   addWallet:'settings',renameWallet:'settings',removeWallet:'settings',saveWaTpl:'settings',resetWaTpl:'settings'};
 const PAGE_PERM={dashboard:'v_fin',finance:'v_fin',kassa:'v_kassa',investors:'v_inv',investor:'v_inv',journal:'v_journal',settings:'settings'};
 const pageAllowed=p=>p==='security'?(can('staff')||can('backup')||can('restore')):(!PAGE_PERM[p]||can(PAGE_PERM[p]));
@@ -3764,17 +3799,56 @@ async function renumberAll(){
 // Поставщики и их телефоны: settings/partners {list:[названия], phones:{название:телефон}}
 // Меняем по одному поставщику (добавить / удалить / телефон), а не весь список — так правки с двух устройств не затирают друг друга
 const partRef=()=>window.DB.doc(window.DB.db,'settings','partners');
-async function addPart(){
-  const inp=document.getElementById('newPart'),ph=document.getElementById('newPartPh');
-  const v=inp.value.trim(),tel=ph.value.replace(/[^\d+]/g,'');
-  if(!v){toast('Введите название','ter');return;}
-  if(S.partners.some(p=>p.toLowerCase()===v.toLowerCase())){toast('Уже есть','ter');return;}
+let _partSaving=false;
+const partnerName=input=>input.value.trim();
+const partnerPhone=input=>input.value.replace(/[^\d+]/g,'');
+function rememberPartner(name,phone){
+  // Синхронизация может получить эту запись раньше ответа на сохранение.
+  if(S.partners.includes(name))return;
+  S.partners.push(name);
+  if(phone)S.partnerPhones[name]=phone;
+}
+async function saveNewPartner(name,phone){
+  if(_partSaving)return false;
+  if(!name){toast('Введите название поставщика','ter');return false;}
+  if(S.partners.some(p=>p.toLowerCase()===name.toLowerCase())){
+    toast('Поставщик с таким названием уже есть','ter');
+    return false;
+  }
+  _partSaving=true;
   try{
     const{setDoc,arrayUnion}=window.DB;
-    await setDoc(partRef(),{list:arrayUnion(v),...(tel?{phones:{[v]:tel}}:{})},{merge:true});
-    S.partners.push(v);if(tel)S.partnerPhones[v]=tel;
-    inp.value='';ph.value='';renderSettings();toast('Добавлен','tok');
-  }catch(e){toast('Ошибка: '+e.message,'ter');}
+    await setDoc(partRef(),{list:arrayUnion(name),...(phone?{phones:{[name]:phone}}:{})},{merge:true});
+    rememberPartner(name,phone);
+    return true;
+  }catch(e){toast('Ошибка: '+e.message,'ter');return false;}
+  finally{_partSaving=false;}
+}
+async function addPart(){
+  const name=document.getElementById('newPart'),phone=document.getElementById('newPartPh');
+  if(!await saveNewPartner(partnerName(name),partnerPhone(phone)))return;
+  name.value='';phone.value='';
+  renderSettings();
+  toast('Поставщик добавлен','tok');
+}
+function openDealPartner(){
+  document.getElementById('dealPartName').value='';
+  document.getElementById('dealPartPhone').value='';
+  openM('mDealPartner');
+}
+function selectDealPartner(name){
+  updPartOptions();
+  document.getElementById('f_partner').value=name;
+  partPhoneSync();
+  markFormDirty(document.getElementById('mClient'));
+  closeM('mDealPartner');
+}
+async function saveDealPartner(){
+  const name=partnerName(document.getElementById('dealPartName'));
+  const phone=partnerPhone(document.getElementById('dealPartPhone'));
+  if(!await saveNewPartner(name,phone))return;
+  selectDealPartner(name);
+  toast('Поставщик добавлен','tok');
 }
 async function setPartPhone(i,v){const p=S.partners[i];if(!p||p==='Сторонний')return;v=v.replace(/[^\d+]/g,'');
   try{const{setDoc,deleteField}=window.DB;await setDoc(partRef(),{phones:{[p]:v||deleteField()}},{merge:true});if(v)S.partnerPhones[p]=v;else delete S.partnerPhones[p];toast('Телефон сохранён','tok');}
@@ -6168,7 +6242,7 @@ document.addEventListener('click',event=>{
   dialogTrigger=event.target.closest('button,a[href],[role=button],[role=link]');
   queueMicrotask(()=>{dialogTrigger=null;});
 },true);
-const draftForms = new Set(['mClient','mPerson','mPay','mDisc','mComment','mDefer','mKassa','mInvForm','mInvOp','mInvDep','mStaff','mContract']);
+const draftForms = new Set(['mClient','mDealPartner','mPerson','mPay','mDisc','mComment','mDefer','mKassa','mInvForm','mInvOp','mInvDep','mStaff','mContract']);
 let newDealDraft = null;
 
 function dialogTitle(modal) {

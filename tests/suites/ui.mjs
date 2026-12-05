@@ -15,14 +15,49 @@ export default async function(){
   check('колонку можно перетащить мышью',n1[3]===n0[0],[n0.slice(0,4),n1.slice(0,4)]);
   check('галочки при перетаскивании не переключаются',on0===await p.evaluate(()=>_vw.tmp.cols.filter(x=>x.on).map(x=>x.k).sort().join()));
   await p.evaluate(()=>vwSave());await wait(p,500);
-  // поставщик с телефоном
+  await p.evaluate(()=>goTo('settings'));
+  // Список успевает получить поставщика по подписке ещё до ответа на запись.
+  await p.route('**/api/amana/commit',async route=>{
+    const response=await route.fetch();
+    await p.waitForFunction(()=>S.partners.includes('Эльдорадо'),null,{timeout:6000});
+    await route.fulfill({response});
+  },{times:1});
   await p.evaluate(async()=>{goTo('settings');document.getElementById('newPart').value='Эльдорадо';document.getElementById('newPartPh').value='89281112233';await addPart();});
+  const supplierCards=name=>p.locator('#partList .sit > div:first-child').evaluateAll((cards,value)=>
+    cards.filter(card=>card.textContent.trim()===value).length,name);
+  check('справочники показывают одну карточку, даже если подписка пришла до ответа',await supplierCards('Эльдорадо')===1);
   await p.evaluate(()=>openNew('p:P3'));await wait(p,300);
   await p.fill('#f_partnerPhone','89990001122');await p.selectOption('#f_partner','Эльдорадо');
   check('телефон поставщика из настроек подставляется и не редактируется',await p.evaluate(()=>{const i=document.getElementById('f_partnerPhone');return i.value==='89281112233'&&i.readOnly;}));
   await p.selectOption('#f_partner','Сторонний');
   check('у «Стороннего» введённый номер сохраняется',await p.evaluate(()=>document.getElementById('f_partnerPhone').value==='89990001122'));
+  await p.setViewportSize({width:320,height:640});
+  await p.fill('#f_product','Тестовый товар');
+  await p.fill('#f_price','132900');
+  await p.click('#dealPartAdd');
+  await p.fill('#dealPartName','Новый поставщик из сделки');
+  await p.fill('#dealPartPhone','80000000002');
+  await p.click('#mDealPartner button[type="submit"]');
+  await p.waitForSelector('#mDealPartner',{state:'hidden'});
+  const form=await p.evaluate(()=>({
+    selected:document.getElementById('f_partner').value,
+    count:[...document.getElementById('f_partner').options].filter(o=>o.value==='Новый поставщик из сделки').length,
+    phone:document.getElementById('f_partnerPhone').value,
+    product:document.getElementById('f_product').value,
+    price:parseNum(document.getElementById('f_price').value)
+  }));
+  check('на телефоне новый поставщик выбирается один раз, его телефон подставляется и данные сделки сохраняются',
+    form.selected==='Новый поставщик из сделки'&&form.count===1&&form.phone==='80000000002'&&
+    form.product==='Тестовый товар'&&form.price===132900,form);
   await p.evaluate(()=>closeM('mClient'));
+  await p.evaluate(()=>goTo('settings'));
+  check('добавленный из сделки поставщик есть в справочниках в одном экземпляре',await supplierCards('Новый поставщик из сделки')===1);
+  const card=p.locator('#partList .sit').filter({hasText:'Новый поставщик из сделки'});
+  await card.getByRole('button',{name:'Удалить'}).click();
+  await p.click('#cfOk');
+  await card.waitFor({state:'detached'});
+  check('удаление убирает только выбранного поставщика',await supplierCards('Эльдорадо')===1&&await supplierCards('Новый поставщик из сделки')===0);
+  await p.setViewportSize({width:1280,height:850});
   // проверка базы на странице кассы
   await p.evaluate(()=>goTo('kassa'));await wait(p,300);
   check('на странице кассы есть «Проверка базы» без расхождений',/всё в порядке/.test(await p.$eval('#checkBadge',e=>e.textContent)));
