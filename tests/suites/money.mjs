@@ -126,23 +126,45 @@ export default async function(){
   check('сортировка и поиск понимают новые (ГГ-NNNN) и старые (00007) номера договоров',nd.top&&nd.find.length===1&&nd.find[0]===nd.exp3&&nd.findOld.includes('00007'),nd);
 
   // Закупка частями: пока не оплачена вся себестоимость
+  await p.setViewportSize({width:320,height:844});
   const pu=await p.evaluate(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const{db,doc,setDoc}=window.DB;
-    const b={...S.clients.find(x=>x.id==='c3')};delete b.id;delete b._u;delete b.archived;const pp=b.prepay;b.prepay=0;b['размер'+b.months]+=pp;await setDoc(doc(db,'clients','cBuy'),{...b,contractId:'09991',name:'Закупка',cost:30000});await sl(1200);
+    const b={...S.clients.find(x=>x.id==='c3')};delete b.id;delete b._u;delete b.archived;const pp=b.prepay;b.prepay=0;b['размер'+b.months]+=pp;await setDoc(doc(db,'clients','cBuy'),{...b,contractId:'09991',name:'Закупка',partner:'Тестовый поставщик закупки',cost:30000});await sl(1200);
     const r={};const sh=()=>{const t=document.querySelector('#confirmLayer .confirm-title');const v=t?t.textContent:'';document.getElementById('confirmLayer').innerHTML='';return v;};
-    goTo('kassa');openKassaOp();document.getElementById('koWallet').value='w1';koClientPick('cBuy');r.pre=parseNum(document.getElementById('koAmt').value);
+    const report=document.getElementById('kPurchaseDebts'),link=()=>report.querySelector('[data-debt-deal="cBuy"]');
+    const debt=()=>{
+      const row=link()?.closest('.purchase-debt-row');
+      return row?{
+        left:parseNum(row.querySelector('strong').textContent),
+        supplier:row.closest('section').querySelector('h2 span').textContent,
+        total:parseNum(document.getElementById('kPurchaseDebtTotal').textContent)
+      }:null;
+    };
+    goTo('kassa');report.querySelector('summary').click();await sl(100);
+    r.debtBefore=debt();
+    r.mobile=report.getBoundingClientRect().right<=innerWidth&&report.scrollWidth<=report.clientWidth+1;
+    openKassaOp();document.getElementById('koWallet').value='w1';koClientPick('cBuy');r.pre=parseNum(document.getElementById('koAmt').value);
     document.getElementById('koAmt').value='10 000';await saveKassaOp();await sl(1200);r.first=purchasePaid('cBuy');
+    r.debtPartial=debt();
+    link()?.click();r.opensDeal=pageOn('client')&&S.curClient==='cBuy';
+    goTo('kassa');
     openKassaOp();document.getElementById('koWallet').value='w1';koClientPick('cBuy');r.pre2=parseNum(document.getElementById('koAmt').value);
     document.getElementById('koAmt').value='25 000';await saveKassaOp();await sl(600);r.over=sh();r.still=purchasePaid('cBuy');
     document.getElementById('koAmt').value='20 000';await saveKassaOp();await sl(1200);r.full=purchasePaid('cBuy');
+    r.debtAfter=debt();
     openKassaOp();koClientPick('cBuy');r.blocked=document.getElementById('koClientId').value==='__blocked__';closeM('mKassa');
     openC('cBuy');await sl(200);r.card=document.getElementById('cDetail').innerText.includes('Оплачено полностью');
     goTo('kassa');openKassaOp();document.getElementById('koClientSearch').value='09991';koClientSearchInput();r.hidden=!document.getElementById('koClientDropdown').innerText.includes('09991');closeM('mKassa');
     return r;});
+  await p.setViewportSize({width:1280,height:850});
   check('закупка подставляет себестоимость, можно оплатить частично',pu.pre===30000&&pu.first===10000,pu);
   check('вторая закупка подставляет остаток',pu.pre2===20000,pu);
   check('закупка больше остатка себестоимости не проводится',pu.over==='Больше себестоимости'&&pu.still===10000,pu);
   check('после полной оплаты новая закупка по договору закрыта',pu.full===30000&&pu.blocked&&pu.card,pu);
   check('договор с полностью оплаченным товаром не виден в списке закупки',pu.hidden,pu);
+  check('на телефоне в кассе видны долг по сделке и поставщик, из строки открывается сделка',
+    pu.mobile&&pu.opensDeal&&pu.debtBefore?.left===30000&&pu.debtBefore?.supplier==='Тестовый поставщик закупки',pu.debtBefore);
+  check('частичная закупка уменьшает долг и общий итог, полная убирает сделку из долгов',
+    pu.debtPartial?.left===20000&&pu.debtBefore?.total-pu.debtPartial?.total===10000&&pu.debtAfter===null,pu);
 
   // Правка договора с предоплатой: одна запись; при обрыве — ничего
   const ed=await p.evaluate(async()=>{const run=async fail=>{openEdit('c7');await new Promise(r=>setTimeout(r,200));document.getElementById('f_prepay').value='7000';document.getElementById('f_product').value='Изменённый товар';recalcSched();
