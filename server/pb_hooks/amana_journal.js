@@ -16,7 +16,7 @@ const investorTypes = {
   profit:'Начисление прибыли',loss:'Убыток'
 };
 const titles = {
-  clients:'Договор',dealPlans:'Предстоящая сделка',persons:'Карточка клиента',wallets:'Счёт',investors:'Участник',
+  clients:'Договор',persons:'Карточка клиента',wallets:'Счёт',investors:'Участник',
   invMonths:'Месяц инвесторов',settings:'Настройки',payments:'Оплата',
   kassaOps:'Операция кассы',invOps:'Операция инвестора'
 };
@@ -28,15 +28,13 @@ const settingsTitles = {
 function entity(s) {
   const d = s.del ? s.orig : s.data;
   const walletStatusChanged = s.c==='wallets' && s.existed && !s.del && !!s.orig.archived!==!!d.archived;
-  const planStatus = s.c === 'dealPlans' && s.existed && !s.del && s.orig.status !== d.status ?
-    ({converted:'Оформлено',cancelled:'Отменено'})[d.status] : '';
   const title = s.c === 'kassaOps' ? cashTypes[d.type] : s.c === 'invOps' ? investorTypes[d.type]
     : s.c === 'payments' && d.type === 'discount' ? 'Скидка' : null;
   return {
     title:title || titles[s.c] || 'Запись',
     name:d.contractId ? 'Договор №'+d.contractId : d.name || d.invName ||
       (s.c === 'settings' ? settingsTitles[s.id] || '' : s.c === 'invMonths' ? s.id : ''),
-    verb:planStatus || (walletStatusChanged ? (d.archived?'Закрыт':'Открыт снова') : s.del ? 'Удалено' : s.existed ? 'Изменено' : 'Создано')
+    verb:walletStatusChanged ? (d.archived?'Закрыт':'Открыт снова') : s.del ? 'Удалено' : s.existed ? 'Изменено' : 'Создано'
   };
 }
 function describeChange(s, load) {

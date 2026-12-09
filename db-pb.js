@@ -101,7 +101,7 @@ function responseError(e){const st=e&&e.status,d=e&&e.response||{},code=d.code||
 async function sendOnce(path,options,ms){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await pb.send(path,{...options,signal:controller.signal,requestKey:null});}finally{clearTimeout(timer);}}
 const actionLabels={
   mPay:'оплату',mDisc:'скидку',mComment:'комментарий',mClient:'договор',
-  mDealPlan:'предстоящую сделку',mPerson:'карточку клиента',mDefer:'отсрочку',mKassa:'операцию кассы',
+  mPerson:'карточку клиента',mDefer:'отсрочку',mKassa:'операцию кассы',
   mInvOp:'операцию инвестора',mInvDep:'вклад',mInvForm:'карточку участника',
   mInvMonth:'закрытие месяца',mStaff:'настройки сотрудника'
 };
@@ -173,7 +173,7 @@ const writeBatchU = () => { const ops = [], w = {
   set: (r, d, o) => { ops.push(refOp('set', r, d, o && o.merge)); return w; },
   update: (r, d) => { ops.push(refOp('update', r, d)); return w; },
   delete: r => { ops.push({ t: 'delete', c: r.parent.id, id: r.id }); return w; },
-  commit: chk => commitOps(ops, chk ? { wallets: chk.wallets || {}, ...(chk.deal ? { deal: chk.deal } : {}), ...(chk.expect ? { expect: chk.expect } : {}) } : null).then(() => {}) }; return w; };
+  commit: chk => commitOps(ops, chk ? { wallets: chk.wallets || {}, ...(chk.deal ? { deal: chk.deal } : {}) } : null).then(() => {}) }; return w; };
 // Следующие номера (договоров — settings/counter-ГГ, клиентов — settings/pcounter); n номеров сразу, возвращается первый
 const nextCounter = async (id, n) => { id = id || 'counter'; const r = await commitOps([{ t: 'counter', c: 'settings', id, n: n || 1 }]); return r.counters[id]; };
 // Записать документ, только если его ещё нет (защита от двойного действия с двух устройств): иначе ошибка code:'exists'
@@ -399,7 +399,7 @@ async function resyncAll() { closing = true; await idbClear(); location.reload()
 
 // ---------- Резервная копия ----------
 // Формат файла совпадает с хранением на сервере: даты — {"$date": ISO}, id сохраняются.
-const BK_COLS = ['clients', 'dealPlans', 'payments', 'kassaOps', 'wallets', 'persons', 'investors', 'invOps', 'invMonths', 'settings'], BK_LOGS = ['journal', 'trash'];
+const BK_COLS = ['clients', 'payments', 'kassaOps', 'wallets', 'persons', 'investors', 'invOps', 'invMonths', 'settings'], BK_LOGS = ['journal', 'trash'];
 const bkSkip = (c, id) => c === 'settings' && id === 'meta';
 async function bkDump() {
   const all = [...BK_COLS, ...BK_LOGS];
@@ -427,7 +427,6 @@ function bkCheck(B) {
   if (B.source !== 'server' || B.partial) return 'Для восстановления нужна полная копия с сервера';
   for (const c of BK_COLS) {
     const o = B.collections[c];
-    if (o === undefined && c === 'dealPlans' && B.counts?.[c] === undefined) continue;
     if (o === undefined) return 'В копии отсутствует раздел ' + c;
     if (!o || typeof o !== 'object' || Array.isArray(o)) return 'Файл копии повреждён (раздел ' + c + ')';
     if (!B.counts || B.counts[c] !== Object.keys(o).length) return 'В копии не совпадает число записей раздела ' + c;
@@ -441,7 +440,7 @@ async function bkRestore(B, prog) {
   await netCheck();
   const ops = []; let put = 0, del = 0;
   for (const c of BK_COLS) {
-    const want = B.collections[c] || {};
+    const want = B.collections[c];
     const cur = await withTimeout(pb.collection(c).getFullList({ batch: 1000, requestKey: null, fields: 'id' }), 60000);
     cur.forEach(r => { if (bkSkip(c, r.id) || Object.prototype.hasOwnProperty.call(want, r.id)) return; ops.push({ t: 'delete', c, id: r.id }); del++; });
     Object.entries(want).forEach(([id, d]) => { if (bkSkip(c, id)) return; const x = Object.assign({}, d); delete x._u; ops.push({ t: 'set', c, id, d: x }); put++; });

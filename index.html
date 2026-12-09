@@ -1344,60 +1344,6 @@ details>summary::-webkit-details-marker{display:none}
 @media(max-width:360px){
   .rem-btns .btn{flex-basis:calc(50% - 8px)}
 }
-.plan-switch{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin-bottom:16px;padding:4px;border:1px solid var(--brd2);border-radius:11px;background:var(--card)}
-.plan-switch button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:4px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--t2);font:600 var(--fs-sm) var(--fb);cursor:pointer}
-.plan-switch button[aria-pressed=true]{border-color:var(--green);color:var(--text);background:var(--bg)}
-.plan-count{padding:2px 6px;border-radius:6px;color:var(--green);background:var(--bg3);font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
-#page-clients.plans-open>.ftabs,#page-clients.plans-open>.mobile-filter-btn,#page-clients.plans-open>.quick-find,#page-clients.plans-open>.card,#page-clients.plans-open>.ph .pa,#page-clients.plans-open #cCount{display:none!important}
-#page-clients:not(.plans-open) #planCountLabel{display:none}
-.plan-toolbar,.plan-tools{display:flex;align-items:center;gap:8px;min-width:0}
-.plan-toolbar{justify-content:space-between;margin-bottom:12px}
-.plan-tools .inp{width:min(310px,100%);min-width:0}
-.plan-note{display:flex;align-items:flex-start;gap:9px;color:var(--t2);font-size:var(--fs-sm);line-height:1.45;margin:0 0 14px;border:1px solid var(--brd2);background:var(--card);border-radius:10px;padding:11px 13px}
-.plan-note[hidden]{display:none}
-.plan-note svg{width:17px;height:17px;flex:none;color:var(--green);margin-top:1px}
-.plan-table{background:var(--card);border:1px solid var(--brd2);border-radius:12px;overflow-x:auto}
-#page-clients .plan-table .tbl{width:100%;min-width:0}
-.plan-table .tbl th,.plan-table .tbl td{padding:12px;text-align:left}
-.plan-table .tbl th{font-size:var(--fs-xs);color:var(--t2)}
-.plan-table .tbl td:last-child,.plan-table .tbl th:last-child{width:1%;text-align:right}
-.plan-table .plan-item{white-space:normal;overflow-wrap:anywhere;min-width:110px}
-.plan-maintext{font-weight:700}
-.plan-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
-.plan-cards{display:none}
-.plan-empty{padding:18px;color:var(--t2);font-size:var(--fs-sm)}
-.plan-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.plan-pair .inp{width:100%}
-#mDealPlan .modal{width:520px}
-#mDealPlan .lbl{font-size:var(--fs-sm);letter-spacing:0;text-transform:none;margin:0}
-#mDealPlan .fgp{gap:4px}
-#mDealPlan .plan-pair,#mDealPlan .plan-extra{grid-column:1/-1}
-.plan-dialog-intro,.plan-first-note{font-size:var(--fs-xs);color:var(--t2);line-height:1.45}
-.plan-dialog-intro{margin:0 0 12px}
-.plan-extra>summary{cursor:pointer;color:var(--t2);font-size:var(--fs-sm);padding:10px 0}
-.plan-extra[open]>summary{margin-bottom:4px}
-.plan-cancel{margin-right:auto}
-.plan-first-note:empty,body.no-deal_new .plan-toolbar .perm-deal_new,body.no-v_cost #mDealPlan .perm-v_cost{display:none}
-@media(max-width:768px){
-  .plan-switch{width:100%;margin-bottom:12px}
-  .plan-switch button{flex:1;min-height:44px;padding-inline:5px}
-  .plan-toolbar{flex-direction:column-reverse;align-items:stretch}
-  .plan-tools .inp{flex:1;width:auto}
-  .plan-note{margin-bottom:10px}
-  .plan-table{display:none}
-  .plan-cards{display:grid;gap:8px}
-  .plan-card{padding:12px 13px;background:var(--card);border:1px solid var(--brd2);border-radius:12px}
-  .plan-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;overflow-wrap:anywhere}
-  .plan-date{white-space:nowrap;color:var(--t2);font-size:var(--fs-xs)}
-  .plan-card .mcard-name{line-height:1.24}
-  .plan-product{overflow-wrap:anywhere}
-  .plan-detail{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--t2);font-size:var(--fs-sm);margin-top:9px}
-  .plan-detail strong{color:var(--text)}
-  .plan-card .plan-actions{margin-top:10px;justify-content:stretch;display:grid;grid-template-columns:2fr 3fr}
-  .plan-card .plan-actions .btn{padding:0 5px}
-  .plan-card .plan-actions .btn:only-child{grid-column:1/-1}
-  #mDealPlan .plan-cancel{width:100%;margin-right:0}
-}
 </style>
 
 </head>
@@ -1463,25 +1409,7 @@ details>summary::-webkit-details-marker{display:none}
 <main class="main">
 <div id="page-dashboard" class="page"><div class="ph"><div><h1 class="pt" tabindex="-1">Главная</h1><div class="ps" id="dashDate"></div></div><div class="pa"><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div id="dStats"><div class="loading"><div class="spin"></div></div></div></div>
 <div id="page-finance" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Обзор</h1><div class="ps">Доходы и расходы за выбранный период</div></div></div><div id="finBody"><div class="loading"><div class="spin"></div></div></div></div>
-<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div><div class="ps" id="planCountLabel"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div class="plan-switch" aria-label="Список сделок">
-  <button id="realDealTab" type="button" aria-pressed="true" onclick="showDealPlans(false)">Оформленные</button>
-  <button id="planDealTab" type="button" aria-pressed="false" onclick="showDealPlans(true)">Предстоящие <span class="plan-count" id="planCount" hidden></span></button>
-</div>
-<section id="dealPlans" aria-label="Предстоящие сделки" hidden>
-  <div class="plan-toolbar">
-    <div class="plan-tools">
-      <input class="inp" id="planSearch" type="search" aria-label="Поиск предстоящих сделок" placeholder="Имя клиента или товар" autocomplete="off" oninput="renderDealPlans()"/>
-      <button class="btn bgh" type="button" id="planHistory" aria-pressed="false" onclick="togglePlanHistory()">История</button>
-    </div>
-    <button class="btn bg perm-deal_new" type="button" onclick="openDealPlan()">+ Предстоящая сделка</button>
-  </div>
-  <p class="plan-note" id="planListNote">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v1"/></svg>
-    <span>В кассе и отчётах учитываются только оформленные сделки.</span>
-  </p>
-  <div id="planResults" aria-live="polite"></div>
-</section>
-<div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
 <div id="page-client" class="page" style="display:none"><button class="bback" onclick="goBackTo(S.prevPage||'clients')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Назад</button><div id="cDetail"></div></div>
 
 
@@ -1549,37 +1477,7 @@ details>summary::-webkit-details-marker{display:none}
 </div></div>
 </main></div>
 
-<div class="mover" id="mDealPlan"><form class="modal msm" onsubmit="event.preventDefault();saveDealPlan()">
-  <div class="mtitle" id="planTitle">Предстоящая сделка</div>
-  <p class="plan-dialog-intro">Запишите условия, чтобы перенести их в договор при оформлении.</p>
-  <div class="fg">
-    <div class="fgp ff"><label class="lbl" for="planName">Клиент *</label><input class="inp" id="planName" autocomplete="off" placeholder="Имя клиента" maxlength="200" required/></div>
-    <div class="fgp ff"><label class="lbl" for="planProduct">Товар *</label><input class="inp" id="planProduct" placeholder="Например, комплект мебели" maxlength="300" required/></div>
-    <div class="plan-pair">
-      <div class="fgp"><label class="lbl" for="planPrice">Цена, ₽</label><input class="inp num-fmt" id="planPrice" inputmode="decimal" placeholder="0"/></div>
-      <div class="fgp"><label class="lbl" for="planPrepay">Первый взнос (план), ₽</label><input class="inp num-fmt" id="planPrepay" inputmode="decimal" placeholder="0"/></div>
-    </div>
-    <div class="plan-pair">
-      <div class="fgp"><label class="lbl" for="planTerm">Срок, мес.</label><input class="inp" id="planTerm" type="number" min="1" max="120" inputmode="numeric"/></div>
-      <div class="fgp"><label class="lbl" for="planDate">Когда оформить</label><input class="inp" id="planDate" inputmode="decimal" maxlength="10" placeholder="ДД.ММ.ГГГГ"/></div>
-    </div>
-    <div class="fgp ff"><label class="lbl" for="planComment">Заметка</label><textarea class="inp" id="planComment" rows="2" maxlength="2000" placeholder="О чём договорились"></textarea></div>
-    <details class="plan-extra" id="planExtra">
-      <summary>Поставщик и закупка</summary>
-      <div class="plan-pair">
-        <div class="fgp"><label class="lbl" for="planPartner">Поставщик</label><select class="inp sel" id="planPartner"></select></div>
-        <div class="fgp perm-v_cost"><label class="lbl" for="planCost">Себестоимость, ₽</label><input class="inp num-fmt" id="planCost" inputmode="decimal" placeholder="0"/></div>
-      </div>
-    </details>
-  </div>
-  <div class="mft">
-    <button type="button" class="btn br plan-cancel" id="planCancel" onclick="cancelDealPlan()" hidden>Отменить сделку</button>
-    <button type="button" class="btn bgh" onclick="requestDialogClose('mDealPlan')">Закрыть</button>
-    <button type="submit" class="btn bg">Сохранить карточку</button>
-  </div>
-</form></div>
-
-<div class="mover" id="mClient"><div class="modal"><div class="mtitle" id="mCTitle">Новый договор</div><p class="plan-note" id="dealPlanSource" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v1"/></svg><span>Из предстоящей сделки. Проверьте условия перед сохранением договора.</span></p>
+<div class="mover" id="mClient"><div class="modal"><div class="mtitle" id="mCTitle">Новый договор</div>
 <div class="sdiv">Основное</div><div class="fg"><div class="fgp ff"><label class="lbl">Дата оформления</label><input class="inp" type="date" id="f_date" oninput="onDateChange()" autocomplete="off"/></div></div>
 <div class="sdiv">Клиент</div><div class="fg"><div class="fgp ff"><label class="lbl">Клиент *</label><div id="pk_client"></div></div></div>
 <div class="sdiv sdiv-sched"><span>Поручители</span><span class="sched-acts"><button class="btn bgh bsm" onclick="addGuarRow()">+ Поручитель</button></span></div><div id="guarRows" style="margin-bottom:6px"></div>
@@ -1587,7 +1485,7 @@ details>summary::-webkit-details-marker{display:none}
   <label class="lbl" for="f_partner">Поставщик</label>
   <select class="inp sel" id="f_partner" onchange="partPhoneSync()"></select>
   <button type="button" class="btn bgh bsm perm-settings" id="dealPartAdd" onclick="openDealPartner()">+ Поставщик</button>
-</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Предоплата (&#8381;)</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/><small class="plan-first-note" id="planPrepayHint"></small></div><div class="fgp"><label class="lbl">Кол-во месяцев *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div><div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Способ оплаты предоплаты</label><select class="inp sel" id="f_prepayPt"></select></div></div>
+</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Предоплата (&#8381;)</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Кол-во месяцев *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div><div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Способ оплаты предоплаты</label><select class="inp sel" id="f_prepayPt"></select></div></div>
 <div id="schedWarn" class="sched-warn"></div><div class="sdiv sdiv-sched"><span>График платежей</span><span class="sched-acts"><button class="btn bgh bsm" onclick="recalcSched()">Пересчитать суммы</button><button class="btn bgh bsm" onclick="recalcDates()">Пересчитать даты</button></span></div>
 <table class="stbl"><thead><tr><th>&#8470;</th><th>Сумма</th><th>Дата</th></tr></thead><tbody id="schedBody"></tbody></table>
 <div class="mft"><button class="btn bgh" onclick="requestDialogClose('mClient')">Отмена</button><button class="btn bg" id="mCBtn" onclick="saveClient()">Сохранить</button></div></div></div>
@@ -1861,7 +1759,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='09.12.2026 · предстоящие сделки';
+const CRM_VERSION='27.11.2026 · закрытие счетов';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -1892,8 +1790,8 @@ window.addEventListener('dbReady',()=>{window.ON_AUTH(window.AUTH,u=>{if(u)enter
 
 const purchaseDebtLoaded={deals:false,cash:false};
 function initApp(){if(_inited)return;_inited=true;installPermGuards();applyPerms();const vEl=document.getElementById('crmVer');if(vEl)vEl.textContent='версия '+CRM_VERSION;initMenuGroups();document.getElementById('dashDate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});restoreRoute();if(window.DB)startAll();else window.addEventListener('dbReady',startAll);}
-async function startAll(){const{live,liveTombs,checkEpoch}=window.DB;await checkEpoch();loadSettings();await liveTombs();loadDealPlans();if(typeof startInv==='function')startInv();
-  live('persons',{},s=>{S.persons=s.docs.map(d=>({id:d.id,...d.data()}));const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();if(pageOn('client')&&S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c)renderDetail(c);}});let c0=false,p0=false;live('clients',{},s=>{S.clients=s.docs.map(d=>({id:d.id,...d.data()}));c0=true;purchaseDebtLoaded.deals=true;renderDealPlans();if(p0)refreshAll();},e=>toast('Err: '+e.message,'ter'));live('payments',{order:'date'},s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));p0=true;if(c0)refreshAll();},()=>{p0=true;if(c0)refreshAll();});live('wallets',{},s=>{S.wallets=s.docs.map(d=>({id:d.id,...d.data()}));ensureCashWallet();if(c0&&p0){renderKassa();renderDashIfVisible();}renderSettings();});live('kassaOps',{order:'date'},s=>{S.kassaOps=s.docs.map(d=>({id:d.id,...d.data()}));purchaseDebtLoaded.cash=true;if(c0&&p0){renderKassa();renderDashIfVisible();}renderRecon();if(pageOn('settings'))renderWalletSettings();if(typeof renderInvIfVisible==='function')renderInvIfVisible();},()=>{});}
+async function startAll(){const{live,liveTombs,checkEpoch}=window.DB;await checkEpoch();loadSettings();await liveTombs();if(typeof startInv==='function')startInv();
+  live('persons',{},s=>{S.persons=s.docs.map(d=>({id:d.id,...d.data()}));const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();if(pageOn('client')&&S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c)renderDetail(c);}});let c0=false,p0=false;live('clients',{},s=>{S.clients=s.docs.map(d=>({id:d.id,...d.data()}));c0=true;purchaseDebtLoaded.deals=true;if(p0)refreshAll();},e=>toast('Err: '+e.message,'ter'));live('payments',{order:'date'},s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));p0=true;if(c0)refreshAll();},()=>{p0=true;if(c0)refreshAll();});live('wallets',{},s=>{S.wallets=s.docs.map(d=>({id:d.id,...d.data()}));ensureCashWallet();if(c0&&p0){renderKassa();renderDashIfVisible();}renderSettings();});live('kassaOps',{order:'date'},s=>{S.kassaOps=s.docs.map(d=>({id:d.id,...d.data()}));purchaseDebtLoaded.cash=true;if(c0&&p0){renderKassa();renderDashIfVisible();}renderRecon();if(pageOn('settings'))renderWalletSettings();if(typeof renderInvIfVisible==='function')renderInvIfVisible();},()=>{});}
 // Открыта ли страница. Скрытые страницы не перерисовываются — их рисует переход на страницу (goTo)
 function pageOn(p){const e=document.getElementById('page-'+p);return!!e&&e.style.display!=='none';}
 function refreshAll(){if(pageOn('finance'))renderFinance();if(typeof renderInvIfVisible==='function')renderInvIfVisible();renderDash();renderClients();renderKassa();if(typeof renderReminders==='function')renderReminders();{const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();}if(S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c&&document.getElementById('page-client').style.display!=='none')renderDetail(c);}}
@@ -1922,7 +1820,6 @@ function goTo(p){
   if(p==='security'){renderBackup();renderStaff();}
   if(p==='kassa')renderKassa();
   if(p==='clients'){
-    renderDealPlans();
     if(position?.clients){_clientsShown=position.clients;renderClientsPaged();}
     else renderClients();
   }
@@ -3036,192 +2933,9 @@ async function deleteComment(){const{db,doc,updateDoc}=window.DB;const c=S.clien
   try{await updateDoc(doc(db,'clients',_cid),{comment:'',commentDate:''});await logA('Комментарий удалён','№'+(c&&c.contractId||'')+' — '+(c&&c.comment||'').substring(0,50));closeM('mComment');toast('Удалено','tok');}
   catch(e){toast('Ошибка: '+e.message,'ter');}}
 
-// ---------- ПРЕДСТОЯЩИЕ СДЕЛКИ ----------
-let dealPlans = [];
-let dealPlansLoaded = false;
-let dealPlansError = false;
-let planHistory = false;
-let editingPlan = null;
-let dealPlanSource = null;
-
-function loadDealPlans() {
-  window.DB.live('dealPlans', {}, snapshot => {
-    dealPlans = snapshot.docs.map(record => ({id:record.id, ...record.data()}));
-    dealPlansLoaded = true;
-    dealPlansError = false;
-    renderDealPlans();
-  }, () => {
-    dealPlansError = true;
-    renderDealPlans();
-  });
-}
-
-function showDealPlans(show) {
-  document.getElementById('page-clients').classList.toggle('plans-open', show);
-  document.getElementById('dealPlans').hidden = !show;
-  document.getElementById('realDealTab').setAttribute('aria-pressed', String(!show));
-  document.getElementById('planDealTab').setAttribute('aria-pressed', String(show));
-  if (show) renderDealPlans();
-}
-
-function togglePlanHistory() {
-  planHistory = !planHistory;
-  document.getElementById('planHistory').setAttribute('aria-pressed', String(planHistory));
-  document.getElementById('planHistory').textContent = planHistory ? 'К списку' : 'История';
-  document.getElementById('planListNote').hidden = planHistory;
-  renderDealPlans();
-}
-
-function renderDealPlans() {
-  const count = dealPlans.filter(plan => plan.status === 'planned').length;
-  const badge = document.getElementById('planCount');
-  badge.textContent = count;
-  badge.hidden = !dealPlansLoaded || count === 0;
-  document.getElementById('planCountLabel').textContent = planHistory ? 'История предстоящих сделок' :
-    dealPlansLoaded ? count+' '+invPlural(count,'предстоящая сделка','предстоящие сделки','предстоящих сделок') : '';
-  if (document.getElementById('dealPlans').hidden) return;
-  const results = document.getElementById('planResults');
-  if (!dealPlansLoaded) {
-    results.textContent = dealPlansError ? 'Предстоящие сделки не загрузились. Обновите страницу.' : 'Загружаем сделки…';
-    return;
-  }
-
-  const search = document.getElementById('planSearch').value.trim().toLowerCase();
-  const plans = dealPlans.filter(plan => (plan.status !== 'planned') === planHistory &&
-    (plan.name+' '+plan.product).toLowerCase().includes(search))
-    .sort((a,b) => planHistory ? b.updatedAt.toMillis()-a.updatedAt.toMillis() :
-      (a.plannedDate || '9999').localeCompare(b.plannedDate || '9999') || b.createdAt.toMillis()-a.createdAt.toMillis());
-  if (!plans.length) {
-    const empty = search ? 'По этому запросу ничего не найдено.' :
-      planHistory ? 'Здесь появятся оформленные и отменённые карточки.' : 'Предстоящих сделок пока нет.';
-    results.innerHTML = '<div class="card plan-empty">'+empty+'</div>';
-    return;
-  }
-
-  const rows = [], cards = [];
-  for (const plan of plans) {
-    const price = plan.price ? fmt(plan.price)+' ₽' : '—';
-    const prepay = plan.plannedPrepay ? fmt(plan.plannedPrepay)+' ₽' : '—';
-    const term = plan.months ? plan.months+' мес.' : '—';
-    const date = plan.plannedDate ? fmtD(safeDateFromInput(plan.plannedDate)) : 'Без даты';
-    const status = plan.status === 'converted' ? '<span class="badge ba">Оформлена</span>' :
-      plan.status === 'cancelled' ? '<span class="badge">Отменена</span>' : '';
-    const actions = dealPlanActions(plan);
-    rows.push('<tr><td class="plan-item plan-maintext">'+esc(plan.name)+'</td><td class="plan-item">'+esc(plan.product)+'</td>'+
-      '<td>'+price+'</td><td>'+prepay+'</td><td>'+term+'</td><td>'+date+'</td>'+
-      (planHistory?'<td>'+status+'</td>':'')+'<td>'+actions+'</td></tr>');
-    cards.push('<article class="plan-card"><div class="plan-card-head"><strong class="mcard-name">'+esc(plan.name)+'</strong>'+
-      (status||'<span class="plan-date">'+(plan.plannedDate?'План на ':'')+date+'</span>')+'</div>'+
-      '<div class="plan-product">'+esc(plan.product)+'</div><div class="plan-detail"><strong>'+price+'</strong>'+
-      (plan.months?'<span>'+term+'</span>':'')+(plan.plannedPrepay?'<span>Взнос (план): '+prepay+'</span>':'')+'</div>'+actions+'</article>');
-  }
-  results.innerHTML = '<div class="plan-table"><table class="tbl"><thead><tr><th>Клиент</th><th>Товар</th><th>Цена</th>'+
-    '<th>Взнос (план)</th><th>Срок</th><th>Дата оформления</th>'+(planHistory?'<th>Статус</th>':'')+
-    '<th>Действия</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><div class="plan-cards">'+cards.join('')+'</div>';
-}
-
-function dealPlanActions(plan) {
-  const id = esc(plan.id);
-  if (plan.status === 'planned' && can('deal_new')) {
-    return '<div class="plan-actions"><button class="btn bgh bsm" onclick="openDealPlan(\''+id+'\')">Изменить</button>'+
-      '<button class="btn bg bsm" onclick="openPlannedContract(\''+id+'\')">Оформить сделку</button></div>';
-  }
-  if (plan.status !== 'converted') return '';
-  const label = plan.contractId ? 'Договор №'+esc(plan.contractId) : 'Открыть договор';
-  return S.clients.some(deal => deal.id === plan.dealId) ?
-    '<div class="plan-actions"><button class="btn bgh bsm" onclick="openC(\''+esc(plan.dealId)+'\')">'+label+'</button></div>' :
-    '<span class="plan-date">'+label+'</span>';
-}
-
-function openDealPlan(id) {
-  if (!can('deal_new')) return;
-  const plan = id ? dealPlans.find(row => row.id === id && row.status === 'planned') : null;
-  if (id && !plan) return toast('Карточка уже оформлена или отменена.','ter');
-  editingPlan = plan;
-  document.getElementById('planTitle').textContent = plan ? 'Изменить карточку' : 'Предстоящая сделка';
-  document.getElementById('planCancel').hidden = !plan;
-  document.getElementById('planExtra').open = !!(plan?.partner || plan?.cost);
-  const partner = document.getElementById('planPartner');
-  partner.replaceChildren(new Option('Не указан',''), ...[...new Set([...S.partners,...(plan?.partner?[plan.partner]:[])])].map(name => new Option(name,name)));
-  const values = {
-    planName:plan?.name, planProduct:plan?.product, planPrice:plan?.price, planPrepay:plan?.plannedPrepay,
-    planTerm:plan?.months, planDate:plan?.plannedDate ? fmtD(safeDateFromInput(plan.plannedDate)) : '',
-    planComment:plan?.note, planPartner:plan?.partner, planCost:plan?.cost
-  };
-  Object.entries(values).forEach(([field,value]) => {document.getElementById(field).value=value||'';});
-  openM('mDealPlan');
-}
-
-function openPlannedContract(id) {
-  if (!can('deal_new')) return;
-  const plan = dealPlans.find(row => row.id === id && row.status === 'planned');
-  if (!plan) return toast('Карточка уже оформлена или отменена.','ter');
-  openNew(null,plan);
-}
-
-function fillPlannedContract(plan) {
-  const hint = document.getElementById('dealPlanSource');
-  hint.hidden = !plan;
-  document.getElementById('planPrepayHint').textContent = plan?.plannedPrepay ?
-    'План: '+fmt(plan.plannedPrepay)+' ₽. Укажите только полученную сумму.' : '';
-  if (!plan) return;
-  document.getElementById('pk_client').innerHTML = pickHtml('f_name',plan.name,'');
-  pickInfo('f_name');
-  document.getElementById('f_product').value = plan.product;
-  document.getElementById('f_price').value = plan.price || '';
-  if (plan.cost) document.getElementById('f_cost').value = plan.cost;
-  if (plan.months) document.getElementById('f_months').value = plan.months;
-  if (plan.partner && S.partners.includes(plan.partner)) document.getElementById('f_partner').value = plan.partner;
-}
-
-async function saveDealPlan() {
-  if (!can('deal_new') || window.DB.writeState().writing) return;
-  const value = id => document.getElementById(id).value.trim();
-  const plan = editingPlan;
-  const rawDate = value('planDate');
-  const date = rawDate ? toInput(rawDate) : '';
-  const parsedDate = date && new Date(date+'T00:00:00Z');
-  if (!value('planName')) return markFieldError('planName','Укажите имя клиента.');
-  if (!value('planProduct')) return markFieldError('planProduct','Укажите товар.');
-  if (rawDate && (!/^\d{2}\.\d{2}\.\d{4}$/.test(rawDate) || isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0,10)!==date)) {
-    return markFieldError('planDate','Введите дату в формате ДД.ММ.ГГГГ.');
-  }
-  const price = parseNum(value('planPrice')), prepay = parseNum(value('planPrepay')), cost = parseNum(value('planCost'));
-  if (price > 0 && prepay >= price) return markFieldError('planPrepay','Первый взнос должен быть меньше цены.');
-  if (price > 0 && cost >= price) {
-    document.getElementById('planExtra').open = true;
-    return markFieldError('planCost','Себестоимость должна быть меньше цены.');
-  }
-  const data = {name:value('planName'),product:value('planProduct'),price,plannedPrepay:prepay,months:Number(value('planTerm')),
-    plannedDate:date,note:value('planComment'),partner:value('planPartner'),cost,status:'planned'};
-  await commitDealPlan(plan,data,plan?'Карточка обновлена':'Карточка сохранена');
-}
-
-function cancelDealPlan() {
-  const plan = editingPlan;
-  if (!plan || !can('deal_new') || window.DB.writeState().writing) return;
-  showConfirm('Отменить предстоящую сделку?', 'Карточка останется в истории.',
-    () => commitDealPlan(plan,{status:'cancelled'},'Карточка отменена'), {label:'Отменить сделку',danger:true,cancel:'Назад'});
-}
-
-async function commitDealPlan(plan, data, message) {
-  const {db,doc,collection,writeBatch} = window.DB;
-  const bt = writeBatch(db);
-  const ref = plan ? doc(db,'dealPlans',plan.id) : doc(collection(db,'dealPlans'));
-  if (plan) bt.update(ref,data);
-  else bt.set(ref,data);
-  try {
-    await bt.commit({expect:[plan ? {c:'dealPlans',id:ref.id,f:'revision',v:plan.revision} : {c:'dealPlans',id:ref.id,exists:false}]});
-    closeM('mDealPlan');
-    toast(message,'tok');
-  } catch (e) {
-    toast(e.message,'ter');
-  }
-}
-
 // ---------- NEW / EDIT CLIENT ----------
-function openNew(clientKey,plan){_cid=null;dealPlanSource=plan||null;document.getElementById('mCTitle').textContent='Новый договор';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=dayKey(new Date());['f_product','f_cost','f_price','f_prepay'].forEach(id=>document.getElementById(id).value='');document.getElementById('f_months').value='3';document.getElementById('f_payDay').value='';fillDealPeople(null,typeof clientKey==='string'?clientKey:null);_schedManual={size:false,dates:false};_costOk=false;document.getElementById('schedBody').innerHTML='';updSels();{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value='';_ppManual='';}fillPlannedContract(plan);partPhoneSync();calcSched();schedWarn();const restored=!plan&&restoreNewDeal(clientKey);openM('mClient');if(restored)markFormDirty(document.getElementById('mClient'));}
-function openEdit(id){dealPlanSource=null;fillPlannedContract(null);_costOk=false;const c=S.clients.find(x=>x.id===id);if(!c)return;_cid=id;document.getElementById('mCTitle').textContent='Редактировать';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=toInput(c.date)||'';fillDealPeople(c);document.getElementById('f_product').value=c.product||'';document.getElementById('f_cost').value=c.cost||'';document.getElementById('f_price').value=c.price||'';document.getElementById('f_prepay').value=c.prepay||'';document.getElementById('f_months').value=c.months||3;document.getElementById('f_payDay').value=c.payDay||'';const pw=walletByVal(c.prepayWallet||S.payments.find(p=>p.clientId===id&&p.type==='prepay')?.wallet);updSels(pw?.archived&&!R2(c.prepay)?null:pw?.id);{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value=c.partner==='Сторонний'?(c.partnerPhone||''):'';_ppManual=i.value;}setTimeout(()=>{if(c.partner)document.getElementById('f_partner').value=c.partner;partPhoneSync();},50);const mo=parseInt(c.months)||3,tb=document.getElementById('schedBody');tb.innerHTML='';for(let m=0;m<mo;m++){tb.innerHTML+='<tr><td style="font-size:var(--fs-xs);font-weight:700;color:var(--t3)">'+(m+1)+'</td><td><input class="si sz num-fmt" type="text" inputmode="decimal" oninput="schedMarkManual(\'size\')" value="'+fmt(c['размер'+(m+1)]||0)+'"/></td><td><input class="si dt" type="date" oninput="schedMarkManual(\'dates\')" value="'+toInput(c['дата'+(m+1)]||'')+'"/></td></tr>';}openM('mClient');}
+function openNew(clientKey){_cid=null;document.getElementById('mCTitle').textContent='Новый договор';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=dayKey(new Date());['f_product','f_cost','f_price','f_prepay'].forEach(id=>document.getElementById(id).value='');document.getElementById('f_months').value='3';document.getElementById('f_payDay').value='';fillDealPeople(null,typeof clientKey==='string'?clientKey:null);_schedManual={size:false,dates:false};_costOk=false;document.getElementById('schedBody').innerHTML='';updSels();{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value='';_ppManual='';}partPhoneSync();calcSched();schedWarn();const restored=restoreNewDeal(clientKey);openM('mClient');if(restored)markFormDirty(document.getElementById('mClient'));}
+function openEdit(id){_costOk=false;const c=S.clients.find(x=>x.id===id);if(!c)return;_cid=id;document.getElementById('mCTitle').textContent='Редактировать';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=toInput(c.date)||'';fillDealPeople(c);document.getElementById('f_product').value=c.product||'';document.getElementById('f_cost').value=c.cost||'';document.getElementById('f_price').value=c.price||'';document.getElementById('f_prepay').value=c.prepay||'';document.getElementById('f_months').value=c.months||3;document.getElementById('f_payDay').value=c.payDay||'';const pw=walletByVal(c.prepayWallet||S.payments.find(p=>p.clientId===id&&p.type==='prepay')?.wallet);updSels(pw?.archived&&!R2(c.prepay)?null:pw?.id);{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value=c.partner==='Сторонний'?(c.partnerPhone||''):'';_ppManual=i.value;}setTimeout(()=>{if(c.partner)document.getElementById('f_partner').value=c.partner;partPhoneSync();},50);const mo=parseInt(c.months)||3,tb=document.getElementById('schedBody');tb.innerHTML='';for(let m=0;m<mo;m++){tb.innerHTML+='<tr><td style="font-size:var(--fs-xs);font-weight:700;color:var(--t3)">'+(m+1)+'</td><td><input class="si sz num-fmt" type="text" inputmode="decimal" oninput="schedMarkManual(\'size\')" value="'+fmt(c['размер'+(m+1)]||0)+'"/></td><td><input class="si dt" type="date" oninput="schedMarkManual(\'dates\')" value="'+toInput(c['дата'+(m+1)]||'')+'"/></td></tr>';}openM('mClient');}
 function addPh(id){markFormDirty(document.getElementById(id)?.closest('.mover.on'));const d=document.getElementById(id),r=document.createElement('div');r.className='phr';r.innerHTML='<input class="inp" type="tel" aria-label="Телефон" placeholder="89001234567"/><button class="ib ir" onclick="markFormDirty(this.closest(\'.mover\'));this.parentElement.remove()">×</button>';d.appendChild(r);}
 // Вычисляет дату платежа для месяца m (0-based) от базовой даты cd с учётом payDay
 let _schedManual={size:false,dates:false};let _costOk=false;
@@ -3604,7 +3318,6 @@ if(!(mo>=1&&mo<=120)){markFieldError('f_months','Срок договора — �
     else await logA('Изменение кассы предоплаты','№'+(old&&old.contractId||'')+' — '+fmt(newPrepay)+' ₽ в «'+pt+'»');}
   await logA('Изменение','№'+(old?.contractId||'')+' — '+name);toast('Обновлён!','tok');}else{if(data.prepay>0&&(!ptW||ptW.archived)){markFieldError('f_prepayPt','Выберите открытый счёт предоплаты.');return;}
   data.createdAt=new Date();data.createdBy=curUser();
-  if(dealPlanSource){data.sourcePlanId=dealPlanSource.id;data.planRevision=dealPlanSource.revision;}
   // Номер, договор, предоплата, операция кассы и баланс счёта пишутся одной транзакцией: либо всё, либо ничего
   const ref=doc(collection(db,'clients')),now=new Date();
   const yy=dealYY(dv);
@@ -3863,7 +3576,7 @@ function applyPerms(){
   if(!can('v_journal')&&pageOn('journal'))goBase();
   if(['settings','security'].some(x=>pageOn(x)&&!pageAllowed(x)))goBase();
 }
-window.addEventListener('permsChanged',()=>{if(_inited){applyPerms();renderDealPlans();}});
+window.addEventListener('permsChanged',()=>{if(_inited)applyPerms();});
 // Кнопки скрыты; если действие всё же вызвано — понятное сообщение вместо ошибки сервера
 const PERM_GUARD={openNew:'deal_new',openEdit:'deal_edit',archiveClient:'deal_arch',delClient:'deal_del',openPersonForm:'people',delPerson:'people',
   openDefer:'deal_edit',openPay:'pay',openDisc:'disc',cancelPay:'pay_cancel',openKassaEdit:'kassa_ops',delKassaOp:'kassa_ops',fixWallet:'kassa_ops',
@@ -3975,7 +3688,7 @@ async function bkDecrypt(E,pw){const k=await bkKey(pw,bkUnB64(E.kdf.salt),E.kdf.
 const bkDT=iso=>{const d=new Date(iso);return isNaN(d)?'—':fmtD(d)+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});};
 const bkName=d=>{const z=n=>String(n).padStart(2,'0');return'amana-backup-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+'-'+z(d.getMinutes())+'.json';};
 function bkSummary(B){const n=c=>Object.keys((B.collections||{})[c]||{}).length,it=(v,a,b,c)=>'<b>'+v+'</b>\u00a0'+invPlural(v,a,b,c);
-  return[it(n('clients'),'договор','договора','договоров'),it(n('dealPlans'),'предстоящая карточка','предстоящие карточки','предстоящих карточек'),it(n('persons'),'клиент','клиента','клиентов'),it(n('payments'),'платёж','платежа','платежей'),
+  return[it(n('clients'),'договор','договора','договоров'),it(n('persons'),'клиент','клиента','клиентов'),it(n('payments'),'платёж','платежа','платежей'),
     it(n('kassaOps'),'операция\u00a0кассы','операции\u00a0кассы','операций\u00a0кассы'),it(n('investors'),'участник','участника','участников')+' (инвесторы)'].join(' · ');}
 // Готовый файл: на телефоне — через «Поделиться» (там «Сохранить в Файлы»), на компьютере — обычное скачивание
 async function bkDeliver(f){
@@ -3992,7 +3705,7 @@ async function bkMake(pw){
 }
 function renderBackup(){
   const el=document.getElementById('bkBody');if(!el||el.dataset.on)return;el.dataset.on='1';
-  el.innerHTML='<div class="bk-t">Вся база одним файлом: договоры, предстоящие сделки, клиенты, платежи, касса, счета, инвесторы, закрытые месяцы, история действий и настройки. Храните файл не только на телефоне: например, на компьютере и в облаке. Этот же файл подойдёт для переезда CRM на другой сервер.</div>'+
+  el.innerHTML='<div class="bk-t">Вся база одним файлом: договоры, клиенты, платежи, касса, счета, инвесторы, закрытые месяцы, история действий и настройки. Храните файл не только на телефоне: например, на компьютере и в облаке. Этот же файл подойдёт для переезда CRM на другой сервер.</div>'+
     '<div class="perm-backup"><div class="field-control"><label class="lbl" for="bkPw">Пароль для файла (необязательно)</label><input class="inp" type="password" id="bkPw" autocomplete="new-password" placeholder="Оставьте пустым без пароля"/></div>'+
     '<div class="bk-t bk-s">Без пароля файл открывается сразу. Если укажете пароль — копия будет зашифрована; забытый пароль восстановить нельзя.</div>'+
     '<div class="bk-row"><button class="btn bg" id="bkDl" onclick="bkSave()">Скачать копию</button></div><div id="bkSt" class="bk-st" aria-live="polite"></div><div class="bk-sep"></div></div>'+
@@ -5563,7 +5276,6 @@ function closeM(id){
   if(!el) return;
   dirtyForms.delete(el);
   el.classList.remove('on');
-  if(id==='mClient')dealPlanSource=null;
   leaveDialog(el);
   setTimeout(iosTouchFix,60);
 }
@@ -6620,7 +6332,7 @@ document.addEventListener('click',event=>{
   dialogTrigger=event.target.closest('button,a[href],[role=button],[role=link]');
   queueMicrotask(()=>{dialogTrigger=null;});
 },true);
-const draftForms = new Set(['mClient','mDealPlan','mDealPartner','mPerson','mPay','mDisc','mComment','mDefer','mKassa','mInvForm','mInvOp','mInvDep','mStaff','mContract']);
+const draftForms = new Set(['mClient','mDealPartner','mPerson','mPay','mDisc','mComment','mDefer','mKassa','mInvForm','mInvOp','mInvDep','mStaff','mContract']);
 let newDealDraft = null;
 
 function dialogTitle(modal) {
@@ -6702,7 +6414,7 @@ function requestDialogClose(id) {
   const layer = document.getElementById(id);
   if (!layer || window.DB?.writeState().writing) return;
   if (!dirtyForms.has(layer)) return discardDialog(layer);
-  const canKeep = id === 'mClient' && !_cid && !dealPlanSource;
+  const canKeep = id === 'mClient' && !_cid;
   showConfirm('Закрыть заполненную форму?',
     canKeep ? 'Черновик можно продолжить из «Новый договор», пока эта вкладка открыта.' : 'При закрытии введённые изменения будут потеряны.',
     () => discardDialog(layer), {label:'Не сохранять',danger:true,cancel:'Продолжить заполнение',
