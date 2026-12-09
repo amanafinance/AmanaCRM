@@ -32,13 +32,13 @@ routerAdd('DELETE', '/api/amana/staff/{id}', (e) => require(`${__hooks}/amana_li
 onRecordAuthRequest((e) => { e.next(); try { require(`${__hooks}/amana_lib.js`).noteDevice(e, $app); } catch (x) { console.log('devices:', x); } }, 'users');
 
 // Себестоимость в договорах — только тем, у кого есть право её видеть
-onRecordEnrich((e) => { require(`${__hooks}/amana_lib.js`).enrichClient(e); e.next(); }, 'clients','trash');
+onRecordEnrich((e) => { require(`${__hooks}/amana_lib.js`).enrichClient(e); e.next(); }, 'clients','dealPlans','trash');
 
 // Только для автотестов (переменная окружения AMANA_TEST=1, на настоящем сервере её нет):
 // очистить базу и записать тестовые данные напрямую, без проверок. Доступно только администратору.
 if ($os.getenv('AMANA_TEST') === '1') {
   routerAdd('POST', '/api/amana/test/wipe', (e) => {
-    ['amanaRequests', 'clients', 'payments', 'kassaOps', 'wallets', 'persons', 'investors', 'invOps', 'invMonths', 'settings', 'journal', 'trash', 'deleted']
+    ['amanaRequests', 'clients', 'dealPlans', 'payments', 'kassaOps', 'wallets', 'persons', 'investors', 'invOps', 'invMonths', 'settings', 'journal', 'trash', 'deleted']
       .forEach((c) => $app.db().newQuery('DELETE FROM `' + c + '`').execute());
     return e.json(200, { ok: true });
   }, $apis.requireSuperuserAuth());
