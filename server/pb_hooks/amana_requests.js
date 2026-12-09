@@ -26,7 +26,7 @@ function hydrate(app,e,rec){
     let r;try{r=app.findRecordById(ref.c,ref.id);}catch(x){}
     if(!r){docs.push({c:ref.c,id:ref.id,del:true,u:result.u});return;}
     let data=JSON.parse(r.getString('data')||'{}');
-    if(['clients','dealPlans'].includes(ref.c)&&!has(p,'v_cost')){data=Object.assign({},data);delete data.cost;}
+    if(ref.c==='clients'&&!has(p,'v_cost')){data=Object.assign({},data);delete data.cost;}
     docs.push({c:ref.c,id:ref.id,data,u:r.getFloat('u')});
   });
   return{u:result.u,docs,counters:result.counters||{}};

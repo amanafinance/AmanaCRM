@@ -8,7 +8,7 @@
 //   {$op:'del'} — удалить поле, {$op:'union', v:[…]} / {$op:'remove', v:[…]} — добавить/убрать из списка.
 // Ответ: { u, docs: [{c, id, data, u, del}], counters: {id: первый номер} } или ошибка { code, message }.
 
-const COLS = { clients: 1, dealPlans: 1, payments: 1, kassaOps: 1, wallets: 1, persons: 1, investors: 1, invOps: 1, invMonths: 1, settings: 1, journal: 1, trash: 1 };
+const COLS = { clients: 1, payments: 1, kassaOps: 1, wallets: 1, persons: 1, investors: 1, invOps: 1, invMonths: 1, settings: 1, journal: 1, trash: 1 };
 const APPEND_ONLY = { journal: 1, trash: 1 };
 const ID_RE = /^[A-Za-z0-9_-]{1,100}$/;
 const MAX_OPS = 1000;
@@ -90,6 +90,10 @@ function commit(e, app) {
   return e.json(200, out);
 
   function body(tx) {
+      // Открытая до отката вкладка не должна оформить отложенную карточку повторно.
+      if (ops.some(o => o.c === 'clients' && o.d?.planRevision !== undefined)) {
+        throw new Fail('plan_state', 'Предстоящие сделки сейчас недоступны. Обновите страницу.');
+      }
       const cache = {}; // c/id -> {rec, data, exists, dirty, del}
       const load = (c, id) => {
         if (!COLS[c]) throw new Fail('bad', 'Неизвестный раздел ' + c, 400);
@@ -169,7 +173,6 @@ function commit(e, app) {
 
       if (req.mode === 'reconcile' && !has(perms,'settings')) throw new Fail('denied','Нет права на сверку',403);
       if (req.mode !== 'restore') {
-        require(`${__hooks}/amana_plans.js`).validate({cache,load,Fail,nowIso,canSeeCost:has(perms,'v_cost')});
         validateReceipts(tx, cache, load, dealSeq, now);
         require(`${__hooks}/amana_finance.js`).validate({tx,cache,load,Fail,now,mode:req.mode});
       }
@@ -219,7 +222,7 @@ function commit(e, app) {
         tx.save(rec);
         if ((s.c === 'wallets' || s.c === 'kassaOps') && !has(perms, 'v_kassa')) return;
         if (['investors','invOps','invMonths'].includes(s.c) && !has(perms,'v_inv')) return;
-        out.docs.push({ c: s.c, id: s.id, data: ['clients','dealPlans'].includes(s.c) && !has(perms, 'v_cost') ? stripCost(s.data) : s.data, u: now });
+        out.docs.push({ c: s.c, id: s.id, data: s.c === 'clients' && !has(perms, 'v_cost') ? stripCost(s.data) : s.data, u: now });
       });
   }
 }
@@ -340,7 +343,6 @@ function permsFor(ops, cache, perms) {
         if (/^counter(-\d+)?$/.test(o.id)) {if(!has(perms,'settings')&&!has(perms,'deal_del'))want('deal_new');return;}
         return want('settings');
       case 'persons': return want('people');
-      case 'dealPlans': return want('deal_new');
       case 'investors': case 'invOps': case 'invMonths': return want('inv_ops');
       case 'payments':
         if (del) return want('pay_cancel');
@@ -426,7 +428,7 @@ function enrichClient(e) {
   const a = e.requestInfo && e.requestInfo.auth;
   if (a && a.collection().name === 'users' && !has(a.getString('perms'), 'v_cost')) {
     let d = null; try { d = JSON.parse(e.record.getString('data') || 'null'); } catch (x) { d = null; }
-    if (isPlain(d)) e.record.set('data', e.record.collection().name==='trash'&&['clients','dealPlans'].includes(d.coll)?{...d,data:stripCost(d.data)}:stripCost(d));
+    if (isPlain(d)) e.record.set('data', e.record.collection().name==='trash'&&d.coll==='clients'?{...d,data:stripCost(d.data)}:stripCost(d));
   }
 }
 
