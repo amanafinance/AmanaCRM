@@ -1344,6 +1344,31 @@ details>summary::-webkit-details-marker{display:none}
 @media(max-width:360px){
   .rem-btns .btn{flex-basis:calc(50% - 8px)}
 }
+/* Закупка, подтверждение платежа, просрочка и несохранённые справочники. */
+.purchase-option,.overdue-payment{display:grid;gap:4px;width:100%;padding:12px;min-height:44px;background:var(--card);border:0;border-bottom:1px solid var(--brd);text-align:left;color:var(--text);font:inherit;font-size:var(--fs-sm);cursor:pointer;overflow-wrap:anywhere}
+.purchase-option:hover,.purchase-option:focus-visible,.overdue-payment:hover,.overdue-payment:focus-visible{background:var(--bg3)}
+.purchase-option span,.overdue-payment span,.overdue-group span,.pay-review-row span{color:var(--t2)}
+.overdue-group{margin:10px 0;border-radius:var(--r2);background:var(--bg3);overflow:hidden;font-size:var(--fs-sm)}
+div.overdue-group,.overdue-group summary{padding:12px 10px}
+.overdue-group span{display:block;margin-top:4px}
+.overdue-group summary{cursor:pointer;position:relative;padding-right:28px;list-style:none}
+.overdue-group summary::-webkit-details-marker{display:none}
+.overdue-group .ui-icon{position:absolute;right:9px;top:15px}
+.overdue-group[open] .ui-icon{transform:rotate(180deg)}
+.pay-review{margin-top:12px;font-size:var(--fs-sm);color:var(--text)}
+.pay-split{margin-top:10px;border-radius:var(--r2);background:var(--bg3);padding:10px}
+.pay-review-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:5px 0}
+.pay-review-row b{margin-left:auto;text-align:right}
+.confirm-box:has(.pay-review),.confirm-box:has(.audit-choice){max-height:90vh;max-height:90dvh;display:flex;flex-direction:column}
+.confirm-msg:has(.pay-review),.confirm-box:has(.audit-choice) .confirm-msg{overflow:auto;overflow-wrap:anywhere;min-height:0}
+.confirm-box:has(.audit-choice) .confirm-actions,.confirm-box:has(.pay-review) .confirm-actions{flex-wrap:wrap}
+.confirm-box:has(.audit-choice) .btn,.confirm-box:has(.pay-review) .btn{white-space:normal;flex:auto;min-height:40px}
+.settings-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.settings-jump .btn{min-height:40px}
+.settings-change{font-size:var(--fs-sm);margin-bottom:10px;color:var(--yellow)}
+#page-settings .card{scroll-margin-top:12px}
+@media(max-width:768px){.settings-jump .btn{min-height:44px}.confirm-box:has(.audit-choice) .btn,.confirm-box:has(.pay-review) .btn{min-height:44px}}
+
 </style>
 
 </head>
@@ -1454,8 +1479,9 @@ details>summary::-webkit-details-marker{display:none}
 <div class="card perm-staff" id="staffCard" style="display:none"><div class="ct">Сотрудники и права</div><div id="staffBody"></div></div>
 <div class="card perm-bk" id="bkCard"><div class="ct">Резервная копия</div><div id="bkBody"></div></div>
 </div></div>
-<div id="page-settings" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Справочники</h1><div class="ps">Поставщики, счета, шаблоны WhatsApp</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-<div class="card perm-settings" id="sellerSettings">
+<div id="page-settings" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Справочники</h1><div class="ps">Поставщики, счета, шаблоны WhatsApp</div>
+  <div class="settings-jump perm-settings"><button class="btn bgh bsm" onclick="jumpDirectory('sellerSettings')">Продавец</button><button class="btn bgh bsm" onclick="jumpDirectory('partList')">Поставщики</button><button class="btn bgh bsm" onclick="jumpDirectory('walletList')">Счета</button><button class="btn bgh bsm" onclick="jumpDirectory('waSoon')">WhatsApp</button></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<div class="card perm-settings" id="sellerSettings"><div class="settings-change" id="sellerDraftFlag" hidden>Есть несохранённые изменения</div>
   <div class="ct">Реквизиты продавца</div>
   <p class="bk-t">Подставляются в договор после входа. Пустые поля остаются пустыми.</p>
   <div class="field-stack">
@@ -1473,7 +1499,7 @@ details>summary::-webkit-details-marker{display:none}
 <div class="card perm-settings"><div class="ct">Поставщики</div><div class="slist" id="partList"></div><div class="sadd"><input class="inp" type="text" id="newPart" placeholder="Название" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addPart()"/><input class="inp" type="tel" id="newPartPh" placeholder="Телефон" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addPart()"/><button class="btn bg bsm" onclick="addPart()">Добавить</button></div></div>
 <div class="card perm-settings"><div class="ct">Счета (касса и карты)</div><div style="font-size:var(--fs-xs);color:var(--t3);margin-bottom:8px">Счёт с историей можно закрыть, когда остаток равен нулю.</div><div class="slist" id="walletList"></div><div class="sadd"><input class="inp" type="text" id="newWallet" placeholder="Название (напр. Сбер)" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addWallet()"/><button class="btn bg bsm" onclick="addWallet()">Добавить</button></div><details id="walletArchive" hidden style="margin-top:var(--sp-3)"><summary class="btn bgh bsm" id="walletArchiveTitle"></summary><div class="slist" id="walletArchiveList" style="margin-top:var(--sp-2)"></div></details></div>
 <div class="card perm-settings" id="renumCard" style="display:none"><div class="ct">Номера в новом формате</div><div id="renumBody"></div></div>
-<div class="card perm-settings"><div class="ct">Шаблоны WhatsApp</div><div style="font-size:var(--fs-xs);color:var(--t3);margin-bottom:8px">Подстановки: {имя} {фио} {договор} {сумма} {дата} {дней} {просрочено} {остаток} {товар}</div><label class="lbl">Ближайшие 5 дней</label><textarea class="inp" id="waSoon" rows="4" style="resize:vertical"></textarea><label class="lbl" style="margin-top:8px">Сегодня</label><textarea class="inp" id="waToday" rows="4" style="resize:vertical"></textarea><label class="lbl" style="margin-top:8px">Просрочка</label><textarea class="inp" id="waOverdue" rows="4" style="resize:vertical"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn bg bsm" onclick="saveWaTpl()">Сохранить</button><button class="btn bgh bsm" onclick="resetWaTpl()">По умолчанию</button></div></div>
+<div class="card perm-settings"><div class="settings-change" id="waDraftFlag" hidden>Есть несохранённые изменения</div><div class="ct">Шаблоны WhatsApp</div><div style="font-size:var(--fs-xs);color:var(--t3);margin-bottom:8px">Подстановки: {имя} {фио} {договор} {сумма} {дата} {дней} {просрочено} {остаток} {товар}</div><label class="lbl">Ближайшие 5 дней</label><textarea class="inp" id="waSoon" rows="4" style="resize:vertical"></textarea><label class="lbl" style="margin-top:8px">Сегодня</label><textarea class="inp" id="waToday" rows="4" style="resize:vertical"></textarea><label class="lbl" style="margin-top:8px">Просрочка</label><textarea class="inp" id="waOverdue" rows="4" style="resize:vertical"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn bg bsm" onclick="saveWaTpl()">Сохранить</button><button class="btn bgh bsm" onclick="resetWaTpl()">По умолчанию</button></div></div>
 </div></div>
 </main></div>
 
@@ -1539,13 +1565,13 @@ details>summary::-webkit-details-marker{display:none}
 <option value="other_exp">Прочий расход (за счёт учредителей)</option>
 <option value="transfer">Перевод между кошельками</option>
 </select><div id="koHint" class="ko-hint" style="display:none"></div></div>
-<div class="fgp" style="margin-bottom:10px;display:none;position:relative" id="koClientRow"><label class="lbl">Договор клиента *</label><input class="inp" type="text" id="koClientSearch" placeholder="Поиск по №, ФИО или товару..." autocomplete="off" oninput="koClientSearchInput()" onfocus="koClientSearchInput()"/><input type="hidden" id="koClientId"/><div id="koClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);max-height:220px;overflow-y:auto;z-index:10;margin-top:2px;box-shadow:var(--sh)"></div><div style="font-size:var(--fs-xs);color:var(--t3);margin-top:3px" id="koClientHint"></div></div>
-<div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="koAmt" autocomplete="off" oninput="koAmtHint()"/><div id="koAmtHint" class="ko-amt-hint"></div></div>
+<div class="fgp" style="margin-bottom:10px;display:none;position:relative" id="koClientRow"><label class="lbl">Договор клиента *</label><input class="inp" type="text" id="koClientSearch" placeholder="Поиск по №, ФИО или товару..." autocomplete="off" oninput="koClientSearchInput()" onfocus="koClientSearchInput(false)"/><input type="hidden" id="koClientId"/><div id="koClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);max-height:220px;overflow-y:auto;z-index:10;margin-top:2px;box-shadow:var(--sh)"></div><div style="font-size:var(--fs-xs);color:var(--t3);margin-top:3px" id="koClientHint"></div></div>
+<div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="koAmt" autocomplete="off" oninput="koManualAmount=true;koAmtHint()"/><div id="koAmtHint" class="ko-amt-hint"></div></div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" for="koDate">Дата операции</label><input class="inp" type="date" id="koDate"/></div>
 <div class="fgp" style="margin-bottom:10px" id="koWalletRow"><label class="lbl" id="koWalletLbl">Счёт</label><select class="inp sel" id="koWallet"></select></div>
 <div class="fgp" style="margin-bottom:10px;display:none" id="koWalletToRow"><label class="lbl">Куда</label><select class="inp sel" id="koWalletTo"></select></div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" id="koDescLbl">Описание</label><input class="inp" type="text" id="koDesc" placeholder="Назначение, комментарий..." autocomplete="off"/></div>
-<div class="mft"><button class="btn bgh" onclick="requestDialogClose('mKassa')">Отмена</button><button class="btn bg" onclick="saveKassaOp()">Сохранить</button></div>
+<div class="mft"><button class="btn bgh" onclick="requestDialogClose('mKassa')">Отмена</button><button class="btn bg" id="koCommit" onclick="saveKassaOp()">Сохранить</button></div>
 </div></div>
 
 <div class="mover" id="mInvForm"><div class="modal msm">
@@ -1746,6 +1772,8 @@ function askText(t,label,val,ok){const l=document.getElementById('confirmLayer')
   l.innerHTML='<div class="confirm-ov"><div class="confirm-box"><div class="confirm-title">'+esc(t)+'</div><label class="lbl" for="askIn">'+esc(label)+'</label><input class="inp" id="askIn" type="text" value="'+esc(val||'')+'"/><div class="confirm-actions"><button class="btn bgh" onclick="closeConfirmation()">Отмена</button><button class="btn bg" id="askOk">Сохранить</button></div></div></div>';
   const i=document.getElementById('askIn'),go=()=>{const v=i.value.trim();if(!v){toast('Введите значение','ter');return;}closeConfirmation();ok(v);};
   enterDialog(l);document.getElementById('askOk').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();};setTimeout(()=>{i.focus();i.select();},30);}
+const field=id=>document.getElementById(id);
+const rubText=v=>fmt(R2(v))+' ₽';
 function showConfirm(t,m,ok,options={}){
   const l=document.getElementById('confirmLayer');
   const label=options.label || t.replace(/\?$/,'');
@@ -1759,7 +1787,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='27.11.2026 · закрытие счетов';
+const CRM_VERSION='14.12.2026 · касса и платежи';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -1776,7 +1804,7 @@ function toggleLoginPassword(){
 }
 function doLogin(){const em=document.getElementById('lemail').value.trim(),pw=document.getElementById('lpass').value,er=document.getElementById('lerr');er.style.display='none';if(!em||!pw){er.textContent='Заполните поля';er.style.display='block';return;}document.getElementById('loginFields').style.display='none';document.getElementById('loginLoading').style.display='block';if(!window.SIGN_IN){document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';er.textContent='Нет подключения к базе. Проверь интернет';er.style.display='block';return;}window.SIGN_IN(window.AUTH,em,pw).then(()=>enterApp()).catch(e=>{document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';const c=e&&e.code;er.textContent=(c==='auth/too-many-requests'?'Слишком много попыток, подожди немного':(c==='auth/network-request-failed'?'Нет интернета':'Неверный email или пароль'));er.style.display='block';});}
 function enterApp(){document.getElementById('loginWrap').style.display='none';document.getElementById('app').classList.add('on');initApp();}
-function doLogout(){if(window.SIGN_OUT)window.SIGN_OUT(window.AUTH).finally(()=>location.reload());else location.reload();}
+function doLogout(){if(settingsDrafts.size)return guardSettings(doLogout);if(window.SIGN_OUT)window.SIGN_OUT(window.AUTH).finally(()=>location.reload());else location.reload();}
 window.addEventListener('amanaWriteRecovered',e=>{
   const d=e.detail||{},form=d.formId&&document.getElementById(d.formId);
   if(!form||form.dataset.pendingWrite!==d.requestId)return;
@@ -1796,6 +1824,10 @@ async function startAll(){const{live,liveTombs,checkEpoch}=window.DB;await check
 function pageOn(p){const e=document.getElementById('page-'+p);return!!e&&e.style.display!=='none';}
 function refreshAll(){if(pageOn('finance'))renderFinance();if(typeof renderInvIfVisible==='function')renderInvIfVisible();renderDash();renderClients();renderKassa();if(typeof renderReminders==='function')renderReminders();{const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();}if(S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c&&document.getElementById('page-client').style.display!=='none')renderDetail(c);}}
 function goTo(p){
+  if(p!=='settings'&&pageOn('settings')&&settingsDrafts.size&&can('settings')){
+    const id=routeId(p);
+    guardSettings(()=>{if(recordRoutes[p])S[recordRoutes[p]]=id;goTo(p);});return;
+  }
   const position=setRoute(p);
   if(p!=='client')S.curPage=p;
   if(['people','clients','reminders'].includes(p))S.baseTab=p;
@@ -2277,6 +2309,23 @@ function setFinanceTab(tab){
   renderFinance();
   document.querySelector('.fin-tabs [aria-current=page]')?.focus({preventScroll:true});
 }
+function overdueBreakdown(rows,debt){
+  const scheduled=rows.filter(r=>r.origOver),late=rows.filter(r=>r.over);
+  const postponed=scheduled.filter(r=>!r.over);
+  function group(label,items){
+    const amount=R2(items.reduce((sum,r)=>sum+r.left,0));
+    const count=new Set(items.map(r=>r.c.id)).size;
+    const line='<strong>'+label+'</strong><span>'+rubText(amount)+' · '+dPct(debt>0?amount/debt:0)+' · '+count+' '+invPlural(count,'договор','договора','договоров')+'</span>';
+    if(!count)return '<div class="overdue-group">'+line+'</div>';
+    return '<details class="overdue-group"><summary>'+line+uiIcon('sortDown')+'</summary>'+
+      items.map(r=>'<button type="button" class="overdue-payment" data-contract="'+esc(r.c.id)+'" onclick="openC(this.dataset.contract)">'+
+        '<b>'+esc(r.c.contractId)+' · '+esc(r.c.name)+'</b><span>Платёж '+r.month+' · '+esc(r.date)+(r.df?' → '+fmtD(r.eff):'')+' · '+rubText(r.left)+'</span></button>').join('')+'</details>';
+  }
+  return group('К взысканию',late)+group('По исходному графику',scheduled)+
+    (postponed.length?group('Из них с отсрочкой',postponed):'')+
+    '<div class="inv-muted">Доли от остатка долга '+rubText(debt)+'. Одни и те же платежи могут попасть в обе группы. Суммы не складываются.</div>';
+}
+
 function renderFinance(){
   const el=document.getElementById('finBody');if(!el)return;
   const ctx=finCtx(),now=new Date(),curMk=monthKey(now);
@@ -2399,12 +2448,12 @@ function renderFinance(){
   const fcD=[[7,'7 дней'],[30,'30 дней'],[60,'60 дней'],[90,'90 дней']].map(([n,l])=>{const list=futRows.filter(r=>-r.days<=n);return{l,sum:list.reduce((a,r)=>a+r.left,0),prof:list.reduce((a,r)=>a+r.left*((ctx.byId[r.c.id]||{}).rp||0),0),cnt:list.length};});
   const ag=[[1,30,'1–30 дней'],[31,60,'31–60 дней'],[61,90,'61–90 дней'],[91,1e9,'90+ дней']].map(([a,b,l])=>{const list=overRows.filter(r=>r.days>=a&&r.days<=b);return{l,sum:list.reduce((s,r)=>s+r.left,0),cl:new Set(list.map(r=>r.c.id)).size};});
   const agMax=Math.max(1,...ag.map(x=>x.sum));
-  const {active}=ctx,debt=active.reduce((a,x)=>a+x.s.balance,0),overCl=active.filter(x=>x.s.overdue>0.004).length;
+  const {active}=ctx,debt=active.reduce((a,x)=>a+x.s.balance,0);
   h+='<div class="dsh-h"><div class="dsh-ht">Ожидаемые деньги и просрочка</div></div><div class="dsh-2">';
   h+='<div class="card"><div class="ct">Ожидается по графику</div>'+fcD.map(f=>dKv('Ближайшие '+f.l,dMoney(f.sum)+' <span class="inv-muted">· прибыль '+dMoney(f.prof)+'</span>')).join('')+
     dKv('Весь остаток долга',dMoney(debt))+dKv('из него наценка (прибыль)','<span class="cb">'+dMoney(ctx.M.profLeft||0)+'</span>')+dKv('из него тело (себестоимость)',dMoney(ctx.M.inDeals||0))+'<div class="dsh-note">Без просрочки. Отсроченные платежи — по новой дате.</div></div>';
-  h+='<div class="card"><div class="ct">Просрочка по срокам</div>'+ag.map(x=>'<div class="dsh-age"><span>'+x.l+'</span>'+dBar(x.sum/agMax,'bad')+'<b>'+dMoney(x.sum)+' <span class="inv-muted">· '+x.cl+' кл.</span></b></div>').join('')+
-    dKv('Всего просрочено','<span class="cr">'+dMoney(overRows.reduce((a,r)=>a+r.left,0))+'</span>')+dKv('Доля портфеля в просрочке',dPct(debt>0?active.reduce((a,x)=>a+x.s.overdue,0)/debt:0))+dKv('Договоров с просрочкой',overCl+' из '+active.length)+'</div>';
+  h+='<div class="card"><div class="ct">Просрочка по срокам</div>'+ag.map(x=>'<div class="dsh-age"><span>'+x.l+'</span>'+dBar(x.sum/agMax,'bad')+'<b>'+dMoney(x.sum)+' <span class="inv-muted">· '+x.cl+' дог.</span></b></div>').join('')+
+    overdueBreakdown(ctx.rem,debt)+'</div>';
   h+='</div>';
 
   const P4=h.length;
@@ -3022,14 +3071,59 @@ const WA_ICO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke
 function openChat(cid){const c=S.clients.find(x=>x.id===cid);if(!c)return;const ph=whatsAppChatNumber(dealWhatsApp(c));if(!ph){toast('В карточке клиента не указан номер WhatsApp','ter');return;}window.open('https://wa.me/'+ph,'_blank');}
 const TEL_ICO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 function waBtn(cid,month,compact){return'<button class="btn bwa bsm" onclick="event.stopPropagation();openWA(\''+cid+'\''+(month?','+month:'')+')" title="Открыть WhatsApp с готовым текстом">'+WA_ICO+(compact?'':'WhatsApp')+'</button>';}
-function renderWaTpl(){WA_KEYS.forEach(k=>{const el=document.getElementById(WA_IDS[k]);if(el&&document.activeElement!==el)el.value=S.wa[k];});}
-async function saveWaTpl(){
-  const t={};WA_KEYS.forEach(k=>t[k]=document.getElementById(WA_IDS[k]).value.trim());
-  if(WA_KEYS.some(k=>!t[k])){toast('Заполните все три шаблона','ter');return;}
-  try{await window.DB.setDoc(window.DB.doc(window.DB.db,'settings','wa'),t);S.wa=t;toast('Шаблоны сохранены','tok');}
-  catch(e){toast('Ошибка: '+e.message,'ter');}
+const settingsDrafts=new Set();
+let savingSettings=false;
+function settingsValues(kind){
+  if(kind==='seller')return {name:field('sellerNameSetting').value.trim(),phone:field('sellerPhoneSetting').value.trim()};
+  return Object.fromEntries(WA_KEYS.map(k=>[k,field(WA_IDS[k]).value.trim()]));
 }
-function resetWaTpl(){S.wa={...WA_DEF};renderWaTpl();toast('Нажмите «Сохранить», чтобы применить','tok');}
+function checkSettings(kind){
+  const current=settingsValues(kind),source=kind==='seller'?sellerDetails:S.wa;
+  if(Object.keys(current).some(key=>current[key]!==source[key]))settingsDrafts.add(kind);
+  else settingsDrafts.delete(kind);
+  field(kind+'DraftFlag').hidden=!settingsDrafts.has(kind);
+}
+document.addEventListener('input',e=>{
+  if(e.target.matches('#sellerNameSetting,#sellerPhoneSetting'))checkSettings('seller');
+  if(Object.values(WA_IDS).includes(e.target.id))checkSettings('wa');
+});
+function discardSettings(){
+  settingsDrafts.clear();
+  field('sellerDraftFlag').hidden=field('waDraftFlag').hidden=true;
+  field('sellerNameSetting').value=sellerDetails.name;field('sellerPhoneSetting').value=sellerDetails.phone;
+  WA_KEYS.forEach(k=>field(WA_IDS[k]).value=S.wa[k]);
+}
+async function saveSettingsDrafts(kinds){
+  if(savingSettings||!can('settings'))return false;
+  const {db,doc,writeBatch}=window.DB,bt=writeBatch(db),snapshot={};
+  for(const kind of kinds){
+    const data=settingsValues(kind);
+    if(kind==='wa'&&WA_KEYS.some(k=>!data[k])){toast('Заполните все три шаблона','ter');field(WA_IDS[WA_KEYS.find(k=>!data[k])]).focus();return false;}
+    if(kind==='seller'&&(data.name.length>200||data.phone.length>30)){toast('Проверьте длину реквизитов','ter');return false;}
+    snapshot[kind]=data;bt.set(doc(db,'settings',kind==='wa'?'wa':'contractSeller'),data);
+  }
+  savingSettings=true;field('sellerSave').disabled=true;
+  try{
+    await bt.commit();
+    if(snapshot.seller)sellerDetails=snapshot.seller;
+    if(snapshot.wa)S.wa=snapshot.wa;
+    Object.keys(snapshot).forEach(checkSettings);toast('Изменения сохранены','tok');
+    return !settingsDrafts.size;
+  }catch(e){toast('Не удалось сохранить. '+e.message,'ter');return false;}
+  finally{savingSettings=false;field('sellerSave').disabled=false;}
+}
+function guardSettings(go){
+  if(savingSettings)return toast('Дождитесь сохранения','ter');
+  const parts=[settingsDrafts.has('seller')?'реквизиты продавца':'',settingsDrafts.has('wa')?'шаблоны WhatsApp':''].filter(Boolean);
+  showConfirm('Сохранить изменения?', '<div class="audit-choice">Вы изменили '+parts.join(' и ')+'. Если уйти без сохранения, введённый текст пропадёт.</div>',
+    async()=>{if(await saveSettingsDrafts([...settingsDrafts]))go();},
+    {label:'Сохранить и выйти',cancel:'Остаться',alternate:{label:'Не сохранять',run:()=>{discardSettings();go();}}});
+}
+function jumpDirectory(id){field(id)?.closest('.card')?.scrollIntoView({block:'start'});}
+
+function renderWaTpl(){if(settingsDrafts.has('wa'))return;WA_KEYS.forEach(k=>{const el=document.getElementById(WA_IDS[k]);if(el&&document.activeElement!==el)el.value=S.wa[k];});}
+async function saveWaTpl(){return saveSettingsDrafts(['wa']);}
+function resetWaTpl(){WA_KEYS.forEach(k=>field(WA_IDS[k]).value=WA_DEF[k]);checkSettings('wa');toast('Нажмите «Сохранить», чтобы применить','tok');}
 
 // ---------- ОБЩИЙ ПОИСК ----------
 // По клиентам (ФИО, телефон, номер К-00001) и сделкам (№ договора, ФИО, товар, телефон). Клавиша «/» на компьютере.
@@ -3364,10 +3458,69 @@ function openPay(id,month){
 function payDateMin(c){let m=dealDate(c)||null;if(S.invMonths&&S.invMonths.length){const M=invModel();if(M.lastClosed){const f=mStart(Number(M.lastClosed.slice(0,4)),Number(M.lastClosed.slice(5)));if(!m||f>m)m=f;}}return m;}
 function payDateSetup(id){const c=S.clients.find(x=>x.id===id),i=document.getElementById('mpDate');if(!i)return;const t=dayKey(new Date()),m=c?payDateMin(c):null;
   i.value=t;i.max=t;i.min=m?dayKey(m):'';document.getElementById('mpDateHint').textContent='Можно поставить дату не раньше '+(m?fmtD(m):'дня договора')+' — закрытые у инвесторов месяцы не меняются';}
-function confirmPay(){const a=parseNum(document.getElementById('mpAmt').value);if(!a||a<=0){markFieldError('mpAmt','Введите сумму больше нуля.');return;}const c=S.clients.find(x=>x.id===_cid);const s=getStats(c);if(a>s.balance){markFieldError('mpAmt','Сумма больше остатка долга ('+fmt(s.balance)+' ₽).');return;}const ptv=document.getElementById('mpPt').value;const wsel=walletByVal(ptv);if(!wsel||wsel.archived){markFieldError('mpPt','Выберите открытый счёт.');return;}const note=(document.getElementById('mpNote').value||'').trim(),dv=document.getElementById('mpDate').value||dayKey(new Date());
+// Считаем на копии тем же способом, что и при показе фактического графика.
+function payableOverdue(c,stats){
+  const cutoff=today();
+  return R2(stats.schedule.reduce((sum,item)=>{
+    const df=deferOf(c,item.month),due=df?safeDateFromInput(df.date):parseD(item.date);
+    return due&&due<cutoff?sum+Math.max(0,item.size-item.paid):sum;
+  },0));
+}
+function paymentTerms(c){
+  const keys=['price','date','months','prepay','archived','defer','contractId'];
+  for(let i=1;i<=c.months;i++)keys.push('размер'+i,'дата'+i);
+  return keys.map(f=>({c:'clients',id:c.id,f,v:c[f]??null}));
+}
+function paymentChecks(c){
+  const {totalPaid,totalDiscount}=getStats(c);
+  return {deal:{id:c.id,seq:c.paySeq||0,paidCents:Math.round(totalPaid*100),discountCents:Math.round(totalDiscount*100)},expect:paymentTerms(c)};
+}
+function paymentPreview(c,a){
+  const before=getStats(c),after=calcStats(c,[...paysOf(c.id),{type:'payment',amount:a}]);
+  const line=(label,value)=>'<div class="pay-review-row"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>';
+  const change=(x,y)=>rubText(x)+' → '+rubText(y);
+  const split=[];
+  after.schedule.forEach((p,i)=>{
+    const part=R2(p.paid-before.schedule[i].paid);
+    if(part<=0)return;
+    const df=deferOf(c,p.month),date=df?fmtD(safeDateFromInput(df.date)):p.date;
+    const remaining=R2(p.size-p.paid);
+    split.push(line('Платёж '+p.month+' · '+date,rubText(part)+(remaining>0?' · останется '+rubText(remaining):' · закрыт')));
+  });
+  return '<div class="pay-review">'+line('Остаток долга',change(before.balance,after.balance))+
+    line('Просрочка с учётом отсрочек',change(payableOverdue(c,before),payableOverdue(c,after)))+
+    '<div class="pay-split"><strong>Куда пойдут деньги</strong>'+split.join('')+'</div></div>';
+}
+function reviewPayment(c,a,w,note,dv,changed=false){
+  const version=(deal,wallet)=>JSON.stringify([paymentChecks(deal),deal.name,wallet.name,dayKey(today())]);
+  const shown=version(c,w);
+  const msg=(changed?'<p class="cy">Данные изменились. Проверьте новый расчёт.</p>':'')+
+    '<strong>'+esc(c.name)+'</strong> · договор '+esc(c.contractId||'—')+'<br>'+rubText(a)+' · '+esc(w.name)+' · '+fmtD(safeDateFromInput(dv))+
+    (note?'<br>'+esc(note):'')+paymentPreview(c,a);
+  showConfirm('Записать оплату?',msg,()=>{
+    const now=S.clients.find(item=>item.id===c.id),account=walletByVal(w.id);
+    if(!now||_cid!==c.id)return toast('Откройте договор заново','ter');
+    if(!account||account.archived)return markFieldError('mpPt','Выберите открытый счёт.');
+    if(shown!==version(now,account))return reviewChangedPayment(c.id,a,w.id,note,dv);
+    return savePay(a,w.id,note,dv);
+  },{label:'Записать '+rubText(a)});
+}
+function reviewChangedPayment(id,a,pt,note,dv){
+  if(id!==_cid||!field('mPay').classList.contains('on'))return;
+  const c=S.clients.find(item=>item.id===id),wallet=walletByVal(pt);
+  if(!c||!wallet||wallet.archived)return toast('Договор или счёт недоступен. Оплата не записана.','ter');
+  const balance=R2(getStats(c).balance);
+  field('mpAmt').max=balance;
+  field('mpName').innerHTML=esc(c.name)+' · договор '+esc(c.contractId||'—')+'<div class="pay-context">Всего осталось '+rubText(balance)+'</div>';
+  if(a>balance)return markFieldError('mpAmt','Оплата не записана. Осталось '+rubText(balance)+'. Проверьте сумму.');
+  reviewPayment(c,a,wallet,note,dv,true);
+}
+
+function confirmPay(){const a=R2(parseNum(field('mpAmt').value));if(!a||a<=0){markFieldError('mpAmt','Введите сумму больше нуля.');return;}const c=S.clients.find(x=>x.id===_cid);if(!c)return toast('Договор недоступен','ter');const s=getStats(c);if(a>R2(s.balance)){markFieldError('mpAmt','Сумма больше остатка долга ('+fmt(s.balance)+' ₽).');return;}const ptv=document.getElementById('mpPt').value;const wsel=walletByVal(ptv);if(!wsel||wsel.archived){markFieldError('mpPt','Выберите открытый счёт.');return;}const note=(document.getElementById('mpNote').value||'').trim(),dv=document.getElementById('mpDate').value||dayKey(new Date());
   if(dv>dayKey(new Date())){markFieldError('mpDate','Дата оплаты не может быть в будущем.');return;}
   {const m=payDateMin(c);if(m&&dv<dayKey(m)){markFieldError('mpDate','Введите дату не раньше '+fmtD(m)+'.');return;}}
-  showConfirm('Записать оплату?','<strong>'+esc(c?.name)+'</strong>'+(c.contractId?' · договор №'+esc(c.contractId):'')+'<br>'+fmt(a)+' ₽ · '+esc(wsel.name)+' · '+fmtD(safeDateFromInput(dv))+(note?'<br><span style="color:var(--t2)">'+esc(note)+'</span>':''),()=>savePay(a,wsel.id,note,dv));}
+  reviewPayment(c,a,wsel,note,dv);
+}
 async function savePay(a,pt,note,dv){note=(note||'').trim();
   if(_saving)return;
   const{db,collection,doc,writeBatch}=window.DB,c=S.clients.find(x=>x.id===_cid);if(!c)return;
@@ -3386,10 +3539,17 @@ async function savePay(a,pt,note,dv){note=(note||'').trim();
     bt.set(pRef,{clientId:_cid,contractId:c.contractId,name:c.name,amount:a,type:'payment',typeLabel:'Ежемес. платеж',payType:w.name,wallet:w.id,kassaOpId:kRef.id,date:d,dateStr:fmtD(d),...(note?{note}:{})});
     bt.set(kRef,{type:'payment_in',amount:a,wallet:w.id,walletName:w.name||'',desc:'Оплата от '+c.name+' (№'+c.contractId+')'+(note?' · '+note:''),date:d,dateStr:fmtD(d),auto:true,refType:'client',refId:_cid,paymentId:pRef.id,clientName:c.name,contractId:c.contractId});
     bt.update(doc(db,'wallets',w.id),WINC(a));
-    await bt.commit({deal:{id:_cid,seq:c.paySeq||0}});
+    await bt.commit(paymentChecks(c));
     await logA('Оплата','№'+c.contractId+' — '+fmt(a)+' ₽ ('+w.name+')'+(dayKey(d)!==dayKey(new Date())?' от '+fmtD(d):'')+(note?' · '+note:''));
     closeM('mPay');toast('Оплата записана','tok');
-  }catch(e){toast('Ошибка: '+e.message,'ter');console.error(e);}
+  }catch(e){
+    if(e.code==='stale'&&dv&&field('mPay').classList.contains('on')){
+      try{
+        await window.DB.refreshPaymentData();
+        reviewChangedPayment(c.id,a,pt,note,dv);
+      }catch{toast('Оплата не записана. Обновите страницу и проверьте остаток.','ter');}
+    }else{toast('Ошибка: '+e.message,'ter');console.error(e);}
+  }
   finally{_saving=false;}
 }
 function openDisc(id){_cid=id;const c=S.clients.find(x=>x.id===id);const s=getStats(c);document.getElementById('mdName').innerHTML=esc(c?.name||'')+'<div style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-top:3px">Остаток долга: '+fmt(s.balance)+' ₽</div>';document.getElementById('mdAmt').value='';document.getElementById('mdAmt').max=s.balance;document.getElementById('mdReason').value='';openM('mDisc');}
@@ -3533,20 +3693,14 @@ function renderWalletSettings(){
   ).join('');
 }
 function renderSellerSettings(){
+  if(settingsDrafts.has('seller'))return;
   const card=document.getElementById('sellerSettings');
   if(!card||card.contains(document.activeElement))return;
   document.getElementById('sellerNameSetting').value=sellerDetails.name;
   document.getElementById('sellerPhoneSetting').value=sellerDetails.phone;
 }
-async function saveSellerSettings(){
-  const button=document.getElementById('sellerSave');if(button.disabled)return;
-  const data={name:document.getElementById('sellerNameSetting').value.trim(),phone:document.getElementById('sellerPhoneSetting').value.trim()};
-  if(data.name.length>200||data.phone.length>30){toast('Проверьте длину реквизитов','ter');return;}
-  button.disabled=true;
-  try{await window.DB.setDoc(window.DB.doc(window.DB.db,'settings','contractSeller'),data);sellerDetails=data;toast('Реквизиты сохранены','tok');}
-  catch(e){toast('Не удалось сохранить реквизиты: '+e.message,'ter');}
-  finally{button.disabled=false;}
-}
+async function saveSellerSettings(){return saveSettingsDrafts(['seller']);}
+
 // ---------- ПРАВА СОТРУДНИКОВ ----------
 // Права проверяет сервер (server/pb_hooks): без права действие не выполнится, даже в обход экрана.
 // Здесь — только чтобы не показывать сотруднику кнопки и разделы, которыми он пользоваться не может.
@@ -4777,7 +4931,8 @@ function kassaTypeChanged(){
     desc.style.opacity='1';
     desc.placeholder='Назначение, комментарий...';
   }
-  fillKoWallets();
+  koSelection=null;koManualAmount=false;
+  fillKoWallets();koCheckSelection();
 }
 
 // Под суммой: сколько на счёте и хватает ли денег (для расхода, закупки и перевода)
@@ -4806,47 +4961,75 @@ function fillKoClients(){
   document.getElementById('koClientDropdown').style.display='none';
 }
 
-function koClientSearchInput(){
-  const q=document.getElementById('koClientSearch').value.trim().toLowerCase();
-  const dd=document.getElementById('koClientDropdown');
-  // Договоры, где товар уже оплачен поставщику полностью, в списке не показываем
-  const active=S.clients.filter(c=>{if(effStatus(c)==='завершён')return false;const co=R2(c.cost);return!(co>0&&purchasePaid(c.id)>=co-0.004);});
-  if(!active.length){dd.innerHTML='<div style="padding:12px;color:var(--t3);font-size:var(--fs-xs)">Нет договоров, по которым товар оплачен не полностью</div>';dd.style.display='block';return;}
-  let matches;
-  if(!q){matches=active.slice(0,50);}
-  else{
-    matches=active.filter(c=>{
-      return(c.contractId||'').includes(q)||
-             (c.name||'').toLowerCase().includes(q)||
-             (c.product||'').toLowerCase().includes(q)||
-             ((c.phones||[])[0]||'').includes(q);
-    }).slice(0,50);
+// Сохранить можно только договор, который выбрали в списке. Текст поиска сам по себе ничего не привязывает.
+let koSelection=null,koManualAmount=false;
+function koSelectionValid(){
+  return !!koSelection&&S.clients.some(x=>x.id===koSelection.id)&&koSelection.id===field('koClientId').value&&koSelection.label===field('koClientSearch').value;
+}
+function koCheckSelection(){
+  field('koCommit').disabled=field('koType').value==='purchase'&&!koSelectionValid();
+}
+function koResetSelection(){
+  const amount=field('koAmt');
+  const keep=amount.value!==''&&(koManualAmount||!koSelection||parseNum(amount.value)!==koSelection.automatic);
+  if(!keep)amount.value='';
+  koSelection=null;koManualAmount=keep;
+  field('koClientId').value='';field('koDesc').value='';
+  field('koClientHint').textContent=keep?'Введённая сумма сохранена. Выберите договор и сверьте сумму.':'Выберите договор из списка.';
+  koCheckSelection();koAmtHint();
+}
+// Кассир без права видеть себестоимость вводит сумму вручную, лимит проверяет сервер.
+function koOutstanding(c){
+  if(!can('v_cost'))return null;
+  return R2(R2(c.cost)-purchasePaid(c.id,_koEdit));
+}
+function koClientSearchInput(changed=true){
+  if(changed)koResetSelection();
+  const search=field('koClientSearch'),dd=field('koClientDropdown');
+  if(!changed&&koSelectionValid()){search.select();return;}
+  const q=search.value.trim().toLowerCase().replace(/^№\s*/,'');
+  dd.replaceChildren();
+  for(const c of S.clients){
+    if(q&&![c.contractId,c.name,c.product,c.partner,...(c.phones||[])].some(v=>String(v||'').toLowerCase().includes(q)))continue;
+    const left=koOutstanding(c);
+    if(left!==null&&left<=0)continue;
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='purchase-option';
+    btn.innerHTML='<b>'+esc(c.contractId||'—')+' · '+esc(c.name)+'</b><span>'+esc(c.product||'')+' · '+esc(c.partner||'Сторонний')+'</span>'+
+      (left===null?'':'<strong class="cg">Осталось '+rubText(left)+'</strong>');
+    btn.onclick=()=>koChoose(c.id);
+    dd.append(btn);
+    if(dd.childElementCount===50)break;
   }
-  if(!matches.length){dd.innerHTML='<div style="padding:12px;color:var(--t3);font-size:var(--fs-xs)">Ничего не найдено</div>';dd.style.display='block';return;}
-  dd.innerHTML=matches.map(c=>{
-    const paid=purchasePaid(c.id),co=R2(c.cost),full=false;
-    const badge=(paid>0?'<span style="color:var(--yellow);font-weight:700;font-size:var(--fs-xs);margin-left:6px">● оплачено '+fmt(paid)+' из '+fmt(co)+' ₽</span>':'');
-    const opacity=full?'0.5':'1';
-    return'<div onclick="koClientPick(\''+c.id+'\')" style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--brd2);font-size:var(--fs-xs);opacity:'+opacity+'" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'"><div style="font-weight:700;color:var(--t2)">№'+(c.contractId||'—')+' · '+esc(c.name)+badge+'</div><div style="font-size:var(--fs-xs);color:var(--t3);margin-top:2px">'+esc(c.product||'—')+' · себестоимость: '+fmt(c.cost)+' ₽</div></div>';
-  }).join('');
+  if(!dd.childElementCount)dd.innerHTML='<div style="padding:12px">Нет подходящих договоров для закупки.</div>';
   dd.style.display='block';
 }
-
-function koClientPick(id){
+function koChoose(id){
   const c=S.clients.find(x=>x.id===id);if(!c)return;
-  document.getElementById('koClientId').value=id;
-  document.getElementById('koClientSearch').value='№'+(c.contractId||'')+' · '+c.name;
-  document.getElementById('koClientDropdown').style.display='none';
-  // Сколько ещё не оплачено поставщику
-  const co=R2(c.cost),paid=purchasePaid(c.id,_koEdit),left=R2(co-paid),hint=document.getElementById('koClientHint');
-  if(co>0&&left<=0.004){
-    hint.innerHTML='<span style="color:var(--red);font-weight:700">Товар по этому договору уже оплачен полностью ('+fmt(paid)+' ₽).</span>';
-    document.getElementById('koAmt').value='';document.getElementById('koDesc').value='';document.getElementById('koClientId').value='__blocked__';koAmtHint();return;
+  const left=koOutstanding(c),amount=parseNum(field('koAmt').value);
+  if(amount>0&&left>0&&amount!==left){
+    showConfirm('Какую сумму использовать?','<div class="audit-choice">'+esc(c.contractId)+' · '+esc(c.partner||'Сторонний')+'<br>Введено '+rubText(amount)+'. Остаток поставщику '+rubText(left)+'.</div>',
+      ()=>koClientPick(id),{label:'Подставить остаток',alternate:{label:'Оставить сумму',run:()=>koClientPick(id,true)}});
+  }else koClientPick(id,amount>0&&(koManualAmount||left===null));
+}
+function koClientPick(id,keep=false){
+  const c=S.clients.find(x=>x.id===id);if(!c)return;
+  const left=koOutstanding(c),hint=field('koClientHint');
+  field('koClientDropdown').style.display='none';
+  if(left!==null&&left<=0){
+    koResetSelection();field('koClientId').value='__blocked__';
+    hint.textContent='Долга поставщику по этому договору нет.';return;
   }
-  if(!_koEdit)document.getElementById('koAmt').value=co>0?fmt(left):'';
-  document.getElementById('koDesc').value='Закупка для '+c.name+' (№'+c.contractId+')';
-  hint.innerHTML=paid>0?'Уже оплачено поставщику '+fmt(paid)+' ₽ из '+fmt(co)+' ₽ — подставлен остаток '+fmt(left)+' ₽, можно оплатить частично':'Себестоимость '+fmt(co)+' ₽ — можно оплатить частично';
-  koAmtHint();
+  const label='№'+(c.contractId||'')+' · '+c.name;
+  field('koClientId').value=id;field('koClientSearch').value=label;
+  koSelection={id,label,automatic:left};koManualAmount=keep;
+  if(!keep)field('koAmt').value=left===null?'':fmt(left);
+  field('koDesc').value='Закупка для '+c.name+' (№'+c.contractId+')';
+  hint.innerHTML='<b>'+esc(c.partner||'Сторонний')+'</b>'+
+    (left===null?' · введите сумму':' · к оплате '+rubText(left)+'<br>'+
+      (left<R2(c.cost)?'Уже оплачено '+rubText(R2(c.cost)-left)+' из '+rubText(c.cost)+'. ':'')+
+      (keep?'Оставили введённую сумму.':'Можно оплатить частично.'));
+  koAmtHint();koCheckSelection();
 }
 
 // Закрывать dropdown при клике вне
@@ -4886,6 +5069,10 @@ function openKassaEdit(id){
   document.getElementById('koWallet').value=o.wallet||'';if(o.walletTo)document.getElementById('koWalletTo').value=o.walletTo;
   const d=opDate(o);if(d)document.getElementById('koDate').value=dayKey(d);
   if(o.type==='purchase'&&o.refId){const c=S.clients.find(x=>x.id===o.refId);document.getElementById('koClientId').value=o.refId;document.getElementById('koClientSearch').value=c?'№'+(c.contractId||'')+' · '+c.name:(o.clientName||'');}
+  if(o.type==='purchase'&&o.refId){
+    koSelection={id:o.refId,label:field('koClientSearch').value};koManualAmount=true;
+  }
+  koCheckSelection();
   koAmtHint();
 }
 // Расход в месяце, уже закрытом у инвесторов, менять нельзя — начисления зафиксированы
@@ -4917,7 +5104,7 @@ async function saveKassaOp(){
   const meta=kMeta(type);
   // Проверки
   if(type==='purchase'){
-    if(!clientId||clientId==='__blocked__'){markFieldError('koClientSearch','Выберите договор, по которому товар оплачен не полностью.');return;}
+    if(!koSelectionValid()){markFieldError('koClientSearch','Выберите договор, по которому товар оплачен не полностью.');return;}
     const c=S.clients.find(x=>x.id===clientId),co=c?R2(c.cost):0,left=R2(co-purchasePaid(clientId,_koEdit));
     if(co>0&&amt>left+0.004){walletBlockT('Больше себестоимости','По договору №'+esc(c.contractId||'')+' осталось оплатить поставщику <strong>'+fmt(Math.max(0,left))+' ₽</strong> из '+fmt(co)+' ₽.');return;}
   }
@@ -6509,7 +6696,7 @@ function editedField(event) {
 document.addEventListener('input',editedField,true);
 document.addEventListener('change',editedField,true);
 window.addEventListener('beforeunload',event => {
-  if (!newDealDraft && ![...document.querySelectorAll('.mover.on')].some(layer => dirtyForms.has(layer)) && !window.DB?.writeState().writing) return;
+  if (!settingsDrafts.size && !newDealDraft && ![...document.querySelectorAll('.mover.on')].some(layer => dirtyForms.has(layer)) && !window.DB?.writeState().writing) return;
   event.preventDefault();
   event.returnValue = '';
 });
@@ -6598,6 +6785,12 @@ function goBackTo(fallback) {
 }
 window.addEventListener('popstate',() => {
   if (!_inited) return;
+  if(!dialogStack.length&&pageOn('settings')&&settingsDrafts.size&&location.hash!=='#settings'){
+    const from=location.hash;
+    history.pushState({amanaRoute:'#settings',from},'','#settings');
+    guardSettings(()=>history.back());
+    return;
+  }
   const layer = dialogStack.at(-1)?.layer;
   if (layer) {
     if (renderedRoute && location.hash !== renderedRoute) history.pushState({amanaRoute:renderedRoute},'',renderedRoute);

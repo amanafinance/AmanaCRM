@@ -21,6 +21,12 @@ const isOp = (v) => isPlain(v) && typeof v.$op === 'string';
 const isDate = (v) => isPlain(v) && typeof v.$date === 'string' && Object.keys(v).length === 1;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// Для расчёта оплаты важны номера и даты отсроченных платежей. Порядок полей JSON
+// у пришедшей из браузера отсрочки и у той же отсрочки в базе может различаться.
+function deferredDates(value) {
+  return Object.keys(value || {}).sort().filter(k => value[k] && value[k].date).map(k => [k, value[k].date]);
+}
+
 function Fail(code, message, status) { this.code = code; this.message = message; this.status = status || 409; }
 
 // Значение поля после применения особой операции
@@ -119,7 +125,10 @@ function commit(e, app) {
         if (x.exists !== undefined && s.exists !== !!x.exists) throw new Fail(x.exists ? 'missing' : 'exists', x.exists ? 'Запись не найдена' : 'exists');
         if (x.f !== undefined) {
           const cur = s.exists ? s.data[x.f] : undefined;
-          if (!same(cur === undefined ? null : cur, x.v === undefined ? null : x.v)) throw new Fail('stale', 'Данные изменились на другом устройстве. Повторите.');
+          const matches = x.c === 'clients' && x.f === 'defer' && checks.deal && checks.deal.id === x.id
+            ? same(deferredDates(cur), deferredDates(x.v))
+            : same(cur === undefined ? null : cur, x.v === undefined ? null : x.v);
+          if (!matches) throw new Fail('stale', 'Данные изменились на другом устройстве. Повторите.');
         }
       });
       if (has(perms, 'v_kassa') && isPlain(checks.wallets)) Object.keys(checks.wallets).forEach((id) => {
@@ -134,7 +143,7 @@ function commit(e, app) {
         const s = load('clients', checks.deal.id);
         const seq = s.exists ? (s.data.paySeq || 0) : 0;
         if (seq !== (checks.deal.seq || 0)) throw new Fail('stale', 'Договор изменился: только что на другом устройстве по нему провели оплату или скидку. Проверьте остаток и повторите.');
-        dealSeq = { s, seq };
+        dealSeq = { s, seq, paidCents: checks.deal.paidCents, discountCents: checks.deal.discountCents };
       }
 
       // 2. Изменения по порядку
@@ -298,11 +307,19 @@ function validateReceipts(tx, cache, load, dealSeq, now) {
   for (const [id, amount] of byDeal) {
     const deal = load('clients', id);
     const previous = tx.findRecordsByFilter('payments', 'data.clientId = {:id}', '', 0, 0, { id });
-    let left = cents(deal.orig.price) - cents(deal.orig.prepay || 0);
+    let paid = 0, discount = 0;
     for (const record of previous) {
       const p = JSON.parse(record.getString('data'));
-      if (p.type === 'payment' || p.type === 'discount') left -= cents(p.amount);
+      if (p.type === 'payment') paid += cents(p.amount);
+      if (p.type === 'discount') discount += cents(p.amount);
     }
+    // Удаление платежа или скидки тоже меняет разбивку, даже если номер оплаты не изменился.
+    if (dealSeq && dealSeq.s === deal &&
+        ((dealSeq.paidCents !== undefined && dealSeq.paidCents !== paid) ||
+         (dealSeq.discountCents !== undefined && dealSeq.discountCents !== discount))) {
+      throw new Fail('stale', 'Платежи изменились. Проверьте новый расчёт.');
+    }
+    const left = cents(deal.orig.price) - cents(deal.orig.prepay || 0) - paid - discount;
     if (!Number.isSafeInteger(left) || amount > left) bad('Сумма больше остатка долга');
     if (!dealSeq || dealSeq.s !== deal) {
       deal.data = Object.assign({}, deal.data, {paySeq: (deal.orig.paySeq || 0) + 1});

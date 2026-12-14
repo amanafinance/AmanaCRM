@@ -173,7 +173,7 @@ const writeBatchU = () => { const ops = [], w = {
   set: (r, d, o) => { ops.push(refOp('set', r, d, o && o.merge)); return w; },
   update: (r, d) => { ops.push(refOp('update', r, d)); return w; },
   delete: r => { ops.push({ t: 'delete', c: r.parent.id, id: r.id }); return w; },
-  commit: chk => commitOps(ops, chk ? { wallets: chk.wallets || {}, ...(chk.deal ? { deal: chk.deal } : {}) } : null).then(() => {}) }; return w; };
+  commit: chk => commitOps(ops, chk ? { wallets: chk.wallets || {}, expect: chk.expect || [], ...(chk.deal ? { deal: chk.deal } : {}) } : null).then(() => {}) }; return w; };
 // Следующие номера (договоров — settings/counter-ГГ, клиентов — settings/pcounter); n номеров сразу, возвращается первый
 const nextCounter = async (id, n) => { id = id || 'counter'; const r = await commitOps([{ t: 'counter', c: 'settings', id, n: n || 1 }]); return r.counters[id]; };
 // Записать документ, только если его ещё нет (защита от двойного действия с двух устройств): иначе ошибка code:'exists'
@@ -491,6 +491,12 @@ const staff = {
 window.DB = { db, counterTx, collection, doc, addDoc: addDocU, updateDoc: updateDocU, deleteDoc: deleteDocU, getDocs, searchJournal, listJournalTypes, getDoc, query, orderBy, limit, startAfter, where,
   setDoc: setDocU, writeBatch: writeBatchU, increment, arrayUnion, arrayRemove, deleteField, serverTimestamp, Timestamp, nextCounter, createOnce, live, liveTombs, resyncAll, checkEpoch,
   bkDump, bkRestore, bkCheck, staff, deviceId: devId, backend: 'pocketbase', pb };
+// После отклонения устаревшей оплаты сначала обновляем все части расчёта, включая удаления.
+window.DB.refreshPaymentData=async()=>{
+  const names=[TOMB,'clients','payments'];
+  await Promise.all(names.map(name=>pullSince(name,colState(name).last)));
+  for(const name of names){const st=colState(name);st.save();st.emitNow();}
+};
 window.DB.writeState=()=>({writing,pending:pendingRead(),timeout:WRITE_MS});
 window.DB.checkWrite=()=>recoverPending(false,true);
 window.DB.cancelWrite=()=>recoverPending(true,true);
