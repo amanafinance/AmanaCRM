@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Amana CRM"/>
 <meta name="theme-color" content="#060a07"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet"/>
-<script src="./vendor/amana-model/model.js"></script>
+<script src="./vendor/amana-model/model.js?v=2"></script>
 <script type="module">
 // CRM работает только со своим сервером. Старый публичный адрес ведёт на основной сайт.
 const v=encodeURIComponent(typeof CRM_VERSION==='string'?CRM_VERSION:'');
@@ -1251,7 +1251,11 @@ body.light .chx-b.b-est::after,body.light .chx-leg i.b-est::after{background:rep
 #bkBody .field-control+.bk-s,#bkRs .field-control+.bk-row{margin-top:var(--sp-2)}
 #fdo_body .field-control .fdo-lbl{margin:0;font-size:var(--fs-sm)}
 #fdo_apply:disabled{opacity:.55;cursor:default}
-.journal-type-retry[hidden]{display:none}
+.journal-type-retry[hidden],#mCabinet [hidden]{display:none}
+#mCabinet .cabinet-actions{display:grid;gap:10px}
+#mCabinet .cabinet-actions .btn{width:100%;justify-content:center}
+#cabinetStatus{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin-bottom:14px}
+#cabinetCode{display:block;font:700 18px/1.5 monospace;text-align:center;padding:12px 0;color:var(--green);user-select:all}
 .contract-recipient{display:flex;align-items:end;gap:10px;justify-content:space-between;border-bottom:1px solid var(--brd2);padding:10px 0}
 .contract-recipient>div{flex:1;min-width:0}.contract-recipient label{margin-top:7px}
 .contract-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -1549,6 +1553,21 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Текст</label><textarea class="inp" id="mcText" rows="3" placeholder="Обещал оплатить..."></textarea></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
 
 <div class="mover" id="mPerson"><div class="modal msm"><div class="mtitle" id="mpfTitle">Клиент</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">ФИО *</label><input class="inp" type="text" id="pf_name" placeholder="Иванов Иван Иванович"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сотовые телефоны</label><div id="pfPhones"></div></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_wa">Номер WhatsApp</label><input class="inp" type="tel" id="pf_wa"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_addr">Адрес по прописке</label><input class="inp" type="text" id="pf_addr"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_actual">Фактический адрес</label><input class="inp" type="text" id="pf_actual"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Заметка</label><input class="inp" type="text" id="pf_note" placeholder="Паспорт, место работы и т.п."/></div><div id="pfWarn" class="cr" style="font-size:var(--fs-xs);min-height:16px"></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPerson')">Отмена</button><button class="btn bg" id="pfSave" onclick="savePerson()">Сохранить</button></div></div></div>
+<div class="mover" id="mCabinet"><div class="modal msm">
+<div class="mtitle">Личный кабинет</div>
+<div id="cabinetStatus" role="status"></div>
+<div class="inv-hint" id="cabinetHint"></div>
+<div id="cabinetSecret" hidden>
+  <div class="lbl">Код доступа к договору</div>
+  <output id="cabinetCode"></output>
+</div>
+<div class="cabinet-actions">
+  <button type="button" class="btn bg" id="cabinetCopy" onclick="copyCabinetCode()" hidden>Скопировать код</button>
+  <button type="button" class="btn bg" id="cabinetIssue" onclick="changeCabinetAccess('issue')" hidden>Выдать код</button>
+  <button type="button" class="btn br" id="cabinetRevoke" onclick="changeCabinetAccess('revoke')" hidden>Закрыть доступ</button>
+</div>
+<div class="mft"><button type="button" class="btn bgh" onclick="requestDialogClose('mCabinet')">Закрыть окно</button></div>
+</div></div>
 <div class="mover" id="mDefer"><div class="modal msm">
 <div class="mtitle">Отсрочка платежа</div>
 <div class="inv-hint" id="dfInfo"></div>
@@ -1722,49 +1741,7 @@ function getStats(c,ap){
   let s=_stC.get(c);if(!s){s=calcStats(c,paysOf(c.id));_stC.set(c,s);}
   return s;
 }
-function calcStats(c,cp){
-  const t=today(),mo=parseInt(c.months)||0,price=parseFloat(c.price)||0,prepay=parseFloat(c.prepay)||0;
-  const tp=cp.filter(p=>p.type==='payment').reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
-  const td=cp.filter(p=>p.type==='discount').reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
-  const bal=Math.max(0,price-prepay-tp-td);
-  // Скидка погашает платежи с конца (уменьшает плановые суммы), платежи - с начала
-  // Соберём плановый график
-  const rawSch=[];
-  for(let m=0;m<mo;m++){
-    const ds=c['дата'+(m+1)],sz=parseFloat(c['размер'+(m+1)])||0;
-    rawSch.push({month:m+1,date:ds||'—',origSize:sz});
-  }
-  // применим скидку: уменьшаем с конца
-  let discRem=td;
-  const effSizes=rawSch.map(r=>r.origSize);
-  for(let i=effSizes.length-1;i>=0&&discRem>0;i--){
-    const take=Math.min(effSizes[i],discRem);
-    effSizes[i]-=take;discRem-=take;
-  }
-  // теперь распределяем оплаты с начала
-  let rem=tp;
-  const sch=rawSch.map((r,i)=>{
-    const size=effSizes[i];
-    const d=r.date&&r.date!=='—'?parseD(r.date):null;
-    const diff=d?Math.round((d-t)/86400000):999;
-    if(size===0&&r.origSize>0){
-      // полностью погашен скидкой
-      return{month:r.month,date:r.date,size:r.origSize,paid:r.origSize,st:'paid',diff,discounted:true};
-    }
-    if(size===0&&r.origSize===0){
-      return{month:r.month,date:r.date,size:0,paid:0,st:'upcoming',diff};
-    }
-    let paid,st;
-    if(rem>=size){paid=size;rem-=size;st='paid';}
-    else if(rem>0){paid=rem;rem=0;st=d&&d<t?'partial':'partial_future';}
-    else{paid=0;st=d&&d<t?'overdue':'upcoming';}
-    return{month:r.month,date:r.date,size,paid,st,diff,origSize:r.origSize};
-  });
-  let ov=sch.filter(p=>p.st==='overdue'||p.st==='partial').reduce((s,p)=>s+(p.size-p.paid),0);
-  // переплата: пришло больше цены (например, одну сумму приняли одновременно на двух устройствах)
-  const overpaid=R2(Math.max(0,prepay+tp+td-price));
-  return{totalPaid:tp,totalDiscount:td,received:R2(tp+prepay),balance:bal,overdue:ov,overpaid,schedule:sch,cPays:cp};
-}
+function calcStats(c,cp){return window.AmanaModel.installments(c,cp,today(),parseD,R2);}
 function effStatus(c,cs){const price=parseFloat(c.price)||0;if(price>0){const s=cs||getStats(c);if(s.balance<=0)return'завершён';}return'активный';}
 
 // Окно с одним полем ввода (например, новое название). ok(значение) вызывается, только если значение не пустое.
@@ -2819,6 +2796,7 @@ function renderDetail(c){
   const waB=dealWhatsApp(c)?'<button class="btn bwa cd-wa" onclick="openChat(\''+id+'\')" title="Открыть чат WhatsApp">'+WA_ICO+'WhatsApp</button>':'';
   const mi=(on,label,cls)=>'<button class="cd-mi'+(cls?' '+cls:'')+'" onclick="'+on+'">'+label+'</button>';
   const menu=mi("openContract('"+id+"')",'Подготовить договор')+(st!=='завершён'?mi("openDisc('"+id+"')",'Скидка'):'')+mi("openComment('"+id+"')",'Комментарий')+mi("openEdit('"+id+"')",'Изменить')+
+    (window.AUTH?.perms==='*'?mi("openCabinet('"+id+"')",'Личный кабинет'):'')+
     (c.archived?mi("archiveClient('"+id+"',false)",'Из архива'):mi("archiveClient('"+id+"',true)",'В архив'))+(clientHasMoney(id)?'':mi("delClient('"+id+"')",'Удалить','cd-del'))+
     phs.slice(1).map(p=>{const t=waPhone(p);return t?'<a class="cd-mi" href="tel:+'+t+'">Позвонить '+esc(fmtPhone(p))+'</a>':'';}).join('');
   const moreBtn='<details class="cd-more"><summary class="btn bgh">Ещё<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:6px"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="cd-menu">'+menu+'</div></details>';
@@ -2862,6 +2840,80 @@ function renderDetail(c){
 }
 document.addEventListener('click',e=>{document.querySelectorAll('details.cd-more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.cd-mi'))d.open=false;});});
 function tog2(bid,aid){const b=document.getElementById(bid),a=document.getElementById(aid);if(!b)return;if(b.classList.contains('on')){b.classList.remove('on');a.innerHTML='<polyline points="6 9 12 15 18 9"/>';}else{b.classList.add('on');a.innerHTML='<polyline points="18 15 12 9 6 15"/>';}}
+
+// Доступ покупателя к одной сделке. Код виден только сразу после выдачи.
+let cabinetDialog=null;
+function clearCabinetDialog(){
+  cabinetDialog?.controller?.abort();
+  cabinetDialog=null;
+  document.getElementById('cabinetCode').textContent='';
+  document.getElementById('cabinetStatus').textContent='';
+  document.getElementById('cabinetHint').textContent='';
+  for(const key of ['Issue','Revoke','Copy','Secret'])document.getElementById('cabinet'+key).hidden=true;
+}
+function openCabinet(id){
+  if(window.AUTH?.perms!=='*')return;
+  clearCabinetDialog();
+  cabinetDialog={id};
+  openM('mCabinet');
+  loadCabinet(cabinetDialog,'status');
+}
+function changeCabinetAccess(action){
+  const dialog=cabinetDialog;
+  if(!dialog||dialog.busy)return;
+  const revoke=action==='revoke';
+  if(!revoke&&!dialog.active)return loadCabinet(dialog,action);
+  showConfirm(revoke?'Закрыть доступ к договору?':'Выдать новый код?',
+    'Прежний код перестанет действовать. Платежи и условия договора сохранятся.',
+    ()=>loadCabinet(dialog,action),{label:revoke?'Закрыть доступ':'Выдать новый код',danger:revoke});
+}
+async function loadCabinet(dialog,action){
+  if(dialog!==cabinetDialog||dialog.busy)return;
+  const el=key=>document.getElementById('cabinet'+key);
+  for(const key of ['Issue','Revoke','Copy','Secret'])el(key).hidden=true;
+  el('Code').textContent='';
+  el('Status').textContent=action==='status'?'Проверяем доступ…':'Сохраняем…';
+  el('Hint').hidden=true;
+  dialog.busy=true;
+  dialog.controller=new AbortController();
+  const timeout=setTimeout(()=>dialog.controller.abort(),12000);
+  try{
+    const data=await window.DB.pb.send('/api/amana/cabinet/access',{method:'POST',
+      body:{id:dialog.id,action,version:dialog.version},signal:dialog.controller.signal,cache:'no-store'});
+    if(dialog!==cabinetDialog)return;
+    dialog.active=data.active;
+    dialog.version=data.version;
+    el('Hint').hidden=false;
+    el('Status').textContent=data.phone
+      ? 'Договор №'+data.contract+' · '+fmtPhone(data.phone)+'\n'+(data.active?'Доступ открыт':'Доступ закрыт')
+      : 'Доступ к договору закрыт';
+    el('Hint').textContent=!data.phone?'Для выдачи кода нужен договор вне архива с номером в формате 26-0001 и мобильным телефоном покупателя.'
+      :data.code?'Скопируйте код до закрытия окна и передайте только покупателю. Для входа на amanafinance.ru/#lk нужны номер договора, телефон и код.'
+      :'На amanafinance.ru/#lk покупатель сможет только посмотреть этот договор, оплаты, остаток и график. Для входа нужны номер договора, телефон и код.';
+    el('Issue').textContent=data.active?'Выдать новый код':'Выдать код';
+    el('Issue').hidden=!data.phone||!!data.code;
+    el('Revoke').textContent=data.active?'Закрыть доступ':'Отозвать прежний код';
+    el('Revoke').hidden=!data.version;
+    if(data.code){
+      el('Secret').hidden=el('Copy').hidden=false;
+      el('Copy').textContent='Скопировать код';
+      el('Code').textContent=data.code;
+    }
+  }catch(error){
+    if(dialog!==cabinetDialog)return;
+    el('Status').textContent=error.status===409?'Данные изменились. Откройте окно заново.'
+      :'Не удалось подтвердить состояние доступа. Проверьте связь и откройте окно заново.';
+  }finally{clearTimeout(timeout);dialog.busy=false;}
+}
+async function copyCabinetCode(){
+  const code=document.getElementById('cabinetCode').textContent;
+  if(!code)return;
+  try{
+    await navigator.clipboard.writeText(code);
+    document.getElementById('cabinetCopy').textContent='Код скопирован';
+  }catch(_){toast('Выделите код и скопируйте вручную.','ter');}
+}
+window.addEventListener('pagehide',()=>{if(cabinetDialog)closeM('mCabinet');});
 
 // ---------- PAY ROW (обновлённые статусы частичных) ----------
 function payRow(p,c){
@@ -3941,7 +3993,8 @@ async function bkDoRestore(B){
 // Клиенты — К-00001… по порядку старых номеров; договоры — ГГ-0001… по году и дате договора.
 // Порядок считается не по текущим номерам, а по датам и сохранённому старому номеру, поэтому
 // прерванную перенумерацию можно просто запустить ещё раз — результат будет тем же.
-const isNewPNo=x=>/^К-\d{5}$/.test(x||'');
+// Как в pNo, пять цифр — минимальная длина. После К-99999 счётчик растёт дальше.
+const isNewPNo=x=>/^К-\d{5,}$/.test(x||'');
 function renumLegacy(){return{d:S.clients.filter(c=>!dealNoRe.test(c.contractId||'')).length,p:(S.persons||[]).filter(p=>!isNewPNo(p.no)).length};}
 function renumPlan(){
   const dateOf=c=>parseD(c.date)||dTs(c.createdAt)||new Date(0),cr=x=>(dTs(x.createdAt)||new Date(0)).getTime();
@@ -5461,6 +5514,7 @@ function openM(id){
 function closeM(id){
   const el=document.getElementById(id);
   if(!el) return;
+  if(id==='mCabinet')clearCabinetDialog();
   dirtyForms.delete(el);
   el.classList.remove('on');
   leaveDialog(el);

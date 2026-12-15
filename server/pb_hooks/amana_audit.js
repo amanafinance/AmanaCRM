@@ -1,10 +1,10 @@
 // Серверная история для управления сотрудниками и ручного скачивания копии.
-function audit(app, e, type) {
+function audit(app, e, type, description = type) {
   const now = new Date();
   const local = new Date(now.getTime() + 10800000).toISOString();
   const record = new Record(app.findCollectionByNameOrId('journal'));
   record.set('data', {
-    type, description: type,
+    type, description,
     user: e && e.auth ? e.auth.email() : 'сервер',
     userId: e && e.auth ? e.auth.id : '',
     date: { $date: now.toISOString() },

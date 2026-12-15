@@ -1,5 +1,49 @@
 // Общий денежный расчёт для браузера и сервера. Все суммы округляются до копеек.
 (function(root){
+// Единое распределение платежей для сделки в CRM и выписки покупателя.
+function installments(c,cp,t,parseD,R2){
+  const mo=parseInt(c.months)||0,price=parseFloat(c.price)||0,prepay=parseFloat(c.prepay)||0;
+  const tp=cp.filter(p=>p.type==='payment').reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
+  const td=cp.filter(p=>p.type==='discount').reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
+  const bal=Math.max(0,price-prepay-tp-td);
+  // Скидка погашает платежи с конца (уменьшает плановые суммы), платежи - с начала
+  // Соберём плановый график
+  const rawSch=[];
+  for(let m=0;m<mo;m++){
+    const ds=c['дата'+(m+1)],sz=parseFloat(c['размер'+(m+1)])||0;
+    rawSch.push({month:m+1,date:ds||'—',origSize:sz});
+  }
+  // применим скидку: уменьшаем с конца
+  let discRem=td;
+  const effSizes=rawSch.map(r=>r.origSize);
+  for(let i=effSizes.length-1;i>=0&&discRem>0;i--){
+    const take=Math.min(effSizes[i],discRem);
+    effSizes[i]-=take;discRem-=take;
+  }
+  // теперь распределяем оплаты с начала
+  let rem=tp;
+  const sch=rawSch.map((r,i)=>{
+    const size=effSizes[i];
+    const d=r.date&&r.date!=='—'?parseD(r.date):null;
+    const diff=d?Math.round((d-t)/86400000):999;
+    if(size===0&&r.origSize>0){
+      // полностью погашен скидкой
+      return{month:r.month,date:r.date,size:r.origSize,paid:r.origSize,st:'paid',diff,discounted:true};
+    }
+    if(size===0&&r.origSize===0){
+      return{month:r.month,date:r.date,size:0,paid:0,st:'upcoming',diff};
+    }
+    let paid,st;
+    if(rem>=size){paid=size;rem-=size;st='paid';}
+    else if(rem>0){paid=rem;rem=0;st=d&&d<t?'partial':'partial_future';}
+    else{paid=0;st=d&&d<t?'overdue':'upcoming';}
+    return{month:r.month,date:r.date,size,paid,st,diff,origSize:r.origSize};
+  });
+  let ov=sch.filter(p=>p.st==='overdue'||p.st==='partial').reduce((s,p)=>s+(p.size-p.paid),0);
+  // переплата: пришло больше цены (например, одну сумму приняли одновременно на двух устройствах)
+  const overpaid=R2(Math.max(0,prepay+tp+td-price));
+  return{totalPaid:tp,totalDiscount:td,received:R2(tp+prepay),balance:bal,overdue:ov,overpaid,schedule:sch,cPays:cp};
+}
 function engine(input){
 const S={...input,inv:input.inv||input.investors||[],clients:input.clients||[],payments:input.payments||[],kassaOps:input.kassaOps||[],invOps:input.invOps||[],invMonths:input.invMonths||[],wallets:input.wallets||[]};
 const invD=x=>{if(!x)return null;if(x instanceof Date)return x;if(x.$date)return new Date(x.$date);if(x.toDate)return x.toDate();const d=new Date(x);return isNaN(d)?null:d;};
@@ -187,6 +231,6 @@ function invComputeMonth(M,mk){
 }
 return {build:invModelCalc,month:invComputeMonth};
 }
-const api={build(input){const M=engine(input).build();M._source=input;return M;},month(M,mk){return engine(M._source).month(M,mk);}};
+const api={installments,build(input){const M=engine(input).build();M._source=input;return M;},month(M,mk){return engine(M._source).month(M,mk);}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AmanaModel=api;
 })(typeof window!=='undefined'?window:this);
