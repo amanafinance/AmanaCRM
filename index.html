@@ -2924,7 +2924,7 @@ async function loadCabinet(dialog,action){
       body:{personId:dialog.personId,action,version:dialog.version},signal:dialog.controller.signal,cache:'no-store'});
     if(dialog!==cabinetDialog)return;
     if(action==='preview'){
-      const {renderCabinet}=await import('./vendor/amana-cabinet/view.js?v=1');
+      const {renderCabinet}=await import('./vendor/amana-cabinet/view.js?v=2');
       if(dialog!==cabinetDialog)return;
       renderCabinet(el('View'),data);
       modal.classList.remove('msm');

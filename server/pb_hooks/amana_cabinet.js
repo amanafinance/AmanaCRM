@@ -122,11 +122,6 @@ function isoDate(raw) {
       new Date(s).toISOString().slice(0,10) !== s) return '';
   return s;
 }
-function paymentDate(entry) {
-  const ms = Date.parse(entry.date && entry.date.$date);
-  if (Number.isFinite(ms)) return new Date(ms + 10800000).toISOString().slice(0,10);
-  return entry.dateStr ? isoDate(entry.dateStr) : '';
-}
 function statement(c,entries,today) {
   const contract = clean(c.contractId);
   const card = {contract:/^\d{2}-(?:\d{4}|[1-9]\d{4,})$/.test(contract) ? contract : '',product:clean(c.product)};
@@ -152,14 +147,9 @@ function statement(c,entries,today) {
       amount,paid:p.discounted ? 0 : paid,left,status};
   });
   if (payments.includes(null) || stats.overpaid || money(outstanding) !== money(stats.balance)) return invalid;
-  // Только дата, вид и сумма. Никаких касс, комментариев или данных сотрудника.
-  const history = entries.filter(p => ['payment','prepay','discount'].includes(p.type))
-    .map(p => ({date:paymentDate(p),type:p.type,amount:money(p.amount)}))
-    .sort((a,b) => b.date.localeCompare(a.date));
-  for (const p of history) p.date = displayDate(p.date);
+  // В кабинет передаём распределение по графику. Операции остаются в CRM.
   return {...card,price:money(c.price),prepay:money(c.prepay || 0),months:payments.length,
-    received:money(stats.received),discount:money(stats.totalDiscount),balance:money(stats.balance),
-    overdue:money(overdue),payments,history};
+    discount:money(stats.totalDiscount),balance:money(stats.balance),overdue:money(overdue),payments};
 }
 function portfolio(app,owner) {
   const today = new Date(Date.now()+10800000).toISOString().slice(0,10);

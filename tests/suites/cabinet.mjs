@@ -15,6 +15,24 @@ const seed=async(...docs)=>{
 const asDay=d=>new Date(Date.now()+10800000+d*86400000).toISOString().slice(0,10);
 const ru=d=>asDay(d).split('-').reverse().join('.');
 const stamp=d=>({$date:asDay(d)+'T09:00:00.000Z'});
+const compact=async locator=>(await locator.innerText()).replace(/\s/g,'');
+const scheduleLabels=['Оплачен','Оплачен частично','Просрочен','Ожидается','Ожидается','Погашен скидкой'];
+async function checkSchedule(card){
+  await card.locator('summary').click();
+  const details=card.locator('.ac-details');
+  await details.waitFor({state:'visible'});
+  const labels=await details.locator('.ac-status').allTextContents();
+  const text=await compact(details);
+  check('График использует статусы CRM и отдельно показывает закрытые платежи',
+    JSON.stringify(labels)===JSON.stringify(scheduleLabels)&&text.includes('Закрыто2из6')&&
+    (await compact(card.locator('.ac-arrears')))==='Просрочено17150₽');
+  check('До конца отсрочки частичная оплата показывает взнос и остаток без просрочки',
+    (await compact(details.locator('.ac-row').nth(1))).includes(ru(6)+'Платёж2Сучётомотсрочки')&&
+    (await compact(details.locator('.ac-split')))==='Внесено3000,25₽Осталось14149,75₽');
+  check('В карточке есть условия, без списка операций и суммы с первым взносом',
+    text.includes('Стоимость132900₽Первыйвзнос30000₽Скидка17150₽')&&
+    !text.includes('Историяплатежей')&&!text.includes('Внесеноспервымвзносом'));
+}
 // Номера создаются только для временной базы, с несуществующим кодом зоны 000.
 const suffix=randomInt(100000,1000000);
 const testPhone=n=>'8000'+suffix+n;
@@ -66,6 +84,7 @@ export default async function(){
     check('Просмотр до выдачи кода показывает только покупки клиента',await p.locator('#cabinetView details').count()===1&&
       (await p.innerText('#cabinetView')).includes(contract)&&!(await p.innerText('#cabinetView')).includes('Скрыт')&&
       !(await (await access(token,'status')).json()).active);
+    await checkSchedule(p.locator('#cabinetView .ac-deal'));
     await p.click('#cabinetBack');
     await p.click('#cabinetIssue');
     await p.waitForSelector('#cabinetCode:visible');
@@ -111,17 +130,15 @@ export default async function(){
     const response=await read(keys),profile=await response.json(),data=profile.deals[0];
     check('Кабинет изолирован даже при одинаковых ФИО и телефоне',response.ok&&response.headers.get('cache-control')?.includes('no-store')&&
       profile.number===person.no&&profile.name===person.name&&profile.deals.length===1&&data.contract===contract&&
-      Object.keys(data).sort().join(',')==='balance,contract,discount,history,months,overdue,payments,prepay,price,product,received'&&
+      Object.keys(data).sort().join(',')==='balance,contract,discount,months,overdue,payments,prepay,price,product'&&
       data.payments.every(x=>Object.keys(x).sort().join(',')==='amount,date,deferred,left,month,paid,status')&&!JSON.stringify(profile).includes('Скрыт'));
-    check('В истории только дата, сумма и тип операций',data.history.length===3&&
-      data.history.every(row=>Object.keys(row).sort().join(',')==='amount,date,type'&&row.date===ru(-40)));
     const crm=await p.evaluate(()=>{const c=S.clients.find(x=>x.id==='deal'),s=getStats(c);return [s.balance,payableOverdue(c,s),s.received];});
     check('Первый взнос учтён один раз, скидка с конца, оплаты с начала',
-      data.balance===65599.75&&data.received===50150.25&&data.discount===17150&&data.payments[5].status==='скидка'&&
+      data.balance===65599.75&&crm[2]===50150.25&&data.discount===17150&&data.payments[5].status==='скидка'&&
       data.payments[5].paid===0&&data.payments[1].paid===3000.25&&data.payments[1].left===14149.75);
     check('Суммы совпадают с CRM, отсрочка и сегодняшний платёж не просрочены',
-      JSON.stringify(crm)===JSON.stringify([data.balance,data.overdue,data.received])&&data.overdue===17150&&
-      data.payments[1].date===ru(6)&&data.payments[1].deferred&&data.payments[3].status==='ожидается');
+      crm[0]===data.balance&&crm[1]===data.overdue&&data.overdue===17150&&
+      data.payments[1].date===ru(6)&&data.payments[1].deferred&&data.payments[1].status==='частично_будущее'&&data.payments[3].status==='ожидается');
     const second={...deal,contractId:'26-10000',months:1,price:8100,cost:7000,prepay:0,
       product:'Планшет',дата1:ru(0),размер1:8100};
     await seed(item('clients','new',second),item('clients','done',{...second,contractId:'26-0025',product:'Наушники',archived:true}),
@@ -135,8 +152,19 @@ export default async function(){
     const preview=await (await access(token,'preview')).json();
     check('Владелец видит ту же сводку без секретов',preview.summary.balance===s.balance&&preview.deals.length===3&&
       !preview.code&&!preview.phone&&!preview.version);
+    check('Клиент и владелец не получают историю операций и итог с первым взносом',
+      [...updated.deals,...preview.deals].every(d=>!('history' in d)&&!('received' in d)));
     if(process.env.CALCULATOR_HTML)await site(p,keys);
-    await open();await p.click('#cabinetIssue');await p.click('#cfOk');
+    await seed(item('clients','new',{...second,дата1:ru(-1)}));
+    await open();await p.click('#cabinetOpen');
+    const late=p.locator('#cabinetView details[data-contract="26-10000"]');
+    await late.locator('summary').click();
+    check('После срока просрочена только неоплаченная часть платежа',
+      (await late.locator('.ac-status').innerText())==='Просрочен частично'&&
+      (await compact(late.locator('.ac-split')))==='Внесено100,35₽Просрочено7999,65₽'&&
+      (await compact(late.locator('.ac-arrears')))==='Просрочено7999,65₽');
+    await p.click('#cabinetBack');
+    await p.click('#cabinetIssue');await p.click('#cfOk');
     await p.waitForSelector('#cabinetCode:visible');
     const next={...keys,code:await p.textContent('#cabinetCode')};
     check('Перевыпуск отзывает прежний код и защищает от действий второй вкладки',
@@ -187,7 +215,7 @@ async function site(owner,keys){
     let pause=false;
     p.setDefaultTimeout(7500);
     await p.route(origin+'/',route=>route.fulfill({contentType:'text/html',body:html}));
-    await p.route('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=1',route=>route.fulfill({
+    await p.route('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=2',route=>route.fulfill({
       contentType:'text/javascript',body:js,headers:{'Access-Control-Allow-Origin':origin}}));
     await p.route('https://crm-amana.ru/api/amana/cabinet',async route=>{
       const req=route.request();
@@ -207,13 +235,12 @@ async function site(owner,keys){
     await p.press('#inputCode','Enter');
     await p.waitForSelector('#dashboardSection.visible');
     const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&
-      [...document.querySelectorAll('.dashboard.visible,.ac-summary,.ac-row,.ac-stat')].every(e=>e.scrollWidth<=e.clientWidth+1));
+      [...document.querySelectorAll('.dashboard.visible,.ac-summary,.ac-row,.ac-stat,.ac-status,.ac-figures,.ac-figure')].every(e=>e.scrollWidth<=e.clientWidth+1));
     const stats=async()=> (await p.innerText('.ac-top')).replace(/\s/g,'');
-    await p.locator('details[data-contract="26-0026"] summary').click();
-    await p.waitForSelector('.ac-details');
-    check('Сайт на 320 px показывает общую сумму, список, график и историю конкретной покупки',
+    await checkSchedule(p.locator('details[data-contract="26-0026"]'));
+    check('Сайт на 320 px показывает общую сумму, список и график конкретной покупки',
       (await stats()).includes('73599,4')&&await fits()&&await p.locator('.ac-deal').count()===3&&
-      (await p.innerText('.ac-details')).includes('История платежей')&&(await p.innerText('.ac-details')).includes('Платёж 6')&&
+      (await p.innerText('.ac-details')).includes('Платёж 6')&&
       (await p.innerText('#customerPortfolio')).includes('<b>тест</b>')&&!await p.locator('#customerPortfolio b').count());
     check('Данные входят только в тело запроса, нет токена сотрудника и сохранённого пароля',
       traffic.length===1&&traffic[0].method()==='POST'&&!traffic[0].url().includes('?')&&!traffic[0].headers().authorization&&
