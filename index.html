@@ -1252,7 +1252,12 @@ body.light .chx-b.b-est::after,body.light .chx-leg i.b-est::after{background:rep
 #fdo_body .field-control .fdo-lbl{margin:0;font-size:var(--fs-sm)}
 #fdo_apply:disabled{opacity:.55;cursor:default}
 .journal-type-retry[hidden],#mCabinet [hidden]{display:none}
-#mCabinet .cabinet-actions{display:grid;gap:10px}
+#mCabinet .cabinet-actions{display:grid;gap:10px;margin-top:12px}
+#mCabinet .cabinet-actions:not(:has(.btn:not([hidden]))){display:none}
+#mCabinet #cabinetHint{margin-bottom:14px;overflow-wrap:anywhere}
+#mCabinet #cabinetSecret{margin:12px 0}
+#personBody .pa{flex-wrap:wrap}
+@media(max-width:768px){#personBody .pa #personCabinet{flex:1 0 100%;width:100%}}
 #mCabinet .cabinet-actions .btn{width:100%;justify-content:center}
 #cabinetStatus{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin-bottom:14px}
 #cabinetCode{display:block;font:700 18px/1.5 monospace;text-align:center;padding:12px 0;color:var(--green);user-select:all}
@@ -1558,15 +1563,20 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="cabinetStatus" role="status"></div>
 <div class="inv-hint" id="cabinetHint"></div>
 <div id="cabinetSecret" hidden>
-  <div class="lbl">Код доступа к договору</div>
+  <div class="lbl">Код доступа клиента</div>
   <output id="cabinetCode"></output>
 </div>
+<div id="cabinetView" hidden></div>
 <div class="cabinet-actions">
-  <button type="button" class="btn bg" id="cabinetCopy" onclick="copyCabinetCode()" hidden>Скопировать код</button>
+  <button type="button" class="btn bg" id="cabinetOpen" onclick="loadCabinet(cabinetDialog,'preview')" hidden>Открыть кабинет клиента</button>
+  <button type="button" class="btn bgh" id="cabinetCopy" onclick="copyCabinetCode()" hidden>Скопировать код</button>
   <button type="button" class="btn bg" id="cabinetIssue" onclick="changeCabinetAccess('issue')" hidden>Выдать код</button>
   <button type="button" class="btn br" id="cabinetRevoke" onclick="changeCabinetAccess('revoke')" hidden>Закрыть доступ</button>
 </div>
-<div class="mft"><button type="button" class="btn bgh" onclick="requestDialogClose('mCabinet')">Закрыть окно</button></div>
+<div class="mft">
+  <button type="button" class="btn bgh" id="cabinetBack" onclick="loadCabinet(cabinetDialog,'status')" hidden>Назад</button>
+  <button type="button" class="btn bgh" id="cabinetClose" onclick="requestDialogClose('mCabinet')">Закрыть окно</button>
+</div>
 </div></div>
 <div class="mover" id="mDefer"><div class="modal msm">
 <div class="mtitle">Отсрочка платежа</div>
@@ -2796,7 +2806,7 @@ function renderDetail(c){
   const waB=dealWhatsApp(c)?'<button class="btn bwa cd-wa" onclick="openChat(\''+id+'\')" title="Открыть чат WhatsApp">'+WA_ICO+'WhatsApp</button>':'';
   const mi=(on,label,cls)=>'<button class="cd-mi'+(cls?' '+cls:'')+'" onclick="'+on+'">'+label+'</button>';
   const menu=mi("openContract('"+id+"')",'Подготовить договор')+(st!=='завершён'?mi("openDisc('"+id+"')",'Скидка'):'')+mi("openComment('"+id+"')",'Комментарий')+mi("openEdit('"+id+"')",'Изменить')+
-    (window.AUTH?.perms==='*'?mi("openCabinet('"+id+"')",'Личный кабинет'):'')+
+    (window.AUTH?.perms==='*'&&pMaps().byId.has(c.clientPid)?mi("openCabinet('"+c.clientPid+"')",'Личный кабинет'):'')+
     (c.archived?mi("archiveClient('"+id+"',false)",'Из архива'):mi("archiveClient('"+id+"',true)",'В архив'))+(clientHasMoney(id)?'':mi("delClient('"+id+"')",'Удалить','cd-del'))+
     phs.slice(1).map(p=>{const t=waPhone(p);return t?'<a class="cd-mi" href="tel:+'+t+'">Позвонить '+esc(fmtPhone(p))+'</a>':'';}).join('');
   const moreBtn='<details class="cd-more"><summary class="btn bgh">Ещё<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:6px"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="cd-menu">'+menu+'</div></details>';
@@ -2841,20 +2851,20 @@ function renderDetail(c){
 document.addEventListener('click',e=>{document.querySelectorAll('details.cd-more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.cd-mi'))d.open=false;});});
 function tog2(bid,aid){const b=document.getElementById(bid),a=document.getElementById(aid);if(!b)return;if(b.classList.contains('on')){b.classList.remove('on');a.innerHTML='<polyline points="6 9 12 15 18 9"/>';}else{b.classList.add('on');a.innerHTML='<polyline points="18 15 12 9 6 15"/>';}}
 
-// Доступ покупателя к одной сделке. Код виден только сразу после выдачи.
+// Владелец управляет доступом из карточки покупателя или его сделки.
 let cabinetDialog=null;
+const cabinetEl = key=>document.getElementById('cabinet'+key);
 function clearCabinetDialog(){
   cabinetDialog?.controller?.abort();
   cabinetDialog=null;
-  document.getElementById('cabinetCode').textContent='';
-  document.getElementById('cabinetStatus').textContent='';
-  document.getElementById('cabinetHint').textContent='';
-  for(const key of ['Issue','Revoke','Copy','Secret'])document.getElementById('cabinet'+key).hidden=true;
+  for(const key of ['Code','Status','Hint','View'])cabinetEl(key).replaceChildren();
+  for(const key of ['Open','Issue','Revoke','Copy','Secret','Back','View'])cabinetEl(key).hidden=true;
+  document.querySelector('#mCabinet .modal').classList.add('msm');
 }
-function openCabinet(id){
-  if(window.AUTH?.perms!=='*')return;
+function openCabinet(personId){
+  if(window.AUTH?.perms!=='*'||!personId)return;
   clearCabinetDialog();
-  cabinetDialog={id};
+  cabinetDialog={personId};
   openM('mCabinet');
   loadCabinet(cabinetDialog,'status');
 }
@@ -2863,55 +2873,91 @@ function changeCabinetAccess(action){
   if(!dialog||dialog.busy)return;
   const revoke=action==='revoke';
   if(!revoke&&!dialog.active)return loadCabinet(dialog,action);
-  showConfirm(revoke?'Закрыть доступ к договору?':'Выдать новый код?',
-    'Прежний код перестанет действовать. Платежи и условия договора сохранятся.',
-    ()=>loadCabinet(dialog,action),{label:revoke?'Закрыть доступ':'Выдать новый код',danger:revoke});
+  showConfirm(revoke?'Закрыть доступ ко всем рассрочкам?':'Сменить код кабинета?',
+    'Прежний код перестанет действовать для всех покупок клиента. Платежи и условия договоров сохранятся.',
+    ()=>loadCabinet(dialog,action),{label:revoke?'Закрыть доступ':'Сменить код',danger:revoke});
+}
+async function copyCabinetCode(){
+  const dialog=cabinetDialog;
+  if(!dialog||dialog.busy)return;
+  const code=cabinetEl('Code').textContent;
+  if(!code)return loadCabinet(dialog,'copy');
+  // В Safari запись в буфер может требовать нажатия после получения ответа.
+  try{
+    await navigator.clipboard.writeText(code);
+    if(dialog===cabinetDialog)cabinetEl('Copy').textContent='Код скопирован';
+  }catch(_){
+    if(dialog===cabinetDialog)cabinetEl('Hint').textContent='Выделите код и скопируйте вручную.';
+  }
+}
+function cabinetControls(data){
+  cabinetEl('Status').hidden=cabinetEl('Hint').hidden=false;
+  cabinetEl('Status').textContent=[data.number,data.phone?fmtPhone(data.phone):''].filter(Boolean).join(' · ')+
+    '\n'+(data.active?'Доступ открыт':'Доступ закрыт');
+  cabinetEl('Hint').textContent=!data.number?'Для выдачи кода нужен номер клиента вида К-00010.'
+    :!data.phone?'Для выдачи кода добавьте мобильный телефон в карточку клиента.'
+    :data.active?'Для входа на amanafinance.ru/#lk нужны номер клиента, телефон и код. Передайте код только покупателю.'
+    :'Один код откроет все текущие и будущие рассрочки клиента. Перед выдачей проверьте номер телефона.';
+  cabinetEl('Open').hidden=false;
+  cabinetEl('Issue').textContent=data.active?'Сменить код':'Выдать код';
+  cabinetEl('Issue').hidden=!data.phone||!data.number;
+  cabinetEl('Issue').className='btn '+(data.active?'bgh':'bg');
+  cabinetEl('Revoke').hidden=!data.version;
+  cabinetEl('Copy').hidden=!data.active;
+  cabinetEl('Copy').textContent='Скопировать код';
 }
 async function loadCabinet(dialog,action){
-  if(dialog!==cabinetDialog||dialog.busy)return;
-  const el=key=>document.getElementById('cabinet'+key);
-  for(const key of ['Issue','Revoke','Copy','Secret'])el(key).hidden=true;
-  el('Code').textContent='';
-  el('Status').textContent=action==='status'?'Проверяем доступ…':'Сохраняем…';
-  el('Hint').hidden=true;
+  if(!dialog||dialog!==cabinetDialog||dialog.busy)return;
   dialog.busy=true;
   dialog.controller=new AbortController();
   const timeout=setTimeout(()=>dialog.controller.abort(),12000);
+  const el=cabinetEl;
+  for(const key of ['Open','Issue','Revoke','Copy','Secret','Back','View','Hint'])el(key).hidden=true;
+  el('Code').textContent='';
+  el('View').replaceChildren();
+  const modal=document.querySelector('#mCabinet .modal');
+  modal.classList.add('msm');
+  el('Status').hidden=false;
+  el('Status').textContent=action==='preview'?'Загружаем рассрочки…':action==='issue'||action==='revoke'?'Сохраняем…':'Проверяем доступ…';
   try{
     const data=await window.DB.pb.send('/api/amana/cabinet/access',{method:'POST',
-      body:{id:dialog.id,action,version:dialog.version},signal:dialog.controller.signal,cache:'no-store'});
+      body:{personId:dialog.personId,action,version:dialog.version},signal:dialog.controller.signal,cache:'no-store'});
     if(dialog!==cabinetDialog)return;
+    if(action==='preview'){
+      const {renderCabinet}=await import('./vendor/amana-cabinet/view.js?v=1');
+      if(dialog!==cabinetDialog)return;
+      renderCabinet(el('View'),data);
+      modal.classList.remove('msm');
+      el('Status').hidden=true;
+      el('View').hidden=el('Back').hidden=false;
+      modal.scrollTop=0;
+      return;
+    }
     dialog.active=data.active;
     dialog.version=data.version;
-    el('Hint').hidden=false;
-    el('Status').textContent=data.phone
-      ? 'Договор №'+data.contract+' · '+fmtPhone(data.phone)+'\n'+(data.active?'Доступ открыт':'Доступ закрыт')
-      : 'Доступ к договору закрыт';
-    el('Hint').textContent=!data.phone?'Для выдачи кода нужен договор вне архива с номером в формате 26-0001 и мобильным телефоном покупателя.'
-      :data.code?'Скопируйте код до закрытия окна и передайте только покупателю. Для входа на amanafinance.ru/#lk нужны номер договора, телефон и код.'
-      :'На amanafinance.ru/#lk покупатель сможет только посмотреть этот договор, оплаты, остаток и график. Для входа нужны номер договора, телефон и код.';
-    el('Issue').textContent=data.active?'Выдать новый код':'Выдать код';
-    el('Issue').hidden=!data.phone||!!data.code;
-    el('Revoke').textContent=data.active?'Закрыть доступ':'Отозвать прежний код';
-    el('Revoke').hidden=!data.version;
+    cabinetControls(data);
     if(data.code){
-      el('Secret').hidden=el('Copy').hidden=false;
-      el('Copy').textContent='Скопировать код';
+      if(action==='copy'){
+        try{
+          await navigator.clipboard.writeText(data.code);
+          if(dialog===cabinetDialog)el('Copy').textContent='Код скопирован';
+          return;
+        }catch(_){
+          if(dialog!==cabinetDialog)return;
+          el('Hint').textContent='Нажмите «Скопировать код» ещё раз или выделите код вручную.';
+        }
+      }
+      el('Secret').hidden=false;
       el('Code').textContent=data.code;
     }
   }catch(error){
     if(dialog!==cabinetDialog)return;
-    el('Status').textContent=error.status===409?'Данные изменились. Откройте окно заново.'
-      :'Не удалось подтвердить состояние доступа. Проверьте связь и откройте окно заново.';
+    el('Back').hidden=false;
+    el('Status').textContent=error.status===409?'Данные изменились. Обновите состояние доступа.'
+      :action==='copy'?'Не удалось получить код. Повторите попытку или смените код.'
+      :action==='preview'?'Не удалось загрузить рассрочки. Попробуйте ещё раз.'
+      :'Не удалось подтвердить состояние доступа. Проверьте связь и обновите данные.';
   }finally{clearTimeout(timeout);dialog.busy=false;}
-}
-async function copyCabinetCode(){
-  const code=document.getElementById('cabinetCode').textContent;
-  if(!code)return;
-  try{
-    await navigator.clipboard.writeText(code);
-    document.getElementById('cabinetCopy').textContent='Код скопирован';
-  }catch(_){toast('Выделите код и скопируйте вручную.','ter');}
 }
 window.addEventListener('pagehide',()=>{if(cabinetDialog)closeM('mCabinet');});
 
@@ -4397,7 +4443,7 @@ function renderPerson(){
   const K=encodeURIComponent(g.key);
   let h='<button class="btn bgh bsm" style="margin-bottom:12px" onclick="goBackTo(\'people\')">'+uiIcon('left')+' Все клиенты</button>'+
     '<div class="ph"><div><h1 class="pt" tabindex="-1">'+esc(g.name)+(g.no?' <span class="badge bd" style="vertical-align:middle">'+g.no+'</span>':'')+(g.oldNo&&g.oldNo!==g.no?' <span class="inv-muted" style="font-size:var(--fs-xs);font-weight:400">было '+esc(g.oldNo)+'</span>':'')+'</h1><div class="cd-tels" style="margin-top:6px">'+(g.phones.length?g.phones.map(p=>{const t=waPhone(p);return t?'<a class="cd-tel" href="tel:+'+t+'">'+esc(fmtPhone(p))+'</a>':'<span class="cd-tel">'+esc(fmtPhone(p))+'</span>';}).join(''):'<span class="ps">телефон не указан</span>')+'</div>'+(g.actualAddr?'<div class="ps">Фактический адрес: '+esc(g.actualAddr)+'</div>':'')+(personWhatsApp(g)?'<div class="ps">Номер WhatsApp — '+esc(fmtWhatsAppNumber(personWhatsApp(g)))+'</div>':'')+(g.addr?'<div class="ps">Адрес по прописке: '+esc(g.addr)+'</div>':'')+(g.note?'<div class="ps" style="color:var(--t2)">'+esc(g.note)+'</div>':'')+'</div>'+
-    '<div class="pa">'+(!g.deals.length&&!g.guar.length&&g.id?'<button class="btn br" onclick="delPerson(\''+g.id+'\')">Удалить</button>':'')+'<button class="btn bgh" onclick="openPersonForm(decodeURIComponent(\''+K+'\'))">Изменить</button><button class="btn bg" onclick="openNew(decodeURIComponent(\''+K+'\'))">+ Сделка</button></div></div>'+
+    '<div class="pa">'+(g.id&&window.AUTH?.perms==='*'?'<button class="btn bgh" id="personCabinet" onclick="openCabinet(\''+g.id+'\')">Личный кабинет</button>':'')+(!g.deals.length&&!g.guar.length&&g.id?'<button class="btn br" onclick="delPerson(\''+g.id+'\')">Удалить</button>':'')+'<button class="btn bgh" onclick="openPersonForm(decodeURIComponent(\''+K+'\'))">Изменить</button><button class="btn bg" onclick="openNew(decodeURIComponent(\''+K+'\'))">+ Сделка</button></div></div>'+
     '<div class="sg4">'+
       '<div class="sc"><div class="sl">Сделок</div><div class="sv">'+g.deals.length+'</div><div class="ss">активных '+g.active+' · завершённых '+g.done+'</div></div>'+
       '<div class="sc"><div class="sl">Остаток долга</div><div class="sv">'+fmt(g.debt)+' ₽</div></div>'+
