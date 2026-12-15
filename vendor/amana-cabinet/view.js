@@ -19,11 +19,15 @@ const css = `
 .am-portal .ac-value{font-size:19px;letter-spacing:-.025em;font-weight:750;margin:4px 0}
 .am-portal .ac-title{font-size:19px;font-weight:750;margin:22px 0 12px}
 .am-portal .ac-deal{margin:0 0 10px}
-.am-portal .ac-summary{cursor:pointer;list-style:none;padding:16px;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(auto,max-content) 14px;gap:12px;border-radius:inherit}
-.am-portal .ac-summary:focus-visible{outline:2px solid var(--ac-ok);outline-offset:2px}
-.am-portal .ac-summary::-webkit-details-marker{display:none}
-.am-portal .ac-summary:after{content:'';display:block;width:8px;height:8px;border:solid var(--ac-muted);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 0 4px}
-.am-portal details[open]>.ac-summary:after{transform:rotate(225deg);margin:4px 0 0}
+.am-portal .ac-summary{padding:16px;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(auto,max-content);gap:12px}
+.am-portal button.ac-summary{width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer;grid-template-columns:minmax(0,1fr) minmax(auto,max-content) 14px}
+.am-portal .ac-summary:focus-visible,.am-portal .ac-back:focus-visible{outline:2px solid var(--ac-ok);outline-offset:2px}
+.am-portal button.ac-summary:after,.am-portal .ac-back:before{content:'';display:block;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.am-portal button.ac-summary:after{color:var(--ac-muted)}
+.am-portal .ac-nav{padding:6px 0 10px}
+.am-portal .ac-back{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--ac-ok);border:0;border-radius:12px;background:var(--ac-inset);padding:8px 14px}
+.am-portal .ac-back:before{transform:rotate(135deg)}
+.am-portal .ac-detail .ac-product{font-size:20px;line-height:1.3;margin-bottom:4px}
 .am-portal .ac-product{font-size:16px;font-weight:700}
 .am-portal .ac-amount{font-weight:750;font-size:16px;letter-spacing:-.02em}
 .am-portal .ac-right{text-align:right;min-width:0}
@@ -59,7 +63,8 @@ const css = `
   .am-portal .ac-status{grid-column:2;justify-self:end}
 }
 @container(max-width:440px){
-  .am-portal .ac-summary{grid-template-columns:minmax(0,1fr) 12px;gap:8px 10px;padding:13px}
+  .am-portal .ac-summary{grid-template-columns:minmax(0,1fr);gap:8px 10px;padding:13px}
+  .am-portal button.ac-summary{grid-template-columns:minmax(0,1fr) 12px}
   .am-portal .ac-summary:after{grid-column:2;grid-row:1}
   .am-portal .ac-summary>.ac-right{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;grid-column:1/-1}
   .am-portal .ac-stat{padding:12px}
@@ -123,25 +128,20 @@ function details(d) {
     block('ac-heading','График платежей',sub('Закрыто '+closed+' из '+d.months)),
     progress,el('ol','ac-schedule',...d.payments.map(schedule)));
 }
-function deal(d,opened) {
+function summary(d,open) {
   const info=block('',block('ac-product',d.product||'Рассрочка'),sub(d.contract?'Договор '+d.contract:'Договор'));
   if (d.unavailable) return block('ac-deal ac-empty',info,sub('Суммы уточняются. Обратитесь к продавцу.'));
   if(d.overdue) info.append(block('ac-arrears ac-late','Просрочено '+rub(d.overdue)));
   const right=block('ac-right',block(d.balance?'ac-sub':'ac-sub ac-ok',d.balance?'Остаток долга':'Завершена'),
     block('ac-amount',rub(d.balance)));
-  const entry=el('details','ac-deal',el('summary','ac-summary',info,right));
+  if (!open) return block('ac-summary',info,right);
+  const entry=el('button','ac-deal ac-summary',info,right);
+  entry.type='button';
   entry.dataset.contract=d.contract;
-  // Не строим длинные графики для свёрнутых карточек.
-  function expand() {
-    if (entry.open && entry.childElementCount===1) entry.append(details(d));
-  }
-  entry.addEventListener('toggle',expand);
-  if (d.contract && opened.has(d.contract)) { entry.open=true; expand(); }
+  entry.addEventListener('click',()=>open(d));
   return entry;
 }
-export function renderCabinet(mount,data) {
-  const opened=new Set([...mount.querySelectorAll('details[open]')].map(e=>e.dataset.contract));
-  const style=el('style','',css);
+function list(data,open) {
   const view=block('am-portal',block('ac-name',data.name||'Мой кабинет'),sub(data.number?'Клиент '+data.number:'Номер не присвоен'));
   const s=data.summary;
   if (s) {
@@ -158,6 +158,73 @@ export function renderCabinet(mount,data) {
   view.append(block('ac-title','Мои рассрочки'));
   if (!data.deals.length) view.append(block('ac-empty','Пока нет оформленных рассрочек.'));
   const rank=d=>d.unavailable?1:d.overdue?0:d.balance?1:2;
-  for (const d of [...data.deals].sort((a,b)=>rank(a)-rank(b))) view.append(deal(d,opened));
-  mount.replaceChildren(style,view);
+  for (const d of [...data.deals].sort((a,b)=>rank(a)-rank(b))) view.append(summary(d,open));
+  return view;
+}
+export function renderCabinet(mount,data,{scroller=window,browserBack=false}={}) {
+  const style=el('style','',css);
+  let selected=null, listTop=0, marker=null, last=null;
+  const offset=()=>scroller===window ? window.scrollY : scroller.scrollTop;
+  const scroll=top=>scroller.scrollTo({top,behavior:'instant'});
+  function showList(focusDeal){
+    selected=null;
+    mount.replaceChildren(style,list(data,open));
+    if(focusDeal){
+      const button=[...mount.querySelectorAll('button.ac-deal')].find(e=>e.dataset.contract===focusDeal.contract);
+      button?.focus({preventScroll:true});
+      scroll(listTop);
+    }
+  }
+  function showDetail(d){
+    selected=d;
+    const back=el('button','ac-back','Все рассрочки');
+    back.type='button';
+    back.addEventListener('click',backToList);
+    const card=block('ac-deal ac-detail',summary(d),details(d));
+    card.dataset.contract=d.contract;
+    mount.replaceChildren(style,block('am-portal',block('ac-nav',back),card));
+    back.focus({preventScroll:true});
+    scroll(0);
+  }
+  function open(d){
+    listTop=offset();
+    if(browserBack){
+      // В историю браузера попадает только случайная метка экрана.
+      try {
+        marker=crypto.randomUUID();
+        history.pushState({amanaDetail:marker},'');
+        last=d;
+      } catch { marker=null; }
+    }
+    showDetail(d);
+  }
+  function backToList(){
+    if(!selected)return false;
+    if(marker && history.state?.amanaDetail===marker)history.back();
+    else showList(selected);
+    return true;
+  }
+  function navigate(event){
+    if(marker && event.state?.amanaDetail===marker && last)showDetail(last);
+    else if(selected)showList(selected);
+  }
+  if(browserBack)window.addEventListener('popstate',navigate);
+  showList();
+  return {
+    backToList,
+    update(next){
+      data=next;
+      // После обновления списка порядок договоров может измениться.
+      const current=d=>d?.contract && data.deals.find(item=>item.contract===d.contract&&!item.unavailable);
+      last=current(last);
+      if(!selected)return showList();
+      const refreshed=current(selected);
+      if(!refreshed)return backToList();
+      showDetail(refreshed);
+    },
+    destroy(){
+      window.removeEventListener('popstate',navigate);
+      mount.replaceChildren();
+    }
+  };
 }
