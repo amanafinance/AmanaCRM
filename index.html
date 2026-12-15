@@ -2856,6 +2856,7 @@ let cabinetDialog=null;
 const cabinetEl = key=>document.getElementById('cabinet'+key);
 function clearCabinetDialog(){
   cabinetDialog?.controller?.abort();
+  cabinetDialog?.portfolio?.destroy();
   cabinetDialog=null;
   for(const key of ['Code','Status','Hint','View'])cabinetEl(key).replaceChildren();
   for(const key of ['Open','Issue','Revoke','Copy','Secret','Back','View'])cabinetEl(key).hidden=true;
@@ -2908,6 +2909,9 @@ function cabinetControls(data){
 }
 async function loadCabinet(dialog,action){
   if(!dialog||dialog!==cabinetDialog||dialog.busy)return;
+  if(action==='status'&&dialog.portfolio?.backToList())return;
+  dialog.portfolio?.destroy();
+  dialog.portfolio=null;
   dialog.busy=true;
   dialog.controller=new AbortController();
   const timeout=setTimeout(()=>dialog.controller.abort(),12000);
@@ -2924,9 +2928,9 @@ async function loadCabinet(dialog,action){
       body:{personId:dialog.personId,action,version:dialog.version},signal:dialog.controller.signal,cache:'no-store'});
     if(dialog!==cabinetDialog)return;
     if(action==='preview'){
-      const {renderCabinet}=await import('./vendor/amana-cabinet/view.js?v=2');
+      const {renderCabinet}=await import('./vendor/amana-cabinet/view.js?v=3');
       if(dialog!==cabinetDialog)return;
-      renderCabinet(el('View'),data);
+      dialog.portfolio=renderCabinet(el('View'),data,{scroller:modal});
       modal.classList.remove('msm');
       el('Status').hidden=true;
       el('View').hidden=el('Back').hidden=false;
@@ -6894,6 +6898,7 @@ window.addEventListener('popstate',() => {
   const layer = dialogStack.at(-1)?.layer;
   if (layer) {
     if (renderedRoute && location.hash !== renderedRoute) history.pushState({amanaRoute:renderedRoute},'',renderedRoute);
+    if (layer.id === 'mCabinet' && cabinetDialog?.portfolio?.backToList()) return;
     if (layer.id === 'confirmLayer') closeConfirmation();
     else requestDialogClose(layer.id);
     return;

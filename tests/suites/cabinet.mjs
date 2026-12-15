@@ -18,7 +18,7 @@ const stamp=d=>({$date:asDay(d)+'T09:00:00.000Z'});
 const compact=async locator=>(await locator.innerText()).replace(/\s/g,'');
 const scheduleLabels=['Оплачен','Оплачен частично','Просрочен','Ожидается','Ожидается','Погашен скидкой'];
 async function checkSchedule(card){
-  await card.locator('summary').click();
+  await card.click();
   const details=card.locator('.ac-details');
   await details.waitFor({state:'visible'});
   const labels=await details.locator('.ac-status').allTextContents();
@@ -81,10 +81,14 @@ export default async function(){
     await open();
     await p.click('#cabinetOpen');
     await p.waitForSelector('#cabinetView .ac-deal');
-    check('Просмотр до выдачи кода показывает только покупки клиента',await p.locator('#cabinetView details').count()===1&&
+    check('Просмотр до выдачи кода показывает только покупки клиента',await p.locator('#cabinetView button.ac-deal').count()===1&&
       (await p.innerText('#cabinetView')).includes(contract)&&!(await p.innerText('#cabinetView')).includes('Скрыт')&&
       !(await (await access(token,'status')).json()).active);
     await checkSchedule(p.locator('#cabinetView .ac-deal'));
+    check('В предпросмотре открывается только выбранная рассрочка',await p.isVisible('#cabinetView .ac-detail')&&
+      !await p.isVisible('#cabinetView .ac-top')&&!await p.isVisible('#cabinetView button.ac-deal'));
+    await p.getByRole('button',{name:'Все рассрочки',exact:true}).click();
+    check('Все рассрочки возвращает к списку в предпросмотре',await p.isVisible('#cabinetView .ac-top')&&!await p.isVisible('.ac-details'));
     await p.click('#cabinetBack');
     await p.click('#cabinetIssue');
     await p.waitForSelector('#cabinetCode:visible');
@@ -157,12 +161,14 @@ export default async function(){
     if(process.env.CALCULATOR_HTML)await site(p,keys);
     await seed(item('clients','new',{...second,дата1:ru(-1)}));
     await open();await p.click('#cabinetOpen');
-    const late=p.locator('#cabinetView details[data-contract="26-10000"]');
-    await late.locator('summary').click();
+    const late=p.locator('#cabinetView .ac-deal[data-contract="26-10000"]');
+    await late.click();
     check('После срока просрочена только неоплаченная часть платежа',
       (await late.locator('.ac-status').innerText())==='Просрочен частично'&&
       (await compact(late.locator('.ac-split')))==='Внесено100,35₽Просрочено7999,65₽'&&
       (await compact(late.locator('.ac-arrears')))==='Просрочено7999,65₽');
+    await p.click('#cabinetBack');
+    check('Назад в окне CRM возвращает к трём договорам клиента',await p.locator('#cabinetView button.ac-deal').count()===3);
     await p.click('#cabinetBack');
     await p.click('#cabinetIssue');await p.click('#cfOk');
     await p.waitForSelector('#cabinetCode:visible');
@@ -215,7 +221,7 @@ async function site(owner,keys){
     let pause=false;
     p.setDefaultTimeout(7500);
     await p.route(origin+'/',route=>route.fulfill({contentType:'text/html',body:html}));
-    await p.route('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=2',route=>route.fulfill({
+    await p.route('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=3',route=>route.fulfill({
       contentType:'text/javascript',body:js,headers:{'Access-Control-Allow-Origin':origin}}));
     await p.route('https://crm-amana.ru/api/amana/cabinet',async route=>{
       const req=route.request();
@@ -237,24 +243,49 @@ async function site(owner,keys){
     const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&
       [...document.querySelectorAll('.dashboard.visible,.ac-summary,.ac-row,.ac-stat,.ac-status,.ac-figures,.ac-figure')].every(e=>e.scrollWidth<=e.clientWidth+1));
     const stats=async()=> (await p.innerText('.ac-top')).replace(/\s/g,'');
-    await checkSchedule(p.locator('details[data-contract="26-0026"]'));
-    check('Сайт на 320 px показывает общую сумму, список и график конкретной покупки',
-      (await stats()).includes('73599,4')&&await fits()&&await p.locator('.ac-deal').count()===3&&
+    const card=p.locator('.ac-deal[data-contract="26-0026"]');
+    check('Сайт на 320 px показывает общую сумму и три рассрочки без графиков',
+      (await stats()).includes('73599,4')&&await fits()&&await p.locator('button.ac-deal').count()===3&&!await p.isVisible('.ac-details'));
+    await p.evaluate(()=>window.scrollTo({top:180,behavior:'instant'}));
+    const top=await p.evaluate(()=>scrollY);
+    await checkSchedule(card);
+    check('Отдельный экран графика без списка и данных других договоров',
+      await fits()&&await p.locator('.ac-deal').count()===1&&!await p.isVisible('.ac-top')&&
+      p.url()===origin+'/#lk'&&await p.evaluate(()=>scrollY===0&&!JSON.stringify(history.state).includes('26-0026'))&&
       (await p.innerText('.ac-details')).includes('Платёж 6')&&
       (await p.innerText('#customerPortfolio')).includes('<b>тест</b>')&&!await p.locator('#customerPortfolio b').count());
     check('Данные входят только в тело запроса, нет токена сотрудника и сохранённого пароля',
       traffic.length===1&&traffic[0].method()==='POST'&&!traffic[0].url().includes('?')&&!traffic[0].headers().authorization&&
       await p.evaluate(()=>!localStorage.length&&!sessionStorage.length&&document.querySelector('#inputCode').value===''));
+    await p.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    check('Кнопка возврата остаётся видна внизу графика',await p.locator('.ac-back').evaluate(b=>{
+      const r=b.getBoundingClientRect();return r.top>=document.querySelector('.site-header').getBoundingClientRect().bottom&&r.bottom<=innerHeight;
+    }));
+    await p.click('.ac-back');
+    await p.waitForSelector('.ac-top');
+    check('Все рассрочки возвращает к той же позиции и карточке',await p.evaluate(y=>Math.abs(scrollY-y)<2,top)&&
+      await card.evaluate(b=>document.activeElement===b)&&!await p.isVisible('.ac-details'));
+    await card.click();
+    await p.goBack();await p.waitForSelector('.ac-top');
+    check('Назад в браузере открывает список без повторного входа',await p.locator('button.ac-deal').count()===3&&traffic.length===1);
+    await p.goForward();await p.waitForSelector('.ac-detail');
+    check('Вперёд снова открывает нужную рассрочку',await card.isVisible()&&traffic.length===1);
     await owner.evaluate(async()=>{_cid='deal';await savePay(500,'w1');});
     await p.click('#cabinetRefresh');
     await p.waitForFunction(()=>!document.querySelector('#cabinetRefresh').disabled);
-    check('Оплата из CRM уменьшила итог, открытая карточка сохранена',(await stats()).includes('73099,4')&&await p.isVisible('.ac-details'));
+    check('При обновлении открыт тот же договор с новым остатком',await p.isVisible('.ac-details')&&
+      (await compact(card.locator('.ac-summary'))).includes('65099,75₽'));
+    await p.click('.ac-back');await p.waitForSelector('.ac-top');
+    check('Оплата из CRM уменьшила итог в списке',(await stats()).includes('73099,4'));
+    await card.click();
     await p.setViewportSize({width:1280,height:850});
     check('Кабинет помещается на компьютере',await fits());
     pause=true;await p.click('#cabinetRefresh');await p.click('#cabinetLogout');
     await p.waitForTimeout(500);
     check('Запоздалый ответ не открывает кабинет после выхода',
       await p.isVisible('#loginSection')&&!(await p.textContent('#customerPortfolio')));
+    await p.goBack();await p.goForward();
+    check('История браузера после выхода не восстанавливает данные',!(await p.textContent('#customerPortfolio')));
     noErrors('Кабинет на сайте',errs);
   }finally{await ctx.close();}
 }
