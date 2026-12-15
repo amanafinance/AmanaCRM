@@ -42,6 +42,27 @@ export default async function(){
     document.getElementById('f_product').value='После перевода';document.getElementById('f_price').value='30 000';document.getElementById('f_cost').value='20 000';document.getElementById('f_prepay').value='0';
     document.getElementById('f_months').value='3';monthsInput(true);await sl(100);await saveClient();await sl(1500);return(S.clients.find(c=>c.product==='После перевода')||{}).contractId;});
   check('новый договор текущего года получает следующий номер после перевода',nd===again.yy+'-'+String(again.cnt+1).padStart(4,'0'),{nd,again});
+  // Временная база. Переходим через обе границы без создания миллиона записей.
+  for(const first of [99999,999999]){
+    await p.evaluate(n=>window.DB.counterTx('pcounter',()=>n-1),first);
+    for(const n of [first,first+1]){
+      const name='Учебная карточка '+n;
+      await p.evaluate(async name=>{
+        openPersonForm(null,'');
+        document.getElementById('pf_name').value=name;
+        await savePerson();
+      },name);
+      await p.waitForFunction(name=>S.persons.some(x=>x.name===name),name);
+      const result=await p.evaluate(name=>{
+        const x=S.persons.find(x=>x.name===name);
+        goTo('settings');renderRenum();
+        return {no:x.no,found:personMatch(x,x.no),legacy:renumLegacy().p,
+          hidden:getComputedStyle(document.getElementById('renumCard')).display==='none'};
+      },name);
+      check('К-'+n+' создаётся и находится без предложения перенумерации',
+        result.no==='К-'+n&&result.found&&result.legacy===0&&result.hidden,result);
+    }
+  }
   noErrors('перевод номеров',errs);
   await ctx.close();
 }
