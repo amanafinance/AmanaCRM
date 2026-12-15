@@ -13,10 +13,16 @@ onRecordEnrich(e=>{require(`${__hooks}/amana_journal.js`).enrich(e);e.next();},'
 routerAdd('GET','/api/amana/requests/{id}',e=>require(`${__hooks}/amana_requests.js`).status(e,$app,false),$apis.requireAuth('users','_superusers'));
 routerAdd('POST','/api/amana/requests/{id}/cancel',e=>require(`${__hooks}/amana_requests.js`).status(e,$app,true),$apis.requireAuth('users','_superusers'));
 
-// Кабинет покупателя. Публичный маршрут возвращает только одну выписку.
+// Кабинет покупателя. Выписка по собственным покупкам клиента и управление доступом владельцем.
 routerAdd('POST','/api/amana/cabinet',e=>require(`${__hooks}/amana_cabinet.js`).read(e,$app),$apis.bodyLimit(1024));
 routerAdd('POST','/api/amana/cabinet/access',e=>require(`${__hooks}/amana_cabinet.js`).access(e,$app),
   $apis.requireAuth('users','_superusers'),$apis.bodyLimit(1024));
+
+// Если телефон изменился, возвращение старого номера не оживит выданный код.
+onRecordUpdate(e => {
+  require(`${__hooks}/amana_cabinet.js`).invalidateChangedProfile(e.app,e.record);
+  e.next();
+}, 'persons');
 
 // Выбор счёта для оплаты доступен без чтения кассовой книги.
 routerAdd('GET', '/api/amana/wallet-options', e => {
@@ -43,7 +49,7 @@ onRecordEnrich((e) => { require(`${__hooks}/amana_lib.js`).enrichClient(e); e.ne
 // очистить базу и записать тестовые данные напрямую, без проверок. Доступно только администратору.
 if ($os.getenv('AMANA_TEST') === '1') {
   routerAdd('POST', '/api/amana/test/wipe', (e) => {
-    ['cabinetAccess', 'amanaRequests', 'clients', 'payments', 'kassaOps', 'wallets', 'persons', 'investors', 'invOps', 'invMonths', 'settings', 'journal', 'trash', 'deleted']
+    ['cabinetProfiles', 'cabinetAccess', 'amanaRequests', 'clients', 'payments', 'kassaOps', 'wallets', 'persons', 'investors', 'invOps', 'invMonths', 'settings', 'journal', 'trash', 'deleted']
       .forEach((c) => $app.db().newQuery('DELETE FROM `' + c + '`').execute());
     return e.json(200, { ok: true });
   }, $apis.requireSuperuserAuth());
