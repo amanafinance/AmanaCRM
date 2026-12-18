@@ -1542,17 +1542,61 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 </main></div>
 
 <div class="mover" id="mClient"><div class="modal"><div class="mtitle" id="mCTitle">Новый договор</div>
-<div class="sdiv">Основное</div><div class="fg"><div class="fgp ff"><label class="lbl">Дата оформления</label><input class="inp" type="date" id="f_date" oninput="onDateChange()" autocomplete="off"/></div></div>
-<div class="sdiv">Клиент</div><div class="fg"><div class="fgp ff"><label class="lbl">Клиент *</label><div id="pk_client"></div></div></div>
-<div class="sdiv sdiv-sched"><span>Поручители</span><span class="sched-acts"><button class="btn bgh bsm" onclick="addGuarRow()">+ Поручитель</button></span></div><div id="guarRows" style="margin-bottom:6px"></div>
-<div class="sdiv">Товар и финансы</div><div class="fg"><div class="fgp"><label class="lbl">Товар *</label><input class="inp" type="text" id="f_product" autocomplete="off"/></div><div class="fgp">
+<div id="dealSteps" class="deal-steps" aria-label="Шаги договора">
+  <button type="button" aria-controls="dealPeople" onclick="dealGo(1)">1 · Участники</button>
+  <button type="button" aria-controls="dealTerms" onclick="dealGo(2)">2 · Условия</button>
+  <button type="button" aria-controls="dealPlan" onclick="dealGo(3)">3 · График</button>
+</div>
+<div class="deal-layout">
+<div class="deal-main">
+<section class="deal-group" data-step="1" id="dealPeople">
+  <h3>Участники</h3>
+  <div class="fg">
+    <div class="fgp"><label class="lbl" for="f_date">Дата оформления</label><input class="inp" type="date" id="f_date" oninput="onDateChange()" autocomplete="off"/></div>
+    <div class="fgp"><label class="lbl" for="f_name">Клиент *</label><div id="pk_client"></div></div>
+  </div>
+  <div class="deal-guarantors">
+    <div class="ux-row"><strong>Поручители</strong><span>Необязательно</span></div>
+    <div id="guarRows"></div>
+    <button class="btn bgh" type="button" onclick="addGuarRow()">+ Добавить поручителя</button>
+  </div>
+  <p class="ux-feature ux-hint" id="dealStepHint">Договор появится в сделках после проверки и сохранения.</p>
+</section>
+<section class="deal-group" data-step="2" id="dealTerms">
+  <h3>Условия</h3>
+  <div class="fg">
+<div class="fgp"><label class="lbl">Товар *</label><input class="inp" type="text" id="f_product" autocomplete="off"/></div><div class="fgp">
   <label class="lbl" for="f_partner">Поставщик</label>
   <select class="inp sel" id="f_partner" onchange="partPhoneSync()"></select>
   <button type="button" class="btn bgh bsm perm-settings" id="dealPartAdd" onclick="openDealPartner()">+ Поставщик</button>
-</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Предоплата (&#8381;)</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Кол-во месяцев *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div><div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Способ оплаты предоплаты</label><select class="inp sel" id="f_prepayPt"></select></div></div>
-<div id="schedWarn" class="sched-warn"></div><div class="sdiv sdiv-sched"><span>График платежей</span><span class="sched-acts"><button class="btn bgh bsm" onclick="recalcSched()">Пересчитать суммы</button><button class="btn bgh bsm" onclick="recalcDates()">Пересчитать даты</button></span></div>
+</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Первый взнос, ₽</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Срок, мес. *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div></div>
+<div class="ux-panel" id="dealTermsTotal"></div>
+<details id="dealOptions" class="deal-section">
+  <summary>День платежа и счёт <span id="dealOptionsHint"></span></summary>
+  <div class="fg">
+<div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Счёт первого взноса</label><select class="inp sel" id="f_prepayPt"></select></div></div>
+</details>
+<div id="dealPrepay" hidden></div>
+</section>
+<details class="deal-group deal-section" data-step="3" id="dealPlan">
+  <summary>График платежей <span id="dealPlanHint"></span></summary>
+  <div id="dealPlanTotal" class="ux-panel"></div>
+  <div id="schedWarn" class="sched-warn"></div>
+  <div class="ux-actions deal-calc">
+    <button type="button" class="btn bgh bsm" onclick="recalcSched()">Пересчитать суммы</button>
+    <button type="button" class="btn bgh bsm" onclick="recalcDates()">Сдвинуть даты</button>
+  </div>
 <table class="stbl"><thead><tr><th>&#8470;</th><th>Сумма</th><th>Дата</th></tr></thead><tbody id="schedBody"></tbody></table>
-<div class="mft"><button class="btn bgh" onclick="requestDialogClose('mClient')">Отмена</button><button class="btn bg" id="mCBtn" onclick="saveClient()">Сохранить</button></div></div></div>
+  <div class="ux-hint">Перед заменой ручных правок покажем, какие строки изменятся.</div>
+</details>
+</div>
+<aside id="dealReview" class="ux-feature"></aside>
+</div>
+<button type="button" id="dealMode" class="btn bgh bsm" onclick="switchDealMode()">Заполнить по шагам</button>
+<div class="mft">
+  <button class="btn bgh" id="dealBack" type="button" onclick="dealBack()">Отмена</button>
+  <button class="btn bg" id="mCBtn" type="button" onclick="dealNext()">Сохранить</button>
+</div></div></div>
 
 <div class="mover" id="mDealPartner">
   <form class="modal msm" onsubmit="event.preventDefault();saveDealPartner()">
@@ -1710,6 +1754,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 
 <script src="./vendor/amana-ui/common.js?v=1"></script>
 <script src="./vendor/amana-ui/lists.js?v=1"></script>
+<script src="./vendor/amana-ui/deals.js?v=1"></script>
 <script src="./vendor/amana-ui/payments.js?v=1"></script>
 <script src="./vendor/amana-ui/people.js?v=1"></script>
 <script src="./vendor/amana-ui/cash.js?v=1"></script>
@@ -3156,11 +3201,9 @@ function deleteComment(){
   },{label:'Удалить комментарий',danger:true});
 }
 
-function openNew(clientKey){_cid=null;document.getElementById('mCTitle').textContent='Новый договор';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=dayKey(new Date());['f_product','f_cost','f_price','f_prepay'].forEach(id=>document.getElementById(id).value='');document.getElementById('f_months').value='3';document.getElementById('f_payDay').value='';fillDealPeople(null,typeof clientKey==='string'?clientKey:null);_schedManual={size:false,dates:false};_costOk=false;document.getElementById('schedBody').innerHTML='';updSels();{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value='';_ppManual='';}partPhoneSync();calcSched();schedWarn();const restored=restoreNewDeal(clientKey);openM('mClient');if(restored)markFormDirty(document.getElementById('mClient'));}
-function openEdit(id){_costOk=false;const c=S.clients.find(x=>x.id===id);if(!c)return;_cid=id;document.getElementById('mCTitle').textContent='Редактировать';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=toInput(c.date)||'';fillDealPeople(c);document.getElementById('f_product').value=c.product||'';document.getElementById('f_cost').value=c.cost||'';document.getElementById('f_price').value=c.price||'';document.getElementById('f_prepay').value=c.prepay||'';document.getElementById('f_months').value=c.months||3;document.getElementById('f_payDay').value=c.payDay||'';const pw=walletByVal(c.prepayWallet||S.payments.find(p=>p.clientId===id&&p.type==='prepay')?.wallet);updSels(pw?.archived&&!R2(c.prepay)?null:pw?.id);{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value=c.partner==='Сторонний'?(c.partnerPhone||''):'';_ppManual=i.value;}setTimeout(()=>{if(c.partner)document.getElementById('f_partner').value=c.partner;partPhoneSync();},50);const mo=parseInt(c.months)||3,tb=document.getElementById('schedBody');tb.innerHTML='';for(let m=0;m<mo;m++){tb.innerHTML+='<tr><td style="font-size:var(--fs-xs);font-weight:700;color:var(--t3)">'+(m+1)+'</td><td><input class="si sz num-fmt" type="text" inputmode="decimal" oninput="schedMarkManual(\'size\')" value="'+fmt(c['размер'+(m+1)]||0)+'"/></td><td><input class="si dt" type="date" oninput="schedMarkManual(\'dates\')" value="'+toInput(c['дата'+(m+1)]||'')+'"/></td></tr>';}openM('mClient');}
 function addPh(id){markFormDirty(document.getElementById(id)?.closest('.mover.on'));const d=document.getElementById(id),r=document.createElement('div');r.className='phr';r.innerHTML='<input class="inp" type="tel" aria-label="Телефон" placeholder="89001234567"/><button class="ib ir" onclick="markFormDirty(this.closest(\'.mover\'));this.parentElement.remove()">×</button>';d.appendChild(r);}
 // Вычисляет дату платежа для месяца m (0-based) от базовой даты cd с учётом payDay
-let _schedManual={size:false,dates:false};let _costOk=false;
+let _costOk=false;
 const R2=n=>Math.round(((parseFloat(n)||0)+Number.EPSILON)*100)/100;
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WINC=v=>({balance:window.DB.increment(R2(v))});
@@ -3419,49 +3462,6 @@ function computePayDate(cd,m,payDay){
   }
   return a.getFullYear()+'-'+('0'+(a.getMonth()+1)).slice(-2)+'-'+('0'+a.getDate()).slice(-2);
 }
-// Главная функция пересчёта графика — умная, сохраняет ручные правки
-function onDateChange(){
-  // При изменении даты — пересчитываем только ДАТЫ платежей, суммы не трогаем
-  const cd=document.getElementById('f_date').value;
-  if(!cd)return;
-  const payDay=parseInt(document.getElementById('f_payDay').value)||0;
-  const rows=document.querySelectorAll('#schedBody tr');
-  if(!rows.length){calcSched();return;} // если графика ещё нет — полный пересчёт
-  rows.forEach((r,m)=>{
-    const dtInp=r.querySelector('.dt');
-    if(dtInp)dtInp.value=computePayDate(cd,m,payDay);
-  });
-}
-// Срок договора — любое число месяцев от 1 до 120 (10 лет)
-function monthsInput(done){const i=document.getElementById('f_months');let v=parseInt(i.value);
-  if(!(v>=1)){if(done){i.value=3;calcSched();}return;}if(v>120){v=120;i.value=120;}calcSched();}
-function calcSched(){
-  const pr=parseNum(document.getElementById('f_price').value);
-  const pp=parseNum(document.getElementById('f_prepay').value);
-  const mo=parseInt(document.getElementById('f_months').value)||3;
-  const payDay=parseInt(document.getElementById('f_payDay').value)||0;
-  const cd=document.getElementById('f_date').value;
-  const plan=schedPlan(pr,pp,mo);
-  const tb=document.getElementById('schedBody');
-  const oldRows=tb.querySelectorAll('tr');
-  // Сохраняем то что пользователь мог вручную отредактировать
-  const prevSizes=[],prevDates=[];
-  oldRows.forEach(r=>{prevSizes.push(parseNum(r.querySelector('.sz')?.value));prevDates.push(r.querySelector('.dt')?.value||'');});
-  const prevMo=oldRows.length;
-  tb.innerHTML='';
-  for(let m=0;m<mo;m++){
-    // размер: если кол-во месяцев не менялось — сохраняем ручные правки
-    let size=plan[m];
-    if(prevMo===mo&&_schedManual.size&&prevSizes[m]>0){size=prevSizes[m];}
-    // дата: если кол-во месяцев не менялось и была дата — сохраняем, иначе пересчитываем
-    let dt='';
-    if(prevMo===mo&&_schedManual.dates&&prevDates[m]){dt=prevDates[m];}
-    else if(cd){dt=computePayDate(cd,m,payDay);}
-    tb.innerHTML+='<tr><td style="font-size:var(--fs-xs);font-weight:700;color:var(--t3)">'+(m+1)+'</td><td><input class="si sz num-fmt" type="text" inputmode="decimal" oninput="schedMarkManual(\'size\')" value="'+fmt(size)+'"/></td><td><input class="si dt" type="date" oninput="schedMarkManual(\'dates\')" value="'+dt+'"/></td></tr>';
-  }
-  labelFields(tb);
-  applyFmtToInputs(tb);
-}
 function schedPlan(price,prepay,mo){
   const n=Math.max(1,mo|0);
   const remaining=Math.round(price*100)-Math.round(prepay*100);
@@ -3472,41 +3472,6 @@ function schedPlan(price,prepay,mo){
 }
 function schedSum(){let t=0;document.querySelectorAll('#schedBody .sz').forEach(i=>t+=parseNum(i.value)||0);return R2(t);}
 function schedTarget(){return R2(parseNum(document.getElementById('f_price').value)-parseNum(document.getElementById('f_prepay').value));}
-function schedMarkManual(kind){markFormDirty(document.getElementById('mClient'));_schedManual[kind]=true;schedWarn();}
-let _schedT=null;
-function schedAuto(){clearTimeout(_schedT);_schedT=setTimeout(()=>{calcSched();schedWarn();},350);}
-function schedWarn(){
-  const el=document.getElementById('schedWarn');if(!el)return;
-  const diff=R2(schedSum()-schedTarget());
-  const manual=_schedManual.size||_schedManual.dates;
-  if(!manual&&Math.abs(diff)<0.005){el.classList.remove('on');el.innerHTML='';return;}
-  let txt='';
-  if(manual)txt='В графике есть ручные правки, поэтому он не пересчитывается автоматически.';
-  if(Math.abs(diff)>=0.005)txt+=(txt?' ':'')+'Сумма графика '+fmt(schedSum())+' ₽, а должна быть '+fmt(schedTarget())+' ₽ ('+(diff>0?'больше на ':'меньше на ')+fmt(Math.abs(diff))+' ₽).';
-  el.innerHTML='<span>'+txt+'</span><button type="button" class="btn bgh bsm" onclick="recalcSched(true)">Пересчитать</button>';
-  el.classList.add('on');
-}
-function recalcSched(all){
-  markFormDirty(document.getElementById('mClient'));
-  const pr=parseNum(document.getElementById('f_price').value);
-  const pp=parseNum(document.getElementById('f_prepay').value);
-  const mo=parseInt(document.getElementById('f_months').value)||3;
-  const plan=schedPlan(pr,pp,mo);
-  document.querySelectorAll('#schedBody tr').forEach((r,m)=>{const el=r.querySelector('.sz');if(el)el.value=fmt(plan[m]||0);});
-  _schedManual.size=false;
-  if(all){const cd=document.getElementById('f_date').value;if(cd){const payDay=parseInt(document.getElementById('f_payDay').value)||0;document.querySelectorAll('#schedBody tr').forEach((r,m)=>{const d=r.querySelector('.dt');if(d)d.value=computePayDate(cd,m,payDay);});_schedManual.dates=false;}}
-  schedWarn();
-  toast('Суммы пересчитаны','tok');
-}
-function recalcDates(){
-  markFormDirty(document.getElementById('mClient'));
-  const cd=document.getElementById('f_date').value;
-  if(!cd){toast('Укажите дату','ter');return;}
-  const payDay=parseInt(document.getElementById('f_payDay').value)||0;
-  document.querySelectorAll('#schedBody tr').forEach((r,m)=>{const d=r.querySelector('.dt');if(d)d.value=computePayDate(cd,m,payDay);});
-  _schedManual.dates=false;schedWarn();
-  toast('Даты пересчитаны','tok');
-}
 function updPartOptions(){
   document.getElementById('f_partner').replaceChildren(...S.partners.map(name=>new Option(name,name)));
 }
@@ -3521,7 +3486,9 @@ function updPt(id,historicalId){
   const selected=old||active.find(w=>w.id===previous)||active.find(w=>w.isDefault)||active[0];
   if(selected)e.value=selected.id;
 }
-async function saveClient(){if(_saving)return;const{db,collection,addDoc,updateDoc,doc}=window.DB,name=document.getElementById('f_name').value.trim(),price=parseNum(document.getElementById('f_price').value),cost=parseNum(document.getElementById('f_cost').value);if(!name){pickChoose('f_name');markFieldError('f_name','Выберите клиента из списка или добавьте нового.');return;}if(!price){markFieldError('f_price','Укажите цену продажи.');return;}
+async function saveClient(prepayApproval){
+  if(_saving||!syncDealSchedule())return;
+  const {db,collection,addDoc,updateDoc,doc}=window.DB,name=document.getElementById('f_name').value.trim(),price=parseNum(document.getElementById('f_price').value),cost=parseNum(document.getElementById('f_cost').value);if(!name){pickChoose('f_name');markFieldError('f_name','Выберите клиента из списка или добавьте нового.');return;}if(!price){markFieldError('f_price','Укажите цену продажи.');return;}
 const _pp=await dealPeopleData();if(_pp.err){markFieldError(_pp.field || 'f_name',_pp.err);return;}
 if(!document.getElementById('f_product').value.trim()){markFieldError('f_product','Укажите товар.');return;}
 if(!cost){markFieldError('f_cost','Укажите себестоимость.');return;}if(cost>=price){markFieldError('f_cost','Себестоимость должна быть меньше цены.');return;}
@@ -3565,7 +3532,13 @@ if(!(mo>=1&&mo<=120)){markFieldError('f_months','Срок договора — �
     // Сумма ежемесячных платежей + предоплата должны равняться цене — иначе договор не сохраняется
     walletBlockT('График не сходится с ценой','Платежи по графику <strong>'+fmt(sum)+' ₽</strong> + предоплата должны давать цену договора, а нужно <strong>'+fmt(target)+' ₽</strong> по графику (разница '+fmt(Math.abs(d))+' ₽).<br>Нажмите «Пересчитать» в графике или поправьте суммы вручную.');return;
   }
-}_saving=true;const btn=document.getElementById('mCBtn');btn.classList.add('saving');btn.textContent='...';try{const dv=document.getElementById('f_date').value,ptVal=document.getElementById('f_prepayPt').value,ptW=walletByVal(ptVal),pt=ptW?ptW.name:'',payDay=parseInt(document.getElementById('f_payDay').value)||0,data={date:dv?fmtD(safeDateFromInput(dv)):'',..._pp.data,product:document.getElementById('f_product').value,partner:document.getElementById('f_partner').value,partnerPhone:document.getElementById('f_partner').value==='Сторонний'?document.getElementById('f_partnerPhone').value.trim():'',cost,price,prepay:parseNum(document.getElementById('f_prepay').value),months:mo,payDay,prepayWallet:ptW?ptW.id:''};const lim=Math.max(12,mo,parseInt((S.clients.find(x=>x.id===_cid)||{}).months)||0);for(let m=0;m<lim;m++){if(m<mo&&rows[m]){data['размер'+(m+1)]=parseNum(rows[m].querySelector('.sz').value);const v=rows[m].querySelector('.dt').value;data['дата'+(m+1)]=v?fmtD(safeDateFromInput(v)):'';}else{data['размер'+(m+1)]=0;data['дата'+(m+1)]='';}}if(data.prepay>=cost){toast('Предоплата не может быть равна или больше себестоимости','ter');_saving=false;btn.classList.remove('saving');btn.textContent='Сохранить';return;}if(_cid){const old=S.clients.find(x=>x.id===_cid);
+}
+  const review=dealPrepayment();
+  if(review?.changed && review.key!==prepayApproval){
+    return showConfirm(review.amount?'Изменить первый взнос?':'Убрать первый взнос?',review.message,
+      ()=>saveClient(review.key),{label:review.amount?'Применить и сохранить':'Убрать и сохранить',danger:!review.amount});
+  }
+  _saving=true;const btn=document.getElementById('mCBtn');btn.classList.add('saving');btn.textContent='...';try{const dv=document.getElementById('f_date').value,ptVal=document.getElementById('f_prepayPt').value,ptW=walletByVal(ptVal),pt=ptW?ptW.name:'',payDay=parseInt(document.getElementById('f_payDay').value)||0,data={date:dv?fmtD(safeDateFromInput(dv)):'',..._pp.data,product:document.getElementById('f_product').value,partner:document.getElementById('f_partner').value,partnerPhone:document.getElementById('f_partner').value==='Сторонний'?document.getElementById('f_partnerPhone').value.trim():'',cost,price,prepay:parseNum(document.getElementById('f_prepay').value),months:mo,payDay,prepayWallet:ptW?ptW.id:''};const lim=Math.max(12,mo,parseInt((S.clients.find(x=>x.id===_cid)||{}).months)||0);for(let m=0;m<lim;m++){if(m<mo&&rows[m]){data['размер'+(m+1)]=parseNum(rows[m].querySelector('.sz').value);const v=rows[m].querySelector('.dt').value;data['дата'+(m+1)]=v?fmtD(safeDateFromInput(v)):'';}else{data['размер'+(m+1)]=0;data['дата'+(m+1)]='';}}if(data.prepay>=cost){toast('Предоплата не может быть равна или больше себестоимости','ter');_saving=false;btn.classList.remove('saving');btn.textContent='Сохранить';return;}if(_cid){const old=S.clients.find(x=>x.id===_cid);
   const oldPrepay=R2(old&&old.prepay),newPrepay=R2(data.prepay);
   const pr=S.payments.find(x=>x.clientId===_cid&&x.type==='prepay');
   const prK=S.kassaOps.find(o=>o.type==='prepay_in'&&o.refId===_cid)||paymentCashLink(pr);
@@ -4738,6 +4711,7 @@ function pickResolve(inp){
 function pickInfo(id){
   const inp=document.getElementById(id),el=document.getElementById(id+'_i');if(!inp||!el)return;
   const r=pickResolve(inp);
+  if(id==='f_name'&&field('mClient').classList.contains('on'))dealSummary();
   if(r.none){el.innerHTML='';return;}
   if(r.p){const p=r.p;el.innerHTML=(p.no?'<b>'+p.no+'</b> · ':'')+esc(p.phones.map(fmtPhone).join(', ')||'телефон не указан')+(p.addr?' · '+esc(p.addr):'')+'<div class="ux-actions pick-actions"><button type="button" class="btn bgh" onclick="openPersonForm(\''+esc(p.key)+'\',null,()=>pickInfo(\''+id+'\'))">Изменить карточку</button><button type="button" class="btn bgh" onclick="pickReset(\''+id+'\')">Выбрать другого</button></div>';return;}
   el.innerHTML=r.many?'<span class="cy">Клиентов с таким ФИО несколько — выберите нужного из списка</span>':'<span class="cy">Такого клиента нет — выберите из списка или создайте</span>';
@@ -5706,6 +5680,7 @@ function openM(id){
 function closeM(id){
   const el=document.getElementById(id);
   if(!el) return;
+  if(id==='mClient')clearTimeout(_schedT);
   if(id==='mCabinet')clearCabinetDialog();
   dirtyForms.delete(el);
   el.classList.remove('on');
@@ -6853,22 +6828,29 @@ function requestDialogClose(id) {
   if (!layer || window.DB?.writeState().writing) return;
   if (!dirtyForms.has(layer)) return discardDialog(layer);
   const canKeep = id === 'mClient' && !_cid;
-  showConfirm('Закрыть заполненную форму?',
-    canKeep ? 'Черновик можно продолжить из «Новый договор», пока эта вкладка открыта.' : 'При закрытии введённые изменения будут потеряны.',
-    () => discardDialog(layer), {label:'Не сохранять',danger:true,cancel:'Продолжить заполнение',
+  showConfirm(canKeep?'Закрыть договор?':'Закрыть заполненную форму?',
+    canKeep ? '<div class="ux-panel"><strong>'+esc(field('f_product').value.trim()||'Новый договор')+'</strong><div class="ux-hint">'+esc(fmtD(field('f_date').value))+'</div></div>Черновик доступен из кнопки «Новый договор» до перезагрузки или закрытия этой вкладки.' : 'При закрытии введённые изменения будут потеряны.',
+    () => discardDialog(layer), {label:canKeep?'Удалить черновик':'Не сохранять',danger:true,cancel:'Продолжить заполнение',
       alternate:canKeep ? {label:'Оставить черновик',run:() => {newDealDraft = captureNewDeal();discardDialog(layer);}} : null});
+  if(canKeep)field('cfCancel')?.closest('.confirm-actions').classList.add('draft-actions');
 }
 function markFormDirty(layer) {
   if (layer && draftForms.has(layer.id)) dirtyForms.add(layer);
 }
 function captureNewDeal() {
+  // Дребезг ввода не должен оставить в черновике предыдущий срок или сумму.
+  if(!syncDealSchedule(false)){
+    field('f_months').value=field('schedBody').rows.length;
+    syncDealSchedule(false);
+  }
   const form = document.getElementById('mClient');
   const values = [...form.querySelectorAll('input[id^=f_],select[id^=f_]')].map(field => [field.id,field.value,field.dataset.key]);
   return {
     values,
     guarantors:[...form.querySelectorAll('#guarRows .pick-in')].map(field => [field.value,field.dataset.key]),
     schedule:[...form.querySelectorAll('#schedBody tr')].map(row => [row.querySelector('.sz').value,row.querySelector('.dt').value]),
-    manual:{..._schedManual},partnerPhone:_ppManual
+    manual:[...form.querySelectorAll('#schedBody tr')].map(r=>[r.querySelector('.sz').hasAttribute('data-manual'),r.querySelector('.dt').hasAttribute('data-manual')]),
+    step:dealEditor.step,options:field('dealOptions').open,plan:field('dealPlan').open,partnerPhone:_ppManual
   };
 }
 function restoreNewDeal(clientKey) {
@@ -6888,18 +6870,24 @@ function restoreNewDeal(clientKey) {
   _ppManual=draft.partnerPhone;
   phone.readOnly=true;
   partPhoneSync();
-  _schedManual = {size:false,dates:false};
   calcSched();
   document.querySelectorAll('#schedBody tr').forEach((row,i) => {
     if (draft.schedule[i]) [row.querySelector('.sz').value,row.querySelector('.dt').value] = draft.schedule[i];
   });
-  _schedManual = draft.manual;
+  draft.manual.forEach(([sz,dt],i)=>{
+    const row=field('schedBody').rows[i];
+    if(row){row.querySelector('.sz').toggleAttribute('data-manual',sz);row.querySelector('.dt').toggleAttribute('data-manual',dt);}
+  });
+  dealEditor.step=draft.step;
+  field('dealOptions').open=draft.options;
+  field('dealPlan').open=draft.plan;
   schedWarn();
   return true;
 }
 function markFieldError(target,message) {
   const field = typeof target === 'string' ? document.getElementById(target) : target;
   if (!field) return toast(message,'ter');
+  if(field.closest('#mClient'))revealDealField(field);
   clearFieldError(field);
   const hint = document.createElement('div');
   hint.className = 'field-error';

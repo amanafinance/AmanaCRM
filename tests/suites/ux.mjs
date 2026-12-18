@@ -64,6 +64,7 @@ export default async function(){
   check('фокус внутри окна и фон недоступен',await p.evaluate(()=>document.getElementById('app').inert && !!document.activeElement.closest('#mClient')));
   await p.keyboard.press('Shift+Tab');
   check('при Tab фокус остаётся в форме',await p.evaluate(()=>!!document.activeElement.closest('#mClient')));
+  await p.click('#dealMode');
   await p.fill('#f_product','Черновой товар');
   await p.click('#mCBtn');
   check('ошибка нового договора привязана к полю',await p.locator('#f_name').getAttribute('aria-invalid')==='true' && await p.isVisible('#field-error-f_name'));

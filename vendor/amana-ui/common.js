@@ -48,6 +48,7 @@ function verifyRanges(area){
     function clear(){warn.remove();[a,b].forEach(i=>{i.removeAttribute('aria-invalid');i.removeEventListener('input',clear);});}
     warn.append(swap);if(el===area)el.append(warn);else el.after(warn);
     [a,b].forEach(i=>{i.setAttribute('aria-invalid','true');i.addEventListener('input',clear);});
+    const details=a.closest('details');if(details)details.open=true;
     a.focus();warn.scrollIntoView({block:'nearest'});return false;
   }
   return true;
