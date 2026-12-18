@@ -21,6 +21,7 @@ export default async function(){
  check('с подписью сохраняется условие подписания и передачи',clauses.b.includes('подписания обеими сторонами и передачи товара'));
  const input=(field,i=0)=>`#mContract [data-person="${i}"][data-field="${field}"]`;
  for(let i=0;i<initial.people;i++){
+  await p.locator('#partySwitch button').nth(i+1).click();
   await p.fill(input('passportSeries',i),'0000');await p.fill(input('passportNumber',i),String(i+1).padStart(6,'0'));
   await p.fill(input('issuer',i),'Тестовый орган выдачи');await p.fill(input('issued',i),'10122003');
  }
@@ -28,6 +29,7 @@ export default async function(){
  check('смена типа продажи сохраняет раздельные паспортные поля',await p.inputValue(input('passportSeries'))==='0000'&&await p.inputValue(input('passportNumber'))==='000001');
  check('вручную введённые цифры даты форматируются как ДД.ММ.ГГГГ',
    await p.locator(input('issued')).getAttribute('type')==='text' && await p.inputValue(input('issued'))==='10.12.2003');
+ await p.locator('#partySwitch button').nth(1).click();
  await p.fill(input('issued'),'31.02.2003');
  await p.evaluate(()=>previewContract());
  check('несуществующая дата выдачи останавливает подготовку договора',
@@ -37,6 +39,18 @@ export default async function(){
    await p.inputValue(input('phone'))===mobiles[0] && await p.inputValue(input('phone',1))===mobiles[1]);
  const editedMobile='80000000201';
  await p.fill(input('phone'),editedMobile);
+ const retry=await p.evaluate(async()=>{
+   const loader=window.loadContractPdf;
+   let loads=0,fail;
+   window.loadContractPdf=()=>{loads++;return new Promise((ok,no)=>{fail=no;});};
+   const one=previewContract(),two=previewContract();
+   const disabled=field('contractContinue').disabled&&field('contractContinue').textContent.includes('Готовлю PDF');
+   fail(new Error('test'));await Promise.all([one,two]);
+   window.loadContractPdf=loader;
+   return {disabled,loads,retry:field('contractContinue').textContent==='Повторить',ok:!field('contractFields').disabled};
+ });
+ check('70. Повторный клик не начинает вторую сборку, после сбоя данные можно исправить',
+   retry.loads===1&&retry.disabled&&retry.retry&&retry.ok&&await p.inputValue(input('issued'))==='10.12.2003',retry);
  const pdfInfo=await p.evaluate(async()=>{
   const d=contractDraft,def=contractDefinition(d),json=JSON.stringify(def),s=JSON.stringify(d.persons);
   await previewContract();const bytes=d.blob?new Uint8Array(await d.blob.arrayBuffer()):[];
@@ -55,7 +69,22 @@ export default async function(){
  });
  check('дата и сотовые номера попадают в PDF, номера WhatsApp открывают чаты',
    contacts.inPdf.includes('10.12.2003') && contacts.inPdf.includes('8 000 000 02 01') &&
-   contacts.links.length===2 && contacts.links.every((url,i)=>url.startsWith('https://wa.me/'+waNumbers[i]+'?')),contacts.links);
+   contacts.links.length===2 && contacts.links.every((url,i)=>url==='https://wa.me/'+waNumbers[i]),contacts.links);
+ const downloaded=p.waitForEvent('download');
+ await p.getByRole('button',{name:'Скачать PDF',exact:true}).click();
+ check('31. PDF можно скачать без перехода в чат', (await downloaded).suggestedFilename().endsWith('.pdf'));
+ const cancelled=await p.evaluate(async()=>{
+   const props=['canShare','share'].map(k=>[k,Object.getOwnPropertyDescriptor(navigator,k)]);
+   try{
+     Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+     Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('Cancel','AbortError');}});
+     await shareContract();
+     return !field('mContract').querySelector('.form-error')&&!!contractDraft.blob;
+   }finally{
+     for(const [k,desc] of props)if(desc)Object.defineProperty(navigator,k,desc);else delete navigator[k];
+   }
+ });
+ check('31. Отмена системной отправки не закрывает файл и не вызывает ошибку',cancelled);
  check('PDF печатает серию и номер паспорта в одной строке',
    pdfInfo.json.includes('Серия паспорта: 0000 · Номер паспорта: 000001'));
  check('при выключенной подписи в PDF нет строк подписи',!pdfInfo.json.includes('Подпись:'));

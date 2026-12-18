@@ -216,3 +216,26 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
   #dealPlan .si.dt{padding-inline:3px}
   #dealPlan .si.dt::-webkit-calendar-picker-indicator{padding:0;margin-inline-start:0}
 }
+#contractFields{border:0;min-width:0;padding:0;margin:0}
+#contractFields>.ux-row{padding:0;align-items:center}
+#contractFields .contract-sign-option{min-width:0;flex-wrap:wrap}
+#contractFields .contract-person{padding:0;border:0;background:transparent}
+#contractFields .contract-person-name{overflow-wrap:anywhere;align-items:center;margin-bottom:4px}
+#contractFields .contract-person-name span{font-size:var(--fs-sm);font-weight:600;background:var(--bg3);padding:4px 8px;border-radius:20px}
+#contractFields .contract-fields .field-control{min-width:0;font-weight:650}
+#partySwitch{overflow-x:auto;scrollbar-width:thin}
+#partySwitch button{flex:1 0 auto;font-size:var(--fs-sm)}
+#contractOptions{margin-top:14px}
+#contractOptions .contract-sign-option{flex-wrap:nowrap}
+#contractOptions input{flex-shrink:0}
+.contract-file .contract-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.contract-file .contract-actions button:last-child{grid-column:1/-1}
+#mContract .contract-recipient{padding:14px;border:1px solid var(--brd);background:var(--surface);border-radius:16px;margin-block:12px}
+#mContract .contract-recipient b{overflow-wrap:anywhere}
+#mContract .contract-modal{scroll-padding-block:82px 90px}
+#mContract .mft button{white-space:normal;height:auto;line-height:1.3}
+@media(max-width:390px){
+  #mContract .contract-file .contract-actions button{padding-inline:6px;font-size:13px}
+  #mContract .mft .btn{flex-basis:0;min-width:0}
+  #mContract #contractContinue{flex:1.8}
+}
