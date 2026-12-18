@@ -1,0 +1,66 @@
+/* Общие элементы галереи Amana. Быстрые вкладки сохраняют свою прокрутку. */
+:root{--bg:#060b08;--bg2:#0b140f;--card:#0d1712;--bg3:#19281e;--field:#08110c;--green:#bce540;--t2:#c2d1c6;--t3:#a1b5a7;--red:#ff6975;--yellow:#ffc057;--blue:#87b6ff;--text:#f0f5f1;--brd:rgba(195,230,200,.14);--brd2:rgba(203,233,207,.09);--r:16px;--r2:12px}
+body{--surface:#101b15;--accent-bg:linear-gradient(130deg,#203123,#101a13 85%);--warning-bg:#291e12;--warning-line:#684324}
+body.light{--surface:#f6faf4;--accent-bg:linear-gradient(130deg,#e7f2d6,#fff);--warning-bg:#fffaec;--warning-line:#eacb87;--t3:#526656;--yellow:#855100}
+[hidden]{display:none!important}
+body .btn,body .inp,body .si{border-radius:12px}
+body .bg,body.light .bg{background:var(--green);box-shadow:none;color:var(--on-green);border:1px solid transparent}
+body .bgh,body.light .bgh{background:var(--bg3);box-shadow:none;color:var(--text);border-color:var(--brd)}
+body .bgh.cg{background:var(--focus);color:var(--green)}
+body .btn:disabled{box-shadow:none}
+body .pt,body .mtitle,body .ct{font-family:var(--fb);font-weight:750;letter-spacing:-.025em}
+body .pt{line-height:1.28}
+body .card,body .mcard,body .kcard,body .sc{border-radius:16px;background:var(--surface);box-shadow:none;border:1px solid var(--brd)}
+body .modal,body .confirm-box{border-radius:22px;border-color:var(--brd)}
+body .modal>.m-head{padding-block:12px}
+body .modal .mft{padding-top:12px}
+body .modal>.fgp,body .fgp .lbl{line-height:1.45}
+body .lbl{display:block;color:var(--t2);font-weight:650;font-size:var(--fs-sm);margin-bottom:6px}
+.ux-panel,.ux-warning,.ux-feature{border:1px solid var(--brd);border-radius:16px;padding:14px;background:var(--surface);margin-block:12px;min-width:0;overflow-wrap:anywhere}
+.ux-feature{background:var(--accent-bg);border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+.ux-warning{background:var(--warning-bg);color:var(--yellow);border-color:var(--warning-line);font-weight:600}
+.ux-hint{font-size:var(--fs-sm);color:var(--t2);margin-block:8px;line-height:1.45}
+.ux-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:9px 0;color:var(--text);overflow-wrap:anywhere}
+.ux-row+.ux-row{border-top:1px solid var(--brd2)}
+.ux-row>span{color:var(--t2)}
+.ux-row>b{text-align:right;margin-left:auto}
+.ux-stack,.ux-grid,.ux-tools,.ux-actions{display:grid;gap:10px;min-width:0}
+.ux-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.ux-grid label,.ux-label{display:grid;gap:6px;font-weight:600;color:var(--t2);min-width:0}
+.ux-tools{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-block:12px}
+.ux-tools .inp{min-width:0;width:100%}
+.ux-actions{display:flex;flex-wrap:wrap;align-items:center}
+.ux-actions>.btn{flex:1 1 auto;min-width:0}
+.ux-grid .bounds-issue{grid-column:1/-1}
+.ux-grid .inp{width:100%;min-width:0}
+.ux-grid>*,.ux-stack>*{min-width:0;max-width:100%}
+.ux-panel summary{display:flex;align-items:center;min-height:44px}
+body :is(.ux-grid,.ux-stack,.ux-tools) .btn,body .mft .btn{white-space:normal;height:auto;line-height:1.35;overflow-wrap:anywhere;padding-block:9px}
+@media(max-width:768px){
+  body .pt{font-size:24px}
+  body .modal{border-radius:22px 22px 0 0}
+  body .mtitle{font-size:20px}
+  body .mft .btn{padding-inline:10px;min-height:48px}
+  body .btn:enabled{transition:none}
+  .ux-panel,.ux-feature,.ux-warning{padding:12px}
+  .ux-tools .btn{padding-inline:12px}
+}
+#cashChecks:not(:has(details[open],.bo)){display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#cashChecks:not(:has(details[open],.bo)) summary{display:flex;flex-wrap:wrap;font-size:14px;padding-block:0;gap:4px;line-height:1.3}
+#cashChecks:not(:has(details[open],.bo)) .k-recon{padding:8px}
+#cashChecks:not(:has(details[open],.bo)) .recon-toggle{width:auto;margin-left:0}
+#cashChecks .k-recon{min-width:0}
+#cashChecks:not(:has(details[open],.bo)) .badge{margin-left:0!important}
+#kWallets>.sc:first-child{background:var(--accent-bg);border-color:var(--brd)}
+#kWallets>.sc:first-child .sv{color:var(--text);font-size:var(--fs-2xl)!important}
+#koClientDropdown .selected,#koClientDropdown button:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+#koClientDropdown .ux-hint{padding-inline:12px}
+#purchaseSplit{margin-bottom:12px}
+.split-row{border-top:1px solid var(--line);padding-top:10px;margin-bottom:12px}
+.split-row label:first-child{grid-column:1/-1}
+#debtSearch{margin-top:12px}
+#koImpact>b{display:block;padding-block:4px}
+@media(max-width:768px){
+  #kWallets>.sc:first-child{grid-column:1/-1}
+  #cashChecks:not(:has(details[open],.bo)) .recon-toggle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
