@@ -1524,7 +1524,20 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="card perm-settings"><div class="ct">Поставщики</div><div class="slist" id="partList"></div><div class="sadd"><input class="inp" type="text" id="newPart" placeholder="Название" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addPart()"/><input class="inp" type="tel" id="newPartPh" placeholder="Телефон" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addPart()"/><button class="btn bg bsm" onclick="addPart()">Добавить</button></div></div>
 <div class="card perm-settings"><div class="ct">Счета (касса и карты)</div><div style="font-size:var(--fs-xs);color:var(--t3);margin-bottom:8px">Счёт с историей можно закрыть, когда остаток равен нулю.</div><div class="slist" id="walletList"></div><div class="sadd"><input class="inp" type="text" id="newWallet" placeholder="Название (напр. Сбер)" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addWallet()"/><button class="btn bg bsm" onclick="addWallet()">Добавить</button></div><details id="walletArchive" hidden style="margin-top:var(--sp-3)"><summary class="btn bgh bsm" id="walletArchiveTitle"></summary><div class="slist" id="walletArchiveList" style="margin-top:var(--sp-2)"></div></details></div>
 <div class="card perm-settings" id="renumCard" style="display:none"><div class="ct">Номера в новом формате</div><div id="renumBody"></div></div>
-<div class="card perm-settings"><div class="settings-change" id="waDraftFlag" hidden>Есть несохранённые изменения</div><div class="ct">Шаблоны WhatsApp</div><div style="font-size:var(--fs-xs);color:var(--t3);margin-bottom:8px">Подстановки: {имя} {фио} {договор} {сумма} {дата} {дней} {просрочено} {остаток} {товар}</div><label class="lbl">Ближайшие 5 дней</label><textarea class="inp" id="waSoon" rows="4" style="resize:vertical"></textarea><label class="lbl" style="margin-top:8px">Сегодня</label><textarea class="inp" id="waToday" rows="4" style="resize:vertical"></textarea><label class="lbl" style="margin-top:8px">Просрочка</label><textarea class="inp" id="waOverdue" rows="4" style="resize:vertical"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn bg bsm" onclick="saveWaTpl()">Сохранить</button><button class="btn bgh bsm" onclick="resetWaTpl()">По умолчанию</button></div></div>
+<div class="card perm-settings"><div class="settings-change" id="waDraftFlag" hidden>Есть несохранённые изменения</div><div class="ct">Шаблоны WhatsApp</div>
+<div class="ux-switch" id="waTabs">
+  <button onclick="selectTemplate('soon')">Скоро</button>
+  <button onclick="selectTemplate('today')">Сегодня</button>
+  <button onclick="selectTemplate('overdue')">Просрочка</button>
+</div>
+<label class="ux-label">Ближайшие 5 дней<textarea class="inp" id="waSoon" rows="4"></textarea></label>
+<label class="ux-label" hidden>Сегодня<textarea class="inp" id="waToday" rows="4"></textarea></label>
+<label class="ux-label" hidden>Просрочка<textarea class="inp" id="waOverdue" rows="4"></textarea></label>
+<div class="ux-actions" id="waTags"></div>
+<div class="ux-panel"><strong>Пример сообщения</strong> <span class="badge ba">Без отправки</span>
+<p id="waExample" class="ux-hint"></p><div id="waProblem" class="cy" role="alert"></div>
+<div class="ux-hint">«Сумма» — остаток платежа. «Просрочено» — долг к взысканию с учётом отсрочек.</div></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn bg bsm" onclick="saveWaTpl()">Сохранить</button><button class="btn bgh bsm" onclick="resetWaTpl()">По умолчанию</button></div></div>
 </div></div>
 </main></div>
 
@@ -1561,7 +1574,20 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
   </form>
 </div>
 
-<div class="mover" id="mPay"><div class="modal msm"><div class="mtitle">Внести оплату</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mpName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mpAmt"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Способ оплаты</label><select class="inp sel" id="mpPt"></select></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpDate">Дата оплаты</label><input class="inp" type="date" id="mpDate"/><div class="ko-amt-hint" id="mpDateHint"></div></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpNote">Комментарий к платежу</label><input class="inp" type="text" id="mpNote" maxlength="200" placeholder="Например: клиент внёс 28.10, записали позже"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPay')">Отмена</button><button class="btn bg" onclick="confirmPay()">Записать</button></div></div></div>
+<div class="mover" id="mReminder"><div class="modal msm">
+  <div class="mtitle">Напоминание в WhatsApp</div>
+  <div id="remRecipient"></div>
+  <label class="ux-label">О чём напомнить<select class="inp sel" id="remReason" onchange="paintReminder()"></select></label>
+  <div class="ux-panel">
+    <label class="ux-label">Текст сообщения<textarea id="remMessage" class="inp" rows="5"></textarea></label>
+    <div id="remBasis" class="ux-hint"></div>
+  </div>
+  <p class="ux-hint">Сообщение отправляете вы в WhatsApp. Правки здесь не меняют шаблон.</p>
+  <div class="mft"><button class="btn bgh" onclick="requestDialogClose('mReminder')">Отмена</button>
+    <button class="btn bg" id="openReminder" onclick="openReminderChat()">Открыть чат</button></div>
+</div></div>
+<div class="mover" id="mPay"><div class="modal msm"><div class="mtitle">Внести оплату</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mpName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mpAmt" oninput="paymentInputPreview()"/></div>
+<div class="ux-panel" role="status" id="paymentSplit" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Способ оплаты</label><select class="inp sel" id="mpPt"></select></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpDate">Дата оплаты</label><input class="inp" type="date" id="mpDate"/><div class="ko-amt-hint" id="mpDateHint"></div></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpNote">Комментарий к платежу</label><input class="inp" type="text" id="mpNote" maxlength="200" placeholder="Например: клиент внёс 28.10, записали позже"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPay')">Отмена</button><button class="btn bg" onclick="confirmPay()">Проверить оплату</button></div></div></div>
 
 <div class="mover" id="mStaff"><div class="modal"><div class="mtitle" id="stTitle">Новый сотрудник</div>
 <div class="fg"><div class="fgp"><label class="lbl" for="stName">Имя</label><input class="inp" type="text" id="stName" autocomplete="off"/></div><div class="fgp"><label class="lbl" for="stEmail">Email *</label><input class="inp" type="email" id="stEmail" autocomplete="off"/></div><div class="fgp ff"><label class="lbl" for="stPw" id="stPwLbl">Пароль *</label><input class="inp" type="text" id="stPw" autocomplete="new-password"/></div></div>
@@ -1569,11 +1595,13 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="stSelfNote" class="bk-t" style="display:none">Это ваш вход: себе нельзя отключить вход и убрать право «Сотрудники и права».</div>
 <div id="stPerms"></div><div id="stErr" class="st-err" aria-live="polite"></div>
 <div class="mft"><button class="btn bgh" onclick="requestDialogClose('mStaff')">Отмена</button><button class="btn bg" id="stSave" onclick="staffSave()">Сохранить</button></div></div></div>
-<div class="mover" id="mDisc"><div class="modal msm"><div class="mtitle">Скидка</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mdName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mdAmt"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Причина</label><input class="inp" type="text" id="mdReason"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mDisc')">Отмена</button><button class="btn by" onclick="confirmDisc()">Применить</button></div></div></div>
+<div class="mover" id="mDisc"><div class="modal msm"><div class="mtitle">Скидка</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mdName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mdAmt" oninput="discountPreview()"/></div><div class="ux-panel" role="status" id="discountView" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Причина</label><input class="inp" type="text" id="mdReason"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mDisc')">Отмена</button><button class="btn by" onclick="confirmDisc()">Применить</button></div></div></div>
 
-<div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Текст</label><textarea class="inp" id="mcText" rows="3" placeholder="Обещал оплатить..."></textarea></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
+<div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Текст</label><textarea class="inp" id="mcText" rows="3" placeholder="Обещал оплатить..."></textarea></div><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить комментарий</button><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
 
-<div class="mover" id="mPerson"><div class="modal msm"><div class="mtitle" id="mpfTitle">Клиент</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">ФИО *</label><input class="inp" type="text" id="pf_name" placeholder="Иванов Иван Иванович"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сотовые телефоны</label><div id="pfPhones"></div></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_wa">Номер WhatsApp</label><input class="inp" type="tel" id="pf_wa"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_addr">Адрес по прописке</label><input class="inp" type="text" id="pf_addr"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_actual">Фактический адрес</label><input class="inp" type="text" id="pf_actual"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Заметка</label><input class="inp" type="text" id="pf_note" placeholder="Паспорт, место работы и т.п."/></div><div id="pfWarn" class="cr" style="font-size:var(--fs-xs);min-height:16px"></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPerson')">Отмена</button><button class="btn bg" id="pfSave" onclick="savePerson()">Сохранить</button></div></div></div>
+<div class="mover" id="mPerson"><div class="modal msm"><div class="mtitle" id="mpfTitle">Клиент</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">ФИО *</label><input class="inp" type="text" id="pf_name" placeholder="Иванов Иван Иванович"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сотовые телефоны</label><div id="pfPhones"></div>
+<button class="btn bgh bsm" type="button" aria-label="Добавить телефон" onclick="addPh('pfPhones');syncPhoneLabels();field('pfPhones').lastElementChild.querySelector('input').focus()">+ Ещё телефон</button>
+<label class="ux-toggle">Использовать первый номер для WhatsApp<input id="pfSamePhone" type="checkbox" onchange="syncPersonFields()"></label></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_wa">Номер WhatsApp</label><input class="inp" type="tel" id="pf_wa"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_addr">Адрес по прописке</label><input class="inp" type="text" id="pf_addr"/><label class="ux-toggle">Здесь и проживает<input type="checkbox" id="pfSameAddress" onchange="syncPersonFields()"></label></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="pf_actual">Фактический адрес</label><input class="inp" type="text" id="pf_actual"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Заметка</label><input class="inp" type="text" id="pf_note" placeholder="Когда удобнее звонить"/></div><div id="pfWarn" role="alert" class="cr" style="font-size:var(--fs-xs);min-height:16px"></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPerson')">Отмена</button><button class="btn bg" id="pfSave" onclick="savePerson()">Сохранить</button></div></div></div>
 <div class="mover" id="mCabinet"><div class="modal msm">
 <div class="mtitle">Личный кабинет</div>
 <div id="cabinetStatus" role="status"></div>
@@ -1599,6 +1627,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="inv-hint" id="dfInfo"></div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfDate">Новая дата оплаты *</label><input class="inp" type="date" id="dfDate"/></div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfNote">Комментарий</label><input class="inp" type="text" id="dfNote" placeholder="Например: обещал после зарплаты"/></div>
+<div id="dfWarning" class="ux-hint" role="status"></div>
 <div class="mft"><button class="btn br bsm" id="dfDel" style="margin-right:auto;display:none" onclick="removeDefer()">Снять отсрочку</button><button class="btn bgh" onclick="requestDialogClose('mDefer')">Отмена</button><button class="btn bg" onclick="saveDefer()">Сохранить</button></div>
 </div></div>
 <div class="mover" id="mKassa"><div class="modal msm">
@@ -1671,6 +1700,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="mtitle">Настройка вида</div>
 <div class="ftabs" id="vwTabs"></div>
 <div class="inv-hint" id="vwHint"></div>
+<div id="vwPreview" class="ux-panel" hidden></div>
 <div id="vwList" class="vw-list"></div>
 <div class="mft"><button class="btn bgh bsm vw-reset" onclick="vwReset()">По умолчанию</button><button class="btn bgh" onclick="requestDialogClose('mView')">Отмена</button><button class="btn bg" onclick="vwSave()">Сохранить</button></div>
 </div></div>
@@ -1679,6 +1709,9 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="confirmLayer"></div>
 
 <script src="./vendor/amana-ui/common.js?v=1"></script>
+<script src="./vendor/amana-ui/lists.js?v=1"></script>
+<script src="./vendor/amana-ui/payments.js?v=1"></script>
+<script src="./vendor/amana-ui/people.js?v=1"></script>
 <script src="./vendor/amana-ui/cash.js?v=1"></script>
 <script>
 // ---------- STATE ----------
@@ -2498,7 +2531,7 @@ function renderFinance(){
 }
 
 // ---------- CLIENTS LIST ----------
-function setTab(t,b){S.tab=t;S.CF={...CF_EMPTY};document.querySelectorAll('#page-clients .ft').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderClients();}
+function setTab(t,b){S.tab=t;updateMobileFilterBadge();document.querySelectorAll('#page-clients .ft').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderClients();}
 let _clientsPageSize=50,_clientsShown=50;
 // Infinite scroll — автоподгрузка при прокрутке вниз
 let _infiniteObserver=null;
@@ -2522,20 +2555,15 @@ function quickFindMatch(query,name,phones,numbers){
   const text=personKey(query);
   if(!text)return true;
   if(personKey(name).includes(text)||numbers.some(no=>personKey(no).includes(text)))return true;
-  if(!/^[+\d() .-]+$/.test(text))return false;
-  const digits=text.replace(/\D/g,'');
-  if(!digits)return false;
-  const national=v=>v.length===11&&/^[78]/.test(v)?v.slice(1):v;
-  return (phones||[]).some(phone=>{
-    const n=String(phone).replace(/\D/g,'');
-    return n.includes(digits)||national(n).includes(national(digits));
-  });
+  return phoneMatches(phones,text);
 }
 function quickFindRows(rows,query,numbers){
   const text=personKey(query);
   if(!text)return rows;
+  const short=searchKind(text).no;
+  if(short)return rows.filter(row=>noNum(row.no||pMaps().byId.get(row.clientPid)?.no)===short);
   const exact=rows.filter(row=>numbers(row).some(no=>personKey(no)===text));
-  return exact.length?exact:rows.filter(row=>quickFindMatch(text,row.name,row.phones,numbers(row)));
+  return exact.length?exact:rows.filter(row=>quickFindMatch(text,row.name,row.contractId?dealPhones(row):row.phones,numbers(row)));
 }
 function clearListSearch(id){
   const field=document.getElementById(id);
@@ -2545,7 +2573,8 @@ function clearListSearch(id){
 }
 function renderClients(){
   if(!pageOn('clients'))return;
-  _clientsShown=_clientsPageSize; // сброс при перерисовке
+  if(newListSelection('cList',[S.tab,S.CF,field('dealFind').value]))_clientsShown=_clientsPageSize;
+  updateMobileFilterBadge();
   renderClientsPaged();
 }
 function sizeDealList(){
@@ -2581,7 +2610,7 @@ function renderClientsPaged(){
   const loadMoreBtn=hasMore?'<div class="scroll-sentinel" data-target="clients"></div>':'';
   const container=document.getElementById('cList');
   const expanded=!!container.querySelector('.deal-mobile-totals[open]');
-  container.innerHTML=clTableHtml(visible,list)+mobileDealTotals(list,expanded)+mobileCardsHtml(visible)+loadMoreBtn;
+  patchList(container,clTableHtml(visible,list)+mobileDealTotals(list,expanded)+mobileCardsHtml(visible)+loadMoreBtn);
   sizeDealList();
   setupInfiniteScroll();
 }
@@ -2595,10 +2624,11 @@ function dealListEmpty(){
 function mobileCardsHtml(list){
   if(!list.length)return'<div class="mobile-cards"><div class="empty">'+dealListEmpty()+(cfActive(S.CF)?'<div style="margin-top:12px"><button class="btn bgh bsm" onclick="resetMobileFilter(\'clients\')">Сбросить фильтры</button></div>':'')+'</div></div>';
   const fields=(S.ui&&S.ui.card?S.ui.card:[]).filter(x=>x.on&&CARD_F[x.k]);
+  const grouped=dealsByCustomer();
   const items=list.map(c=>{
-    const dups=findDups(c.name,c.id),hc=c.comment&&c.comment.trim();
+    const dups=(grouped.get(c.clientPid)||[]).filter(d=>d.id!==c.id),hc=c.comment&&c.comment.trim();
     const rows=fields.map(f=>{const d=CARD_F[f.k];if(d.show&&!d.show(c))return'';return d.raw?'<div class="mcard-row'+(f.k==='gname'?' mrow-g':'')+'"><span class="mcard-label">'+d.n+'</span>'+d.v(c)+'</div>':'<div class="mcard-row'+(String(d.v(c)||'').length>34?' stack':'')+'"><span class="mcard-label">'+d.n+'</span><span class="mcard-val'+(d.cls?' '+d.cls(c):'')+'"'+(d.st?' style="'+d.st+'"':'')+'>'+esc(d.v(c))+'</span></div>';}).join('');
-    return'<div class="mcard" onclick="openC(\''+c.id+'\')">'+
+    return'<div class="mcard" data-key="deal-'+esc(c.id)+'" onclick="openC(\''+c.id+'\')">'+
       '<div class="mcard-top"><div class="mcard-name">'+nameRep(c.name,dups,hc?'<svg class="mc-cm" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>':'')+'</div><div class="mcard-id">№'+esc(c.contractId||'—')+'</div></div>'+
       '<div class="mcard-ph">'+(c.phones||[]).filter(Boolean).map(fmtPhone).join('<br>')+'</div>'+rows+
       '</div>';
@@ -2607,7 +2637,7 @@ function mobileCardsHtml(list){
 }
 
 // ---------- FILTERS ----------
-function thF(col,lbl,pg){const f=isF(col,pg);return'<th><div class="th-cell" onclick="toggleDrop(event,\''+col+'\',\''+pg+'\',this)"><span class="th-name'+(f?' filtered':'')+'">'+lbl+'</span></div></th>';}
+function thF(col,lbl,pg){const f=isF(col,pg);return'<th><button type="button" class="th-cell" onclick="toggleDrop(event,\''+col+'\',\''+pg+'\',this)"><span class="th-name'+(f?' filtered':'')+'">'+lbl+'</span></button></th>';}
 function isF(col,pg){if(pg==='clients'&&col.indexOf('x_')===0){const f=S.CF[col];return!!f&&!!(f.q||f.from||f.to);}if(pg==='clients'){const c=S.CF;if(col==='id')return!!c.id;if(col==='date')return!!(c.date_from||c.date_to||c.date_q);if(col==='name')return!!(c.name||c.phone);if(col==='product')return!!c.product;if(col==='partner')return!!c.partner;if(col==='firstpay')return!!(c.firstpay_q||c.firstpay_from||c.firstpay_to);if(col==='pricecost')return!!(c.price_q||c.price_from||c.price_to||c.prepay_q||c.prepay_from||c.prepay_to||c.cost_q||c.cost_from||c.cost_to);if(col==='months')return!!(c.months_q||c.months_from||c.months_to);if(col==='addr')return!!c.addr;if(col==='monthly')return!!(c.monthly||c.monthly_from||c.monthly_to);if(col==='bal')return!!(c.bal_q||c.bal_from||c.bal_to);if(col==='over')return!!(c.over_q||c.over_from||c.over_to);}if(pg==='journal'){const j=S.JF;if(col==='date')return!!(j.date_q||j.date_from||j.date_to);if(col==='type')return!!j.type;if(col==='desc')return!!j.desc;}return false;}
 function closeDrops(){
   document.getElementById('fdOverlay').classList.remove('on');
@@ -2647,6 +2677,7 @@ function openFilterLayer(html){
 }
 function closeMobileFilter(){const m=document.getElementById('mfOver');if(m)m.remove();}
 function applyMobileFilter(){
+  if(!verifyRanges(field('mfOver')))return;
   const target=S.CF;
   target.id=document.getElementById('mf_id').value.trim();
   target.date_q=document.getElementById('mf_dq').value.trim();
@@ -2742,7 +2773,7 @@ function toggleDrop(ev,col,pg,el){
     body=d.t==='sel'?'<select class="fdo-inp" id="fdi_v"><option value="">Все</option>'+d.opts.map(o=>'<option value="'+esc(o[0])+'"'+(f.q===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'
       :d.t==='txt'?'<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(f.q||'')+'" placeholder="'+esc(d.ph||'Поиск…')+'"/>'
       :'<label class="fdo-lbl">От–До, ₽</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(f.from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(f.to||'')+'"/></div>';}
-  document.getElementById('fdo_body').innerHTML=body;
+  document.getElementById('fdo_body').innerHTML=body;labelFields(field('fdo_body'));
   document.getElementById('fdo_body').querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')applyF();}));
   document.getElementById('fdo_apply').onclick=()=>applyF();
   document.getElementById('fdo_reset').onclick=()=>resetF();
@@ -2762,6 +2793,7 @@ function toggleDrop(ev,col,pg,el){
   setTimeout(()=>{const fi=ov.querySelector('input,select');if(fi)fi.focus();},50);
 }
 function applyF(){
+  if(!verifyRanges(field('fdo_body')))return;
   if(document.getElementById('fdo_apply').disabled)return;
   const g=id=>{const e=document.getElementById(id);return e?e.value:'';};
   if(_fdPage==='clients'){
@@ -2831,10 +2863,10 @@ function renderDetail(c){
   const mi=(on,label,cls)=>'<button class="cd-mi'+(cls?' '+cls:'')+'" onclick="'+on+'">'+label+'</button>';
   const menu=mi("openContract('"+id+"')",'Подготовить договор')+(st!=='завершён'?mi("openDisc('"+id+"')",'Скидка'):'')+mi("openComment('"+id+"')",'Комментарий')+mi("openEdit('"+id+"')",'Изменить')+
     (window.AUTH?.perms==='*'&&pMaps().byId.has(c.clientPid)?mi("openCabinet('"+c.clientPid+"')",'Личный кабинет'):'')+
-    (c.archived?mi("archiveClient('"+id+"',false)",'Из архива'):mi("archiveClient('"+id+"',true)",'В архив'))+(clientHasMoney(id)?'':mi("delClient('"+id+"')",'Удалить','cd-del'))+
+    (c.archived?mi("archiveClient('"+id+"',false)",'Из архива'):s.balance>0.004?blockedArchive(c,s):mi("archiveClient('"+id+"',true)",'В архив'))+(clientHasMoney(id)?'':mi("delClient('"+id+"')",'Удалить','cd-del'))+
     phs.slice(1).map(p=>{const t=waPhone(p);return t?'<a class="cd-mi" href="tel:+'+t+'">Позвонить '+esc(fmtPhone(p))+'</a>':'';}).join('');
   const moreBtn='<details class="cd-more"><summary class="btn bgh">Ещё<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:6px"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="cd-menu">'+menu+'</div></details>';
-  const header='<div class="cd-head"><div class="cd-hl"><h1 tabindex="-1" class="cd-name">'+nameRep(c.name,dups)+'</h1><div class="cd-meta"><span>№'+esc(c.contractId||'—')+'</span><span>от '+esc(c.date||'—')+'</span>'+(st==='завершён'?'<span class="badge bd">Завершён</span>':'<span class="badge ba">Активный</span>')+'</div></div><div class="cd-acts'+(st==='завершён'?' no-pay':'')+'">'+(st!=='завершён'?'<button class="btn bg cd-pay" onclick="openPay(\''+id+'\')">+ Оплата</button>':'')+callBtn+waB+moreBtn+'</div></div>';
+  const header='<div class="cd-head"><div class="cd-hl"><h1 tabindex="-1" class="cd-name">'+nameRep(c.name,dups)+'</h1><div class="cd-meta"><span>№'+esc(c.contractId||'—')+'</span><span>от '+esc(c.date||'—')+'</span>'+(st==='завершён'?'<span class="badge bd">Завершён</span>':'<span class="badge ba">Активный</span>')+'</div></div>'+dealBalanceSummary(c,s)+'<div class="cd-acts'+(st==='завершён'?' no-pay':'')+'">'+(st!=='завершён'?'<button class="btn bg cd-pay" onclick="openPay(\''+id+'\')">+ Оплата</button>':'')+callBtn+waB+moreBtn+'</div></div>';
   const dupsBlock=dups.length?'<div style="background:rgba(255,165,2,0.06);border:1px solid rgba(255,165,2,0.2);border-radius:var(--r2);padding:10px 14px;margin-bottom:14px;font-size:var(--fs-xs)"><div style="color:var(--yellow);font-weight:700;margin-bottom:6px">Другие договоры клиента</div>'+dups.map(d=>'<div class="cd-dup" role="button" tabindex="0" onclick="openC(\''+d.id+'\')">№'+esc(d.contractId||'—')+' — '+esc(d.product||'—')+' ('+effStatus(d)+')</div>').join('')+'</div>':'';
   // Данные клиента и поручителя
   const _pi=personIndex(),_pl=(n,k)=>'<a href="#" class="plink" onclick="event.preventDefault();openPerson(\''+encodeURIComponent(k||'')+'\')">'+esc(n)+'</a>';
@@ -2856,24 +2888,25 @@ function renderDetail(c){
   // Товар и финансы
   const itemCard='<div class="card"><div class="ct">Товар</div><div class="ig2"><div class="ii"><div class="il">Товар</div><div class="iv">'+esc(c.product||'—')+'</div></div><div class="ii"><div class="il">Поставщик</div><div class="iv">'+esc(c.partner||'—')+(dealPartnerPhone(c)?'<div style="font-size:var(--fs-xs);color:var(--t2);font-weight:400">'+esc(fmtPhone(dealPartnerPhone(c))||dealPartnerPhone(c))+'</div>':'')+'</div></div><div class="ii"><div class="il">Цена продажи</div><div class="iv">'+fmt(pr)+' ₽</div></div><div class="ii"><div class="il">Предоплата</div><div class="iv">'+fmt(c.prepay)+' ₽</div></div><div class="ii"><div class="il">Себестоимость</div><div class="iv">'+(co?fmt(co)+' ₽':'—')+'</div></div><div class="ii"><div class="il">Закупка товара</div><div class="iv" style="font-size:var(--fs-sm)">'+purchaseInfo(c)+'</div></div><div class="ii"><div class="il">Маржа (ожидаемая)</div><div class="iv '+(co?'cg':'')+'">'+(co?fmt(mg)+' ₽':'—')+'</div></div>'+(()=>{const g=dealMarginGot(c);return'<div class="ii" style="grid-column:1"><div class="il">Маржа (фактическая)</div><div class="iv '+(g===null?'':(g<-0.004?'cr':'cg'))+'">'+(g===null?'—':fmt(R2(g))+' ₽'+(mg>0?'<span style="font-size:var(--fs-xs);color:var(--t2);font-weight:400"> · '+Math.round(g/mg*100)+'% от ожидаемой</span>':''))+'</div></div>';})()+(s.totalDiscount>0?'<div class="ii" style="grid-column:1/-1"><div class="il">Применена скидка</div><div class="iv cy">'+fmt(s.totalDiscount)+' ₽</div></div>':'')+'</div></div>';
   // График платежей
-  const schedBlock='<div class="cph"><div class="cphhdr" onclick="tog2(\'schedb_'+c.id+'\',\'sa_'+c.id+'\')"><div style="font-size:var(--fs-xs);font-weight:700;color:var(--t2)">График платежей · '+pc+' из '+(c.months||0)+'</div><div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="width:80px;margin:0"><div class="pfill" style="width:'+Math.round(pc/Math.max(c.months||1,1)*100)+'%"></div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sa_'+c.id+'"><polyline points="'+(so?'18 15 12 9 6 15':'6 9 12 15 18 9')+'"/></svg></div></div><div class="cphbody'+(so?' on':'')+'" id="schedb_'+c.id+'">'+s.schedule.map(p=>payRow(p,c)).join('')+'</div></div>';
+  const schedBlock='<div class="cph"><button class="cphhdr" type="button" aria-expanded="'+!!so+'" aria-controls="schedb_'+c.id+'" onclick="tog2(\'schedb_'+c.id+'\',\'sa_'+c.id+'\')"><span style="font-size:var(--fs-xs);font-weight:700;color:var(--t2)">График платежей · '+pc+' из '+(c.months||0)+'</span><span style="display:flex;align-items:center;gap:8px"><span class="pbar" style="width:80px;margin:0"><span class="pfill" style="width:'+Math.round(pc/Math.max(c.months||1,1)*100)+'%"></span></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sa_'+c.id+'"><polyline points="'+(so?'18 15 12 9 6 15':'6 9 12 15 18 9')+'"/></svg></span></button><div class="cphbody'+(so?' on':'')+'" id="schedb_'+c.id+'">'+s.schedule.map(p=>payRow(p,c)).join('')+'</div></div>';
   // История платежей
   const histRows=s.cPays.map(p=>{
     const cancelCell=(p.type==='prepay'?'<td></td>':'<td><button class="ib ir" style="width:22px;height:22px" onclick="cancelPay(\''+p.id+'\',\''+c.id+'\','+p.amount+',\''+p.type+'\')" title="Отменить"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>');
     const amtColor=p.type==='discount'?'cy':'cg';
     return'<tr><td style="color:var(--t2);font-size:var(--fs-xs)">'+esc(p.dateStr||'')+'</td><td><span class="amt '+amtColor+'" style="font-size:var(--fs-xs)">'+fmt(p.amount)+' ₽</span></td><td style="font-size:var(--fs-xs)">'+esc(p.typeLabel||'')+(p.note?'<div style="color:var(--t2);font-size:var(--fs-xs);white-space:normal;max-width:220px">'+esc(p.note)+'</div>':'')+'</td><td><span class="badge brp" style="font-size:var(--fs-xs)">'+esc(p.type==='discount'?'—':wName(p.wallet,p.payType))+'</span></td>'+cancelCell+'</tr>';
   }).join('');
-  const histBlock='<div class="cph" style="margin-top:8px"><div class="cphhdr" onclick="tog2(\'cphb_'+c.id+'\',\'ca_'+c.id+'\')"><div style="font-size:var(--fs-xs);font-weight:700;color:var(--t2)">История платежей ('+s.cPays.length+')</div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="ca_'+c.id+'"><polyline points="'+(ho?'18 15 12 9 6 15':'6 9 12 15 18 9')+'"/></svg></div><div class="cphbody'+(ho?' on':'')+'" id="cphb_'+c.id+'">'+(s.cPays.length?'<table class="tbl" style="margin-top:5px"><thead><tr><th class="plain">Дата</th><th class="plain">Сумма</th><th class="plain">Тип</th><th class="plain">Способ</th><th style="width:36px"></th></tr></thead><tbody>'+histRows+'</tbody></table>':'<div style="color:var(--t3);font-size:var(--fs-xs);padding:8px">Нет</div>')+'</div></div>';
+  const histBlock='<div class="cph" style="margin-top:8px"><button class="cphhdr" type="button" aria-expanded="'+!!ho+'" aria-controls="cphb_'+c.id+'" onclick="tog2(\'cphb_'+c.id+'\',\'ca_'+c.id+'\')"><span style="font-size:var(--fs-xs);font-weight:700;color:var(--t2)">История платежей ('+s.cPays.length+')</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="ca_'+c.id+'"><polyline points="'+(ho?'18 15 12 9 6 15':'6 9 12 15 18 9')+'"/></svg></button><div class="cphbody'+(ho?' on':'')+'" id="cphb_'+c.id+'">'+(s.cPays.length?'<table class="tbl" style="margin-top:5px"><thead><tr><th class="plain">Дата</th><th class="plain">Сумма</th><th class="plain">Тип</th><th class="plain">Способ</th><th style="width:36px"></th></tr></thead><tbody>'+histRows+'</tbody></table>':'<span style="color:var(--t3);font-size:var(--fs-xs);padding:8px">Нет</span>')+'</div></div>';
   // Правая колонка
   const commentCard=hc?'<div class="sc cd-cmt" style="margin-bottom:10px;border-color:rgba(91,143,249,0.2)"><div class="sl">Комментарий <span style="font-weight:400;text-transform:none;letter-spacing:0">'+esc(c.commentDate||'')+'</span></div><div style="font-size:var(--fs-xs);color:var(--t2);line-height:1.5">'+esc(c.comment)+'</div></div>':'';
-  const rightCol='<div>'+commentCard+'<div class="sc" style="margin-bottom:10px"><div class="sl">Остаток долга</div><div class="sv cg" style="font-size:var(--fs-lg)">'+fmt(s.balance)+' ₽</div><div class="ss">из '+fmt(pr)+' ₽</div>'+(s.overpaid>0.004?'<div class="ss cr" style="font-weight:700;margin-top:4px">Переплата '+fmt(s.overpaid)+' ₽ — проверьте историю платежей</div>':'')+'</div><div class="sc" style="margin-bottom:10px"><div class="sl">Просрочка</div><div class="sv cr" style="font-size:var(--fs-lg)">'+fmt(s.overdue)+' ₽</div></div><div class="sc"><div class="sl">Срок</div><div class="sv" style="font-size:var(--fs-lg)">'+(c.months||0)+' мес.</div></div></div>';
+  const rightCol='<div>'+commentCard+'</div>';
   // на телефоне — одна колонка: остаток и просрочка, затем график и история, потом данные клиента и товара
   const mob=window.innerWidth<=768;
   const leftCol='<div class="cd-main">'+(mob?schedBlock+histBlock+clientCard+guarantorCard+itemCard:clientCard+guarantorCard+itemCard+schedBlock+histBlock)+'</div>';
   document.getElementById('cDetail').innerHTML=header+dupsBlock+'<div class="cd-grid">'+leftCol+rightCol.replace('<div>','<div class="cd-side">')+'</div>';
 }
 document.addEventListener('click',e=>{document.querySelectorAll('details.cd-more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.cd-mi'))d.open=false;});});
-function tog2(bid,aid){const b=document.getElementById(bid),a=document.getElementById(aid);if(!b)return;if(b.classList.contains('on')){b.classList.remove('on');a.innerHTML='<polyline points="6 9 12 15 18 9"/>';}else{b.classList.add('on');a.innerHTML='<polyline points="18 15 12 9 6 15"/>';}}
+function tog2(bid,aid){const b=document.getElementById(bid),a=document.getElementById(aid);if(!b)return;
+  a?.closest('button')?.setAttribute('aria-expanded',String(!b.classList.contains('on')));if(b.classList.contains('on')){b.classList.remove('on');a.innerHTML='<polyline points="6 9 12 15 18 9"/>';}else{b.classList.add('on');a.innerHTML='<polyline points="18 15 12 9 6 15"/>';}}
 
 // Владелец управляет доступом из карточки покупателя или его сделки.
 let cabinetDialog=null;
@@ -3027,7 +3060,13 @@ async function cancelPay(pid,cid,amt,pt){
   const kOp=p.kassaOpId&&S.kassaOps.find(o=>o.id===p.kassaOpId)||paymentCashLink(p);
   if(kOp&&kOp.wallet){const short=walletShort({[kOp.wallet]:-(parseFloat(kOp.amount)||0)});if(short){walletBlock('Отмена платежа заберёт деньги из кассы. '+short);return;}}
   const warn=pt==='discount'?'Скидка будет отменена, долг клиента вырастет на эту сумму. Касса не меняется.':(kOp?'Касса «'+esc(kOp.walletName||'')+'» уменьшится на '+fmt(amt)+' ₽':'<span style="color:var(--yellow)">Связанная операция в кассе не найдена — касса не изменится</span>');
-  showConfirm('Отменить платёж?','<strong>'+fmt(amt)+' ₽</strong><br>'+warn,async()=>{
+  const deal=S.clients.find(c=>c.id===p.clientId);
+  if(!deal||p.clientId!==cid)return;
+  const after=calcStats(deal,paysOf(cid).filter(x=>x.id!==pid));
+  const review='<b>'+esc(deal.name)+' · '+esc(deal.contractId)+'</b>'+
+    uxRow('Дата',p.dateStr||fmtD(dTs(p.date)))+uxRow(pt==='discount'?'Скидка':'Сумма',rubText(p.amount))+
+    (pt==='discount'?'':uxRow('Счёт',wName(p.wallet,p.payType)))+uxRow('Долг после отмены',rubText(after.balance));
+  showConfirm(pt==='discount'?'Отменить скидку?':'Отменить платёж?',review+warn,async()=>{
     const{db,doc,writeBatch}=window.DB;
     try{
       const c=S.clients.find(x=>x.id===cid);
@@ -3102,13 +3141,21 @@ async function logA(t,d){if(t==='Скачана резервная копия'&&
 // ---------- COMMENT ----------
 function openComment(id){_cid=id;const c=S.clients.find(x=>x.id===id);document.getElementById('mcText').value=c?.comment||'';document.getElementById('mcDel').style.display=c?.comment?'inline-flex':'none';openM('mComment');}
 async function saveComment(){const{db,doc,updateDoc}=window.DB;const t=document.getElementById('mcText').value.trim(),c=S.clients.find(x=>x.id===_cid);if(!c)return;
+  if(!t&&c.comment)return deleteComment();
   try{await updateDoc(doc(db,'clients',_cid),{comment:t,commentDate:fmtD(new Date())});await logA('Комментарий','№'+(c.contractId||'')+' — '+t.substring(0,50));closeM('mComment');toast('Сохранено','tok');}
   catch(e){toast('Ошибка: '+e.message,'ter');}}
-async function deleteComment(){const{db,doc,updateDoc}=window.DB;const c=S.clients.find(x=>x.id===_cid);
-  try{await updateDoc(doc(db,'clients',_cid),{comment:'',commentDate:''});await logA('Комментарий удалён','№'+(c&&c.contractId||'')+' — '+(c&&c.comment||'').substring(0,50));closeM('mComment');toast('Удалено','tok');}
-  catch(e){toast('Ошибка: '+e.message,'ter');}}
+function deleteComment(){
+  const c=S.clients.find(x=>x.id===_cid);if(!c)return;
+  showConfirm('Удалить комментарий?', '<b>Договор '+esc(c.contractId)+' · '+esc(c.name)+'</b><p class="ux-hint">'+esc(c.comment||'')+'</p>Комментарий исчезнет из сделки и контроля платежей.',async()=>{
+    try{
+      const {db,doc,writeBatch}=window.DB,bt=writeBatch(db);
+      bt.update(doc(db,'clients',c.id),{comment:'',commentDate:''});
+      await bt.commit({expect:[{c:'clients',id:c.id,f:'comment',v:c.comment||''}]});
+      closeM('mComment');toast('Комментарий удалён','tok');
+    }catch(e){toast(e.code==='stale'?'Комментарий изменился. Откройте его заново.':e.message,'ter');}
+  },{label:'Удалить комментарий',danger:true});
+}
 
-// ---------- NEW / EDIT CLIENT ----------
 function openNew(clientKey){_cid=null;document.getElementById('mCTitle').textContent='Новый договор';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=dayKey(new Date());['f_product','f_cost','f_price','f_prepay'].forEach(id=>document.getElementById(id).value='');document.getElementById('f_months').value='3';document.getElementById('f_payDay').value='';fillDealPeople(null,typeof clientKey==='string'?clientKey:null);_schedManual={size:false,dates:false};_costOk=false;document.getElementById('schedBody').innerHTML='';updSels();{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value='';_ppManual='';}partPhoneSync();calcSched();schedWarn();const restored=restoreNewDeal(clientKey);openM('mClient');if(restored)markFormDirty(document.getElementById('mClient'));}
 function openEdit(id){_costOk=false;const c=S.clients.find(x=>x.id===id);if(!c)return;_cid=id;document.getElementById('mCTitle').textContent='Редактировать';document.getElementById('mCBtn').textContent='Сохранить';document.getElementById('f_date').value=toInput(c.date)||'';fillDealPeople(c);document.getElementById('f_product').value=c.product||'';document.getElementById('f_cost').value=c.cost||'';document.getElementById('f_price').value=c.price||'';document.getElementById('f_prepay').value=c.prepay||'';document.getElementById('f_months').value=c.months||3;document.getElementById('f_payDay').value=c.payDay||'';const pw=walletByVal(c.prepayWallet||S.payments.find(p=>p.clientId===id&&p.type==='prepay')?.wallet);updSels(pw?.archived&&!R2(c.prepay)?null:pw?.id);{const i=document.getElementById('f_partnerPhone');i.readOnly=false;i.value=c.partner==='Сторонний'?(c.partnerPhone||''):'';_ppManual=i.value;}setTimeout(()=>{if(c.partner)document.getElementById('f_partner').value=c.partner;partPhoneSync();},50);const mo=parseInt(c.months)||3,tb=document.getElementById('schedBody');tb.innerHTML='';for(let m=0;m<mo;m++){tb.innerHTML+='<tr><td style="font-size:var(--fs-xs);font-weight:700;color:var(--t3)">'+(m+1)+'</td><td><input class="si sz num-fmt" type="text" inputmode="decimal" oninput="schedMarkManual(\'size\')" value="'+fmt(c['размер'+(m+1)]||0)+'"/></td><td><input class="si dt" type="date" oninput="schedMarkManual(\'dates\')" value="'+toInput(c['дата'+(m+1)]||'')+'"/></td></tr>';}openM('mClient');}
 function addPh(id){markFormDirty(document.getElementById(id)?.closest('.mover.on'));const d=document.getElementById(id),r=document.createElement('div');r.className='phr';r.innerHTML='<input class="inp" type="tel" aria-label="Телефон" placeholder="89001234567"/><button class="ib ir" onclick="markFormDirty(this.closest(\'.mover\'));this.parentElement.remove()">×</button>';d.appendChild(r);}
@@ -3154,14 +3201,13 @@ function whatsAppChatNumber(value){
   const phone=raw.startsWith('+')?digits:waPhone(digits)||digits;
   return /^[1-9]\d{6,14}$/.test(phone)?phone:'';
 }
-function waFirstName(n){const p=String(n||'').trim().split(/\s+/);return p.length>=3?p[1]+' '+p[2]:(p.length===2?p[1]:p[0]||'');}
+function waFirstName(n){const p=String(n||'').trim().split(/\s+/);return p.length===3?p[1]+' '+p[2]:p.join(' ');}
 // Ближайший неоплаченный платёж (или конкретный месяц)
 function waItem(c,month){
   const s=getStats(c);const now=today();
-  // При просрочке всегда пишем про самый ранний неоплаченный платёж, иначе — про выбранный
-  const first=s.schedule.find(x=>x.st!=='paid'&&R2(x.size-x.paid)>0.004);
-  let it=month&&!(s.overdue>0.004)?s.schedule.find(x=>x.month===month):null;
-  if(!it)it=first;
+  const open=s.schedule.filter(i=>i.st!=='paid'&&R2(i.size-i.paid)>0);
+  const late=open.filter(i=>paymentDate(c,i)&&paymentDate(c,i)<now).sort((a,b)=>paymentDate(c,a)-paymentDate(c,b));
+  const it=late[0]||open.find(i=>i.month===month)||open[0];
   if(!it)return null;
   const df=deferOf(c,it.month),due=df?safeDateFromInput(df.date):parseD(it.date);
   const days=due?Math.round((now-due)/86400000):0;
@@ -3169,8 +3215,8 @@ function waItem(c,month){
 }
 function waText(c,x){
   const tpl=x.days>0?S.wa.overdue:(x.days===0?S.wa.today:S.wa.soon);
-  const v={'имя':waFirstName(c.name),'фио':c.name||'','договор':c.contractId||'','сумма':fmt(x.left),'дата':x.due?fmtD(x.due):x.it.date,'дней':String(Math.max(0,x.days)),'остаток':fmt(x.s.balance),'просрочено':fmt(x.s.overdue>0.004?x.s.overdue:x.left),'товар':c.product||'товар'};
-  return String(tpl||'').replace(/\{([а-яё]+)\}/gi,(m,k)=>v[k.toLowerCase()]!==undefined?v[k.toLowerCase()]:m);
+  const v={'имя':waFirstName(c.name),'фио':c.name||'','договор':c.contractId||'','сумма':fmt(x.left),'дата':x.due?fmtD(x.due):x.it.date,'дней':String(Math.max(0,x.days)),'остаток':fmt(x.s.balance),'просрочено':fmt(x.single?x.left:payableOverdue(c,x.s)),'товар':c.product||'товар'};
+  return formatReminder(tpl,v);
 }
 // До появления отдельного поля чаты открывались по первому действующему телефону.
 function personWhatsApp(person){
@@ -3187,16 +3233,13 @@ function openWA(cid,month){
   if(!ph){toast('В карточке клиента не указан номер WhatsApp','ter');return;}
   const x=waItem(c,month);
   if(!x){toast('Неоплаченных платежей нет','ter');return;}
-  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(waText(c,x)),'_blank');
-  const{db,doc,updateDoc}=window.DB;
-  updateDoc(doc(db,'clients',cid),{lastRemind:{date:fmtD(new Date()),month:x.it.month,by:curUser()}}).catch(e=>console.warn(e));
-  logA('WhatsApp-напоминание','№'+(c.contractId||'')+' — '+(c.name||'')+', платёж '+x.it.month+' на '+fmt(x.left)+' ₽');
+  reviewReminder(c,x,ph,month);
 }
 const WA_ICO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 // Просто открыть чат WhatsApp с клиентом — без готового текста (кнопка в сделке)
 function openChat(cid){const c=S.clients.find(x=>x.id===cid);if(!c)return;const ph=whatsAppChatNumber(dealWhatsApp(c));if(!ph){toast('В карточке клиента не указан номер WhatsApp','ter');return;}window.open('https://wa.me/'+ph,'_blank');}
 const TEL_ICO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
-function waBtn(cid,month,compact){return'<button class="btn bwa bsm" onclick="event.stopPropagation();openWA(\''+cid+'\''+(month?','+month:'')+')" title="Открыть WhatsApp с готовым текстом">'+WA_ICO+(compact?'':'WhatsApp')+'</button>';}
+function waBtn(cid,month,compact){return'<button class="btn bwa bsm" onclick="event.stopPropagation();openWA(\''+cid+'\''+(month?','+month:'')+')" title="Проверить напоминание в WhatsApp">'+WA_ICO+(compact?'':'WhatsApp')+'</button>';}
 const settingsDrafts=new Set();
 let savingSettings=false;
 function settingsValues(kind){
@@ -3211,20 +3254,24 @@ function checkSettings(kind){
 }
 document.addEventListener('input',e=>{
   if(e.target.matches('#sellerNameSetting,#sellerPhoneSetting'))checkSettings('seller');
-  if(Object.values(WA_IDS).includes(e.target.id))checkSettings('wa');
+  if(Object.values(WA_IDS).includes(e.target.id)){checkSettings('wa');templateExample();}
 });
 function discardSettings(){
   settingsDrafts.clear();
   field('sellerDraftFlag').hidden=field('waDraftFlag').hidden=true;
   field('sellerNameSetting').value=sellerDetails.name;field('sellerPhoneSetting').value=sellerDetails.phone;
-  WA_KEYS.forEach(k=>field(WA_IDS[k]).value=S.wa[k]);
+  WA_KEYS.forEach(k=>field(WA_IDS[k]).value=S.wa[k]);templateExample();
 }
 async function saveSettingsDrafts(kinds){
   if(savingSettings||!can('settings'))return false;
   const {db,doc,writeBatch}=window.DB,bt=writeBatch(db),snapshot={};
   for(const kind of kinds){
     const data=settingsValues(kind);
-    if(kind==='wa'&&WA_KEYS.some(k=>!data[k])){toast('Заполните все три шаблона','ter');field(WA_IDS[WA_KEYS.find(k=>!data[k])]).focus();return false;}
+    if(kind==='wa'){
+      const invalid=WA_KEYS.find(k=>templateUnknown(data[k]).length);
+      if(invalid){selectTemplate(invalid);markFieldError(WA_IDS[invalid],'Неизвестная подстановка. Проверьте текст в скобках.');return false;}
+    }
+    if(kind==='wa'&&WA_KEYS.some(k=>!data[k])){toast('Заполните все три шаблона','ter');const key=WA_KEYS.find(k=>!data[k]);selectTemplate(key);field(WA_IDS[key]).focus();return false;}
     if(kind==='seller'&&(data.name.length>200||data.phone.length>30)){toast('Проверьте длину реквизитов','ter');return false;}
     snapshot[kind]=data;bt.set(doc(db,'settings',kind==='wa'?'wa':'contractSeller'),data);
   }
@@ -3247,14 +3294,18 @@ function guardSettings(go){
 }
 function jumpDirectory(id){field(id)?.closest('.card')?.scrollIntoView({block:'start'});}
 
-function renderWaTpl(){if(settingsDrafts.has('wa'))return;WA_KEYS.forEach(k=>{const el=document.getElementById(WA_IDS[k]);if(el&&document.activeElement!==el)el.value=S.wa[k];});}
+function renderWaTpl(){if(settingsDrafts.has('wa'))return;WA_KEYS.forEach(k=>{const el=document.getElementById(WA_IDS[k]);if(el&&document.activeElement!==el)el.value=S.wa[k];});selectTemplate(templateKey);}
 async function saveWaTpl(){return saveSettingsDrafts(['wa']);}
-function resetWaTpl(){WA_KEYS.forEach(k=>field(WA_IDS[k]).value=WA_DEF[k]);checkSettings('wa');toast('Нажмите «Сохранить», чтобы применить','tok');}
+function resetWaTpl(){
+  showConfirm('Вернуть стандартные тексты?', 'Изменятся все три шаблона. Для применения нажмите «Сохранить».',()=>{
+    WA_KEYS.forEach(k=>field(WA_IDS[k]).value=WA_DEF[k]);checkSettings('wa');templateExample();
+  },{label:'Вернуть шаблоны'});
+}
 
 // ---------- ОБЩИЙ ПОИСК ----------
 // По клиентам (ФИО, телефон, номер К-00001) и сделкам (№ договора, ФИО, товар, телефон). Клавиша «/» на компьютере.
 // Правило поиска: «26-42» — № договора 26-0042, до 5 цифр — часть № договора, от 6 цифр — телефон (клиента или поручителя), «К-7» — № клиента, иначе — ФИО или товар
-function searchKind(q){const s=q.replace(/[\s()+-]/g,'');const mNo=q.match(/^к-?\s*(\d+)$/i);
+function searchKind(q){const s=q.replace(/[\s()+-]/g,'');const mNo=q.trim().match(/^[кk]\s*-?\s*(\d+)$/i);
   if(mNo)return{no:parseInt(mNo[1],10)};
   const mD=q.trim().match(/^(\d{2})\s*-\s*(\d{1,5})$/);if(mD)return{deal:dealNo(mD[1],parseInt(mD[2],10))};
   if(/^\d+$/.test(s))return s.length<=5?{contract:s}:{phone:s};return{text:q};}
@@ -3262,11 +3313,11 @@ function dealMatch(c,q){const k=searchKind(q);
   if(k.no){const p=pMaps().byId.get(c.clientPid);return!!p&&noNum(p.no)===k.no;}
   if(k.deal)return c.contractId===k.deal||c.oldContractId===k.deal;
   if(k.contract)return(c.contractId||'').includes(k.contract)||(c.oldContractId||'').includes(k.contract);
-  if(k.phone)return[...(c.phones||[]),...dealGuarantorRefs(c).flatMap(g=>(pMaps().byId.get(g.pid)||{}).phones||[])].some(p=>String(p).replace(/\D/g,'').includes(k.phone));
+  if(k.phone)return phoneMatches(dealPhones(c),q);
   return(c.name||'').toLowerCase().includes(k.text)||(c.product||'').toLowerCase().includes(k.text);}
 function personMatch(p,q){const k=searchKind(q);
   if(k.no)return noNum(p.no)===k.no;if(k.contract||k.deal)return false;
-  if(k.phone)return p.phones.some(x=>String(x).replace(/\D/g,'').includes(k.phone));
+  if(k.phone)return phoneMatches(p.phones,q);
   return personKey(p.name).includes(k.text);}
 // ---------- СВЕРКА КАСС ----------
 // Остаток по операциям: приходы +, расходы −, переводы − с одного счёта и + на другой
@@ -3284,7 +3335,7 @@ function renderRecon(){
   const m=walletCalc();let bad=0;
   const diffs=S.wallets.filter(w=>Math.abs(R2(w.balance)-(m[w.id]||0))>=0.005);
   bad=diffs.length;
-  if(bad)field('kRecon').open=true;
+  if(bad&&pageOn('kassa')&&purchaseDebtLoaded.cash)field('kRecon').open=true;
   const row=w=>{
     const balance=R2(w.balance),booked=m[w.id]||0,delta=R2(balance-booked);
     return `<div class="ux-panel">
@@ -3582,6 +3633,11 @@ function openPay(id,month){
   const amount=document.getElementById('mpAmt');
   amount.value='';
   amount.max=stats.balance;
+  amount.dataset.month=month||'';paymentInputPreview();
+  const full=document.createElement('button');
+  full.type='button';full.className='btn bgh bsm';full.textContent='Весь долг · '+rubText(stats.balance);
+  full.onclick=()=>{amount.value=fmt(stats.balance);amount.dispatchEvent(new Event('input',{bubbles:true}));amount.focus();};
+  field('mpName').append(full);
   const fill=document.getElementById('mpFill');
   if(fill)fill.onclick=()=>{
     amount.value=fmt(left);
@@ -3689,8 +3745,13 @@ async function savePay(a,pt,note,dv){note=(note||'').trim();
   }
   finally{_saving=false;}
 }
-function openDisc(id){_cid=id;const c=S.clients.find(x=>x.id===id);const s=getStats(c);document.getElementById('mdName').innerHTML=esc(c?.name||'')+'<div style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-top:3px">Остаток долга: '+fmt(s.balance)+' ₽</div>';document.getElementById('mdAmt').value='';document.getElementById('mdAmt').max=s.balance;document.getElementById('mdReason').value='';openM('mDisc');}
-function confirmDisc(){const a=parseNum(document.getElementById('mdAmt').value);if(!a||a<=0){markFieldError('mdAmt','Введите сумму скидки больше нуля.');return;}const c=S.clients.find(x=>x.id===_cid);const s=getStats(c);if(a>s.balance){markFieldError('mdAmt','Скидка больше остатка долга ('+fmt(s.balance)+' ₽).');return;}const r=document.getElementById('mdReason').value;showConfirm('Применить скидку?','<strong>'+esc(c?.name)+'</strong><br>'+fmt(a)+' ₽',()=>saveDisc(a,r));}
+function openDisc(id){_cid=id;const c=S.clients.find(x=>x.id===id);const s=getStats(c);document.getElementById('mdName').innerHTML=esc(c?.name||'')+'<div style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-top:3px">Остаток долга: '+fmt(s.balance)+' ₽</div>';document.getElementById('mdAmt').value='';document.getElementById('mdAmt').max=s.balance;document.getElementById('mdReason').value='';discountPreview();openM('mDisc');}
+function confirmDisc(){const a=parseNum(document.getElementById('mdAmt').value);if(!a||a<=0){markFieldError('mdAmt','Введите сумму скидки больше нуля.');return;}const c=S.clients.find(x=>x.id===_cid);const s=getStats(c);if(a>s.balance){markFieldError('mdAmt','Скидка больше остатка долга ('+fmt(s.balance)+' ₽).');return;}const r=document.getElementById('mdReason').value;discountPreview();const version=JSON.stringify(paymentChecks(c));
+  showConfirm('Применить скидку?',field('discountView').innerHTML,()=>{
+    const current=S.clients.find(x=>x.id===c.id);
+    if(!current||JSON.stringify(paymentChecks(current))!==version){discountPreview();toast('Договор изменился. Проверьте скидку повторно.','ter');return;}
+    saveDisc(a,r);
+  },{label:'Скидка '+rubText(a)});}
 async function saveDisc(a,r){if(_saving)return;const{db,collection,addDoc}=window.DB,c=S.clients.find(x=>x.id===_cid);if(!c)return;_saving=true;try{const{doc,writeBatch}=window.DB,bt=writeBatch(db);bt.set(doc(collection(db,'payments')),{clientId:_cid,contractId:c.contractId,name:c.name,amount:a,type:'discount',typeLabel:'Скидка'+(r?' ('+r+')':''),payType:'—',date:new Date(),dateStr:fmtD(new Date())});await bt.commit({deal:{id:_cid,seq:c.paySeq||0}});await logA('Скидка','№'+c.contractId+' — '+fmt(a)+' ₽');closeM('mDisc');toast('Применена!','tok');}catch(e){toast('Ошибка: '+e.message,'ter');}finally{_saving=false;}}
 // Закупки по договору: можно платить поставщику частями, пока не оплачена вся себестоимость
 // Сделка, к которой относится операция кассы (оплата, предоплата, закупка): по ссылке, а у старых записей — по «(№…)» в описании
@@ -3753,12 +3814,12 @@ function archiveClient(id,on){
 function delClient(id){
   const c=S.clients.find(x=>x.id===id);if(!c)return;
   if(clientHasMoney(id)){
-    walletBlockT('Удалить нельзя','<strong>№'+esc(c.contractId||'')+' · '+esc(c.name)+'</strong><br>По договору есть платежи, предоплата или закупка. Его можно отправить в архив — история денег сохранится.');
+    walletBlockT('Удалить нельзя','<strong>№'+esc(c.contractId||'')+' · '+esc(c.name)+'</strong><br>По договору есть платежи, предоплата или закупка. '+archiveAdvice(c)+'');
     return;
   }
   const disc=S.payments.filter(p=>p.clientId===id&&p.type==='discount'),st=getStats(c);
-  {const cm=disc.map(p=>closedMk(dTs(p.date))).find(Boolean);if(cm){walletBlockT('Удалить нельзя','По договору есть скидка в месяце <strong>'+mkLabel(cm)+'</strong>, уже закрытом у инвесторов. Договор можно отправить в архив.');return;}}
-  showConfirm('Удалить договор?','<strong>№'+esc(c.contractId||'')+' · '+esc(c.name)+'</strong><br>Платежей, предоплаты и закупок нет'+(R2(st.balance)>0.004?', долг '+fmt(st.balance)+' ₽ удалится вместе с договором':'')+'. Копия останется в корзине базы.',async()=>{
+  {const cm=disc.map(p=>closedMk(dTs(p.date))).find(Boolean);if(cm){walletBlockT('Удалить нельзя','По договору есть скидка в месяце <strong>'+mkLabel(cm)+'</strong>, уже закрытом у инвесторов. '+archiveAdvice(c)+'');return;}}
+  showConfirm('Удалить договор?','<strong>№'+esc(c.contractId||'')+' · '+esc(c.name)+'</strong><br>Платежей, предоплаты и закупок нет'+(R2(st.balance)>0.004?', долг '+fmt(st.balance)+' ₽ удалится вместе с договором':'')+'. Копия останется в корзине базы. После удаления последнего договора его номер может использоваться повторно.',async()=>{
     try{
       const{db,doc,counterTx}=window.DB,m=String(c.contractId||'').match(dealNoRe);
       // если это последний выданный номер (в своём году) — следующий договор получит его снова
@@ -4382,7 +4443,7 @@ function pplPass(g){
     if(q){
       if(k==='name'&&!personKey(g.name).includes(q))return false;
       if(k==='no'){const n=noNum(q);if(n?noNum(g.no)!==n:!(g.no||'').toLowerCase().includes(q))return false;}
-      if(k==='phone'){const d=q.replace(/\D/g,'');if(d&&!g.phones.some(p=>String(p).replace(/\D/g,'').includes(d)))return false;}
+      if(k==='phone'&&!phoneMatches(g.phones,q))return false;
       if(k==='addr'&&!(g.addr||'').toLowerCase().includes(q))return false;
       if(k==='note'&&!(g.note||'').toLowerCase().includes(q))return false;}
     if(PCOLS[k]&&PCOLS[k].num){const v=PCOLS[k].s(g);if(f.from!==''&&f.from!=null&&!isNaN(parseFloat(f.from))&&v<parseFloat(f.from))return false;if(f.to!==''&&f.to!=null&&!isNaN(parseFloat(f.to))&&v>parseFloat(f.to))return false;}
@@ -4396,9 +4457,9 @@ function pplDrop(ev,k,el){
   let body='<div class="fdo-row"><button type="button" class="btn '+on(1)+' bsm" onclick="pplSortSet(\''+k+'\',1)">'+(num?'По возрастанию':'А → Я / 1 → 9')+' '+uiIcon('sortUp')+'</button><button type="button" class="btn '+on(-1)+' bsm" onclick="pplSortSet(\''+k+'\',-1)">'+(num?'По убыванию':'Я → А / 9 → 1')+' '+uiIcon('sortDown')+'</button></div>';
   if(PPL_TXT[k])body+='<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(f.q||'')+'" placeholder="'+({name:'Иванов…',no:'например 5 или К-00005',phone:'89001234567',addr:'Улица…',note:'Текст заметки…'}[k])+'"/>';
   else if(num)body+='<label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(f.from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(f.to||'')+'"/></div>';
-  document.getElementById('fdo_body').innerHTML=body;
+  document.getElementById('fdo_body').innerHTML=body;labelFields(field('fdo_body'));
   const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
-  const apply=()=>{S.PF[k]={q:val('fdi_v'),from:val('fdi_from'),to:val('fdi_to')};if(!pplIsF(k))delete S.PF[k];closeDrops();renderPeople();};
+  const apply=()=>{if(!verifyRanges(field('fdo_body')))return;S.PF[k]={q:val('fdi_v'),from:val('fdi_from'),to:val('fdi_to')};if(!pplIsF(k))delete S.PF[k];closeDrops();renderPeople();};
   document.getElementById('fdo_apply').onclick=apply;
   document.getElementById('fdo_reset').onclick=()=>{delete S.PF[k];closeDrops();renderPeople();};
   document.getElementById('fdo_body').querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')apply();}));
@@ -4408,6 +4469,9 @@ function pplDrop(ev,k,el){
   if(vw<=768){ov.style.left='';ov.style.right='';}else{let left=rc.left;if(left+ow>vw-10)left=vw-ow-10;if(left<10)left=10;ov.style.left=left+'px';ov.style.right='';}
   ov.style.top=top+'px';setTimeout(()=>{const fi=ov.querySelector('input');if(fi)fi.focus();},50);
 }
+function resetPeopleFilters(){
+  S.PF={};_pplSort={k:'no',dir:-1};closeMobileFilter();renderPeople();toast('Условия сброшены. Сначала новые клиенты.','tok');
+}
 function openPplFilter(){
   const v=k=>esc((S.PF[k]||{}).q||''),r=(k,x)=>esc((S.PF[k]||{})[x]||'');
   const sortOpts=[['no',-1,'Сначала новые'],['no',1,'Сначала старые'],['name',1,'ФИО: А → Я'],['name',-1,'ФИО: Я → А'],['debt',-1,'Больше долг'],['over',-1,'Больше просрочка']];
@@ -4416,12 +4480,20 @@ function openPplFilter(){
     '<div class="mf-sec"><label class="lbl">Сортировка</label><select class="inp" id="pflt_sort">'+sortOpts.map((o,i)=>'<option value="'+i+'"'+(i===cur?' selected':'')+'>'+o[2]+'</option>').join('')+(cur<0?'<option value="-1" selected>'+esc(pplColName(_pplSort.k))+(' '+uiIcon(_pplSort.dir>0?'sortUp':'sortDown'))+'</option>':'')+'</select></div>'+
     PPL_MTXT.filter(k=>k==='name'||PCOLS[k]).map(k=>'<div class="mf-sec"><label class="lbl">'+esc(pplColName(k))+'</label><input class="inp" id="pflt_'+k+'"'+(k==='phone'?' inputmode="tel"':'')+' value="'+v(k)+'"'+(k==='no'?' placeholder="например 5 или К-00005"':'')+'/></div>').join('')+
     Object.keys(PCOLS).filter(k=>PCOLS[k].num).map(k=>'<div class="mf-sec"><label class="lbl">'+esc(PCOLS[k].n)+' от–до</label><div class="mf-range"><input class="inp" id="pflt_'+k+'_from" type="number" inputmode="numeric" placeholder="от" value="'+r(k,'from')+'"/><input class="inp" id="pflt_'+k+'_to" type="number" inputmode="numeric" placeholder="до" value="'+r(k,'to')+'"/></div></div>').join('')+
-    '</div><div class="mft"><button class="btn bgh" onclick="S.PF={};closeMobileFilter();renderPeople()">Сбросить</button><button class="btn bg" onclick="applyPplFilter()">Применить</button></div></div>';
+    '</div><div class="mft"><button class="btn bgh" onclick="resetPeopleFilters()">Сбросить</button><button class="btn bg" onclick="applyPplFilter()">Применить</button></div></div>';
   const mov=document.createElement('div');mov.className='mover on';mov.id='mfOver';mov.onclick=e=>{if(e.target===mov)closeMobileFilter();};
   mov.innerHTML=html;document.body.appendChild(mov);enterDialog(mov);
   window._pplSortOpts=sortOpts;
+  mov.querySelector('#pflt_sort').insertAdjacentHTML('afterend','<div class="ux-hint">При сбросе первыми будут новые клиенты.</div>');
+  const group=document.createElement('details');group.innerHTML='<summary class="lbl" style="padding:10px 0;cursor:pointer">Адрес, заметки и число сделок</summary>';
+  for(const key of ['addr','note','deals','active','done']){
+    const e=field('pflt_'+key)||field('pflt_'+key+'_from');
+    if(e){group.open=group.open||pplIsF(key);group.append(e.closest('.mf-sec'));}
+  }
+  mov.querySelector('.mf-body').append(group);
 }
 function applyPplFilter(){
+  if(!verifyRanges(field('mfOver')))return;
   const g=id=>(document.getElementById(id)||{}).value||'';
   S.PF={};PPL_MTXT.forEach(k=>{const q=g('pflt_'+k).trim();if(q)S.PF[k]={q};});
   Object.keys(PCOLS).filter(k=>PCOLS[k].num).forEach(k=>{const f=g('pflt_'+k+'_from'),t=g('pflt_'+k+'_to');if(f||t)S.PF[k]={from:f,to:t};});
@@ -4434,12 +4506,12 @@ function pplBadge(g){
 }
 function renderPeople(more){
   const el=document.getElementById('pplList');if(!el)return;
-  if(!more)_pplShown=100;
+  if(!more&&newListSelection('pplList',[_pplTab,S.PF,_pplSort,field('peopleFind').value]))_pplShown=100;
   let list=groupPeople();
   const all=list.length;
   list=list.filter(pplPass);
   const search=document.getElementById("peopleFind").value;
-  list=quickFindRows(list,search,g=>[g.no,g.oldNo,...g.deals.flatMap(({c})=>[c.contractId,c.oldContractId])]);
+  list=quickFindRows(list,search,g=>[g.no,...g.deals.flatMap(({c})=>[c.contractId,c.oldContractId])]);
   const nf=Object.keys(S.PF).filter(pplIsF).length,bd=document.getElementById('pplFBadge');if(bd){bd.textContent=nf||'';bd.style.display=nf?'inline-block':'none';}
   if(_pplTab==='debt')list=list.filter(g=>g.debt>0.004);
   else if(_pplTab==='over')list=list.filter(g=>g.over>0.004);
@@ -4451,11 +4523,11 @@ function renderPeople(more){
   document.getElementById('pplCount').textContent=all+' '+invPlural(all,'клиент','клиента','клиентов')+(list.length!==all?' · показано '+list.length:'');
   const cols=pplCols();
   const arrow=c=>_pplSort.k===c?(' '+uiIcon(_pplSort.dir>0?'sortUp':'sortDown')):'';
-  const th=(c,n,num)=>'<th'+(num?' class="num"':'')+'><div class="th-cell" onclick="pplDrop(event,\''+c+'\',this)"><span class="th-name'+(pplIsF(c)?' filtered':'')+'">'+n+arrow(c)+'</span></div></th>';
+  const th=(c,n,num)=>'<th'+(num?' class="num"':'')+'><button type="button" class="th-cell" onclick="pplDrop(event,\''+c+'\',this)"><span class="th-name'+(pplIsF(c)?' filtered':'')+'">'+n+arrow(c)+'</span></button></th>';
   const head='<tr>'+th('name','ФИО')+cols.map(c=>th(c,PCOLS[c].n,PCOLS[c].num)).join('')+'</tr>';
   const open=g=>'openPerson(\''+encodeURIComponent(g.key)+'\')',view=list.slice(0,_pplShown);
-  const rows=view.map(g=>'<tr onclick="'+open(g)+'"><td style="font-weight:600">'+esc(g.name)+'</td>'+cols.map(c=>'<td'+(PCOLS[c].num?' class="num"':'')+'>'+PCOLS[c].v(g)+'</td>').join('')+'</tr>').join('');
-  const cards=view.map(g=>'<div class="mcard" onclick="'+open(g)+'"><div class="mcard-top"><div class="mcard-name">'+esc(g.name)+'</div>'+pplBadge(g)+'</div>'+
+  const rows=view.map(g=>'<tr data-key="person-'+esc(g.key)+'" onclick="'+open(g)+'"><td style="font-weight:600">'+esc(g.name)+'</td>'+cols.map(c=>'<td'+(PCOLS[c].num?' class="num"':'')+'>'+PCOLS[c].v(g)+'</td>').join('')+'</tr>').join('');
+  const cards=view.map(g=>'<div class="mcard" data-key="person-'+esc(g.key)+'" onclick="'+open(g)+'"><div class="mcard-top"><div class="mcard-name">'+esc(g.name)+'</div>'+pplBadge(g)+'</div>'+
     cols.filter(c=>c!=='state').map(c=>{const v=String(PCOLS[c].v(g)),t=v.replace(/<[^>]+>/g,'').trim();
       // выбранная в «Колонках» строка видна всегда, даже без данных; длинный текст — под подписью на всю ширину
       return'<div class="mcard-row'+(t.length>34?' stack':'')+'"><span class="mcard-label">'+PCOLS[c].n+'</span><span class="mcard-val">'+(t?v:'—')+'</span></div>';}).join('')+'</div>').join('');
@@ -4463,7 +4535,7 @@ function renderPeople(more){
   const empty=all?'Нет совпадений':'Клиентов пока нет. Нажмите «+ Клиент», чтобы добавить первого.';
   const clear=search.trim()?'<button class="btn bgh bsm" onclick="clearListSearch(\'peopleFind\')">Очистить поиск</button>':'';
   const reset=nf?'<button class="btn bgh bsm" style="margin-left:10px" onclick="S.PF={};renderPeople()">Сбросить фильтры</button>':'';
-  el.innerHTML='<div class="ppl-desk"><table class="ptbl"><thead>'+head+'</thead><tbody>'+(list.length?rows:'<tr><td colspan="'+(cols.length+1)+'" style="text-align:center;padding:32px;color:var(--t3)">'+empty+clear+reset+'</td></tr>')+'</tbody></table></div><div class="ppl-mob">'+(list.length?cards:'<div class="empty">'+empty+clear+(reset?'<div style="margin-top:12px">'+reset+'</div>':'')+'</div>')+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="people"></div>':'');
+  patchList(el,'<div class="ppl-desk"><table class="ptbl"><thead>'+head+'</thead><tbody>'+(list.length?rows:'<tr><td colspan="'+(cols.length+1)+'" style="text-align:center;padding:32px;color:var(--t3)">'+empty+clear+reset+'</td></tr>')+'</tbody></table></div><div class="ppl-mob">'+(list.length?cards:'<div class="empty">'+empty+clear+(reset?'<div style="margin-top:12px">'+reset+'</div>':'')+'</div>')+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="people"></div>':''));
   setupInfiniteScroll();
 }
 // Удалить карточку клиента можно, только если у него нет сделок и он нигде не поручитель
@@ -4478,17 +4550,12 @@ function renderPerson(){
   const el=document.getElementById('personBody');if(!el)return;
   const g=groupPeople().find(x=>x.key===S.curPerson);
   if(!g){el.innerHTML='<div class="card"><div class="empty">Клиент не найден</div></div>';return;}
-  const phones=g.phones.map(ph=>esc(fmtPhone(ph))).join(', ')||'—';
+  const contacts=personActions(g);
   const K=encodeURIComponent(g.key);
   let h='<button class="btn bgh bsm" style="margin-bottom:12px" onclick="goBackTo(\'people\')">'+uiIcon('left')+' Все клиенты</button>'+
-    '<div class="ph"><div><h1 class="pt" tabindex="-1">'+esc(g.name)+(g.no?' <span class="badge bd" style="vertical-align:middle">'+g.no+'</span>':'')+(g.oldNo&&g.oldNo!==g.no?' <span class="inv-muted" style="font-size:var(--fs-xs);font-weight:400">было '+esc(g.oldNo)+'</span>':'')+'</h1><div class="cd-tels" style="margin-top:6px">'+(g.phones.length?g.phones.map(p=>{const t=waPhone(p);return t?'<a class="cd-tel" href="tel:+'+t+'">'+esc(fmtPhone(p))+'</a>':'<span class="cd-tel">'+esc(fmtPhone(p))+'</span>';}).join(''):'<span class="ps">телефон не указан</span>')+'</div>'+(g.actualAddr?'<div class="ps">Фактический адрес: '+esc(g.actualAddr)+'</div>':'')+(personWhatsApp(g)?'<div class="ps">Номер WhatsApp — '+esc(fmtWhatsAppNumber(personWhatsApp(g)))+'</div>':'')+(g.addr?'<div class="ps">Адрес по прописке: '+esc(g.addr)+'</div>':'')+(g.note?'<div class="ps" style="color:var(--t2)">'+esc(g.note)+'</div>':'')+'</div>'+
+    '<div class="ph"><div><h1 class="pt" tabindex="-1">'+esc(g.name)+(g.no?' <span class="badge bd" style="vertical-align:middle">'+g.no+'</span>':'')+(g.oldNo&&g.oldNo!==g.no?' <span class="inv-muted" style="font-size:var(--fs-xs);font-weight:400">было '+esc(g.oldNo)+'</span>':'')+'</h1></div>'+
     '<div class="pa">'+(g.id&&window.AUTH?.perms==='*'?'<button class="btn bgh" id="personCabinet" onclick="openCabinet(\''+g.id+'\')">Личный кабинет</button>':'')+(!g.deals.length&&!g.guar.length&&g.id?'<button class="btn br" onclick="delPerson(\''+g.id+'\')">Удалить</button>':'')+'<button class="btn bgh" onclick="openPersonForm(decodeURIComponent(\''+K+'\'))">Изменить</button><button class="btn bg" onclick="openNew(decodeURIComponent(\''+K+'\'))">+ Сделка</button></div></div>'+
-    '<div class="sg4">'+
-      '<div class="sc"><div class="sl">Сделок</div><div class="sv">'+g.deals.length+'</div><div class="ss">активных '+g.active+' · завершённых '+g.done+'</div></div>'+
-      '<div class="sc"><div class="sl">Остаток долга</div><div class="sv">'+fmt(g.debt)+' ₽</div></div>'+
-      '<div class="sc"><div class="sl">Просрочка</div><div class="sv '+(g.over>0.004?'cr':'')+'">'+fmt(g.over)+' ₽</div></div>'+
-      '<div class="sc"><div class="sl">Всего оплатил</div><div class="sv cg">'+fmt(g.paid)+' ₽</div><div class="ss">из '+fmt(g.total)+' ₽ покупок</div></div>'+
-    '</div><div class="ct" style="margin:6px 0 10px">Сделки клиента</div>';
+    contacts+'<div class="ct">Сделки клиента · '+g.deals.length+'</div>';
   if(!g.deals.length)h+='<div class="card"><div class="empty" style="padding:20px">Сделок пока нет</div></div>';
   else{h+='<div class="deal-grid">';
     g.deals.sort((a,b)=>(parseD(b.c.date)||0)-(parseD(a.c.date)||0)).forEach(({c,st,status})=>{
@@ -4498,6 +4565,7 @@ function renderPerson(){
         '<div class="ppl-row"><span>Дата</span><b>'+esc(c.date||'—')+'</b></div>'+
         '<div class="ppl-row"><span>Цена</span><b>'+fmt(c.price)+' ₽</b></div>'+
         '<div class="ppl-row"><span>Остаток</span><b>'+fmt(st.balance)+' ₽</b></div>'+
+        nextInstallmentLine(c,st)+
         (st.overdue>0.004?'<div class="ppl-row"><span>Просрочка</span><b class="cr">'+fmt(st.overdue)+' ₽</b></div>':'')+
         (dealGuarantors(c).length?'<div class="ppl-row"><span>Поручители</span><b style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">'+dealGuarantors(c).map(n=>'<span>'+esc(n)+'</span>').join('')+'</b></div>':'')+
       '</button>';
@@ -4516,6 +4584,7 @@ let _pf={key:null,cb:null,dupOk:false};
 function openPersonForm(key,prefill,cb){
   const p=key?personIndex().get(key):null;
   _pf={key:p?p.key:null,cb:cb||null,dupOk:false};
+  for(const id of ['pf_wa','pf_actual'])field(id).readOnly=false;
   document.getElementById('mpfTitle').textContent=p?('Клиент'+(p.no?' '+p.no:'')):'Новый клиент';
   document.getElementById('pf_name').value=p?p.name:(prefill||'');
   document.getElementById('pf_addr').value=p?p.addr:'';
@@ -4523,14 +4592,23 @@ function openPersonForm(key,prefill,cb){
   document.getElementById('pf_wa').value=p?personWhatsApp(p)||'':'';
   document.getElementById('pf_note').value=p?p.note:'';
   const ph=p&&p.phones.length?p.phones:[''];
-  document.getElementById('pfPhones').innerHTML=ph.map((x,i)=>'<div class="phr"><input class="inp" type="tel" aria-label="Телефон '+(i+1)+'" placeholder="8 900 123 45 67" value="'+esc(fmtPhone(x))+'"/>'+(i===0?'<button class="ib ig" onclick="addPh(\'pfPhones\')">+</button>':'<button class="ib ir" onclick="markFormDirty(this.closest(\'.mover\'));this.parentElement.remove()">×</button>')+'</div>').join('');
-  document.getElementById('pfWarn').innerHTML='';document.getElementById('pfSave').textContent='Сохранить';
+  field('pfPhones').innerHTML=ph.map((x,i)=>`<div class="phr">
+    <input class="inp" type="tel" placeholder="8 900 123 45 67" value="${esc(fmtPhone(x))}">
+    ${i?'<button class="ib ir" onclick="removePersonPhone(this)">×</button>':''}
+    </div>`).join('');
+  preparePersonFields(p);
   openM('mPerson');
   {const f=document.getElementById(p||!prefill?'pf_name':'pfPhones');const i=f.tagName==='INPUT'?f:f.querySelector('input');if(i)i.focus();}
 }
 async function savePerson(){
   if(_saving)return;
   const name=cleanName(document.getElementById('pf_name').value),nk=personKey(name);
+  syncPersonFields();
+  for(const input of field('pfPhones').querySelectorAll('input')){
+    if(input.value.trim()&&!whatsAppChatNumber(input.value)){
+      markFieldError(input,'Проверьте сотовый номер. Укажите от 7 до 15 цифр.');return;
+    }
+  }
   const phones=[...document.querySelectorAll('#pfPhones input')].map(i=>i.value.replace(/[^\d+]/g,'')).filter(Boolean);
   const addr=document.getElementById('pf_addr').value.trim(),note=document.getElementById('pf_note').value.trim();
   const actualAddr=document.getElementById('pf_actual').value.trim();
@@ -4541,9 +4619,12 @@ async function savePerson(){
   const idx=personIndex(),old=_pf.key?idx.get(_pf.key):null;
   // Тёзки: ФИО может повторяться, но переспрашиваем, что это другой человек
   const twins=[...idx.values()].filter(p=>personKey(p.name)===nk&&(!old||p.key!==old.key));
-  if(twins.length&&!_pf.dupOk){
-    warn('<div class="cy" style="margin-bottom:4px">Уже есть клиент с таким ФИО:</div>'+twins.map(p=>'· '+esc(pLabel(p))+(p.phones[0]?', '+esc(fmtPhone(p.phones[0])):'')+(p.addr?', '+esc(p.addr):'')).join('<br>')+'<div style="margin-top:6px">Если это другой человек — нажмите «Сохранить» ещё раз.</div>');
-    _pf.dupOk=true;document.getElementById('pfSave').textContent='Да, это другой человек';return;
+  const twinKey=JSON.stringify([nk,twins.map(p=>p.id).sort()]);
+  if(twins.length&&_pf.dupOk!==twinKey){
+    warn('<div class="ux-warning">Уже есть клиент с таким ФИО'+twins.map(p=>
+      '<div>'+esc(pLabel(p))+(p.phones[0]?', '+esc(fmtPhone(p.phones[0])):'')+(p.addr?', '+esc(p.addr):'')+
+      ' <button type="button" class="btn bgh bsm" data-person="'+esc(p.key)+'" onclick="chooseExistingPerson(this.dataset.person)">Открыть карточку</button></div>').join('')+'</div>');
+    _pf.dupOk=twinKey;field('pfSave').textContent='Да, это другой человек';field('pfWarn').scrollIntoView({block:'nearest'});return;
   }
   _saving=true;
   try{
@@ -4584,7 +4665,7 @@ function pickReset(id){markFormDirty(document.querySelector('#mClient.on'));cons
 function pickChoose(id){const w=document.getElementById(id+'_w');if(w)w.classList.add('pick-has');const i=document.getElementById(id);if(i){i.focus();pickOpen(i);}}
 function pickOpen(inp){
   const id=inp.id,q=personKey(inp.value),qd=inp.value.replace(/\D/g,''),idx=personIndex(),all=[...idx.values()];
-  const matches=q?all.filter(p=>personKey(p.name).includes(q)||(p.no&&p.no.toLowerCase().includes(q))||(qd.length>=3&&p.phones.some(ph=>String(ph).replace(/\D/g,'').includes(qd)))):all;
+  const matches=q?all.filter(p=>personKey(p.name).includes(q)||(p.no&&(searchKind(q).no?noNum(p.no)===searchKind(q).no:p.no.toLowerCase().includes(q)))||(qd.length>=3&&phoneMatches(p.phones,q))):all;
   const m=matches.sort((a,b)=>noNum(b.no)-noNum(a.no)||a.name.localeCompare(b.name,'ru')).slice(0,10);
   let h=m.map((p,i)=>'<div class="pick-it" role="option" aria-selected="false" id="'+id+'_opt_'+i+'" data-person-key="'+esc(p.key)+'"><b>'+esc(p.name)+(p.no?' <i>'+esc(p.no)+'</i>':'')+'</b><span>'+esc([p.phones[0]?fmtPhone(p.phones[0]):'',p.addr].filter(Boolean).join(' · '))+'</span></div>').join('');
   const nm=cleanName(inp.value.replace(/[\d+()\-]/g,''));
@@ -4658,7 +4739,7 @@ function pickInfo(id){
   const inp=document.getElementById(id),el=document.getElementById(id+'_i');if(!inp||!el)return;
   const r=pickResolve(inp);
   if(r.none){el.innerHTML='';return;}
-  if(r.p){const p=r.p;el.innerHTML=(p.no?'<b>'+p.no+'</b> · ':'')+esc(p.phones.map(fmtPhone).join(', ')||'телефон не указан')+(p.addr?' · '+esc(p.addr):'')+' · <a href="#" onclick="event.preventDefault();openPersonForm(\''+esc(p.key)+'\',null,()=>pickInfo(\''+id+'\'))">изменить</a> · <a href="#" onclick="event.preventDefault();pickReset(\''+id+'\')">другой</a>';return;}
+  if(r.p){const p=r.p;el.innerHTML=(p.no?'<b>'+p.no+'</b> · ':'')+esc(p.phones.map(fmtPhone).join(', ')||'телефон не указан')+(p.addr?' · '+esc(p.addr):'')+'<div class="ux-actions pick-actions"><button type="button" class="btn bgh" onclick="openPersonForm(\''+esc(p.key)+'\',null,()=>pickInfo(\''+id+'\'))">Изменить карточку</button><button type="button" class="btn bgh" onclick="pickReset(\''+id+'\')">Выбрать другого</button></div>';return;}
   el.innerHTML=r.many?'<span class="cy">Клиентов с таким ФИО несколько — выберите нужного из списка</span>':'<span class="cy">Такого клиента нет — выберите из списка или создайте</span>';
 }
 let _gSeq=0;
@@ -4708,11 +4789,15 @@ function openDefer(cid,m){
   const st=getStats(c),it=st.schedule.find(x=>x.month===m);if(!it)return;
   _df={cid,m};
   const cur=deferOf(c,m);
-  document.getElementById('dfInfo').innerHTML='<b>'+esc(c.name)+'</b> · №'+esc(c.contractId||'')+'<br>Платёж '+m+' из '+(c.months||'—')+' на '+fmt(it.size)+' ₽ по графику '+esc(it.date)+(it.paid>0?', оплачено '+fmt(it.paid)+' ₽':'')+'.<br>Платёж останется просрочкой в статистике, но в контроле платежей будет стоять на новую дату.';
+  field('dfInfo').innerHTML='<b>'+esc(c.name)+' · '+esc(c.contractId)+'</b>'+
+    uxRow('Платёж '+m+' из '+c.months,rubText(it.size))+uxRow('Уже внесено',rubText(it.paid))+
+    uxRow('Осталось',rubText(R2(it.size-it.paid)),'cg')+uxRow('По договору',it.date)+
+    (cur?uxRow('Согласовано',fmtD(safeDateFromInput(cur.date))):'');
+  field('dfDate').oninput=previewDefer;
   document.getElementById('dfDate').value=cur?cur.date:'';
   document.getElementById('dfNote').value=cur?(cur.note||''):'';
   document.getElementById('dfDel').style.display=cur?'inline-flex':'none';
-  openM('mDefer');
+  previewDefer();openM('mDefer');
 }
 async function writeDefer(val){
   if(!can('deal_edit'))throw new Error('Нет права редактировать договор');
@@ -4734,7 +4819,15 @@ async function saveDefer(){
     closeM('mDefer');toast('Отсрочка сохранена','tok');
   }catch(e){toast('Ошибка: '+e.message,'ter');}
 }
-async function removeDefer(){
+function removeDefer(){
+  const c=S.clients.find(x=>x.id===_df.cid),p=c&&getStats(c).schedule.find(x=>x.month===_df.m);
+  if(!p)return;
+  const left=R2(p.size-p.paid),late=parseD(p.date)<today()&&left>0;
+  showConfirm('Снять отсрочку?',esc(c.name)+' · '+esc(c.contractId)+uxRow('Вернётся дата',p.date)+
+    (late?'<div class="ux-warning">К взысканию вернётся '+rubText(left)+'.</div>':uxRow('Статус',left<=0?'Оплачено':p.diff===0?'Сегодня':'По графику')),
+    commitDeferRemoval,{label:'Снять отсрочку'});
+}
+async function commitDeferRemoval(){
   try{
     const c=await writeDefer(null);
     await logA('Отсрочка снята','№'+(c.contractId||'')+' — платёж '+_df.m);
@@ -4766,22 +4859,27 @@ function openRemFilter(){
   const form=layer.querySelector('form'),error=form.querySelector('[role=alert]');
   const apply=filters=>{remFilters=filters;closeMobileFilter();renderReminders();};
   form.querySelector('[data-reset]').onclick=()=>apply({});
-  form.oninput=()=>{error.hidden=true;};
-  form.onsubmit=event=>{
-    event.preventDefault();
+  const output=document.createElement('div');
+  output.className='ux-panel';output.setAttribute('aria-live','polite');
+  form.querySelector('.mf-body').append(output);
+  function readSelection(submit=false){
+    error.hidden=true;output.textContent='';
     const selected={};
     for(const {key,label,type} of REM_FILTER_FIELDS){
       const start=form.elements.namedItem(key+'_from'),end=form.elements.namedItem(key+'_to');
       const read=input=>input.value===''?null:(type==='number'?input.valueAsNumber:input.value);
       const from=read(start),to=read(end);
-      if(from!==null&&to!==null&&from>to){
+      if(!start.validity.valid||!end.validity.valid||from!==null&&to!==null&&from>to){
         error.textContent='Проверьте диапазон «'+label+'». Верхняя граница должна быть не меньше нижней.';
-        error.hidden=false;end.focus();return;
+        error.hidden=false;if(submit&&!verifyRanges(form))return;if(submit)end.focus();return;
       }
       if(from!==null||to!==null)selected[key]={from,to};
     }
-    apply(selected);
-  };
+    const rows=reminderRowsFor(selected,_remTab);
+    output.textContent='С учётом поиска и вкладки · '+rows.length+' '+invPlural(rows.length,'платёж','платежа','платежей')+' на '+rubText(rows.reduce((s,r)=>s+r.left,0));
+    if(submit)apply(selected);
+  }
+  form.oninput=()=>readSelection();form.onsubmit=e=>{e.preventDefault();readSelection(true);};readSelection();
 }
 function reminderInRange(value,bounds){
   return !bounds||(value!==null&&(bounds.from===null||value>=bounds.from)&&(bounds.to===null||value<=bounds.to));
@@ -4808,31 +4906,24 @@ function remRows(){
 }
 function renderReminders(more){
   const el=document.getElementById('remContent');if(!el||!pageOn('reminders'))return;
-  if(!more)_remShown=100;
-  let rows=remRows();
-  const search=document.getElementById('remFind').value.trim();
-  if(search){
-    const deals=[...new Map(rows.map(r=>[r.c.id,r.c])).values()];
-    const matches=new Set(quickFindRows(deals,search,c=>[c.contractId,c.oldContractId]).map(c=>c.id));
-    rows=rows.filter(r=>matches.has(r.c.id));
-  }
-  const {date,amount,days}=remFilters;
+  if(!more&&newListSelection('remContent',[_remTab,remFilters,field('remFind').value,groupPayments]))_remShown=100;
+  const search=field('remFind').value.trim();
+  const rows=reminderRowsFor(remFilters,'all');
   const activeFilters=Object.keys(remFilters).length;
   const badge=document.getElementById('mfBadgePayments');
   badge.textContent=activeFilters;
   badge.hidden=!activeFilters;
-  if(activeFilters)rows=rows.filter(r=>
-    (!date||reminderInRange(r.eff&&!isNaN(r.eff)?dayKey(r.eff):null,date))&&
-    reminderInRange(r.left,amount)&&reminderInRange(r.over?r.days:null,days));
   const cnt={all:rows.length,soon:rows.filter(r=>r.soon).length,today:rows.filter(r=>r.todayDue).length,overdue:rows.filter(r=>r.over).length,deferred:rows.filter(r=>r.df).length,partial:rows.filter(r=>r.partial).length};
   const lbl={all:'Все',soon:'Ближайшие 5 дней',today:'Сегодня',overdue:'Просрочка',deferred:'Отсроченные',partial:'Частично оплаченные'};
   const keys=['all','soon','today','overdue','deferred','partial'];
   document.querySelectorAll('#remTabs .ft').forEach((b,i)=>{if(keys[i])b.textContent=lbl[keys[i]]+' ('+cnt[keys[i]]+')';});
-  const f={all:r=>true,soon:r=>r.soon,today:r=>r.todayDue,overdue:r=>r.over,deferred:r=>!!r.df,partial:r=>r.partial}[_remTab]||(r=>true);
-  const list=rows.filter(f);
+  const list=rows.filter(r=>reminderTabMatches(r,_remTab));
   const sum=R2(list.reduce((t,r)=>t+r.left,0));
-  document.getElementById('remCount').textContent=list.length?list.length+' '+invPlural(list.length,'платёж','платежа','платежей')+' на '+fmt(sum)+' ₽':'Нет платежей';
+  const people=new Set(list.map(paymentPersonKey)).size;
+  if(groupPayments)list.sort((a,b)=>a.c.name.localeCompare(b.c.name,'ru')||paymentPersonKey(a).localeCompare(paymentPersonKey(b)));
+  document.getElementById('remCount').textContent=list.length?people+' '+invPlural(people,'клиент','клиента','клиентов')+' · '+list.length+' '+invPlural(list.length,'платёж','платежа','платежей')+' на '+fmt(sum)+' ₽':'Нет платежей';
   if(!list.length){
+    updatePaymentSelection([]);
     const message=!S.clients.length?'Договоров пока нет. Добавьте договор в разделе «Сделки», чтобы увидеть график оплаты.':
       search?'Нет платежей по этому запросу.':
       activeFilters?'Нет платежей по этим условиям. Попробуйте сбросить фильтры.':
@@ -4849,21 +4940,23 @@ function renderReminders(more){
   const btnsM=r=>waBtn(r.c.id,r.month)+'<button class="btn bg bsm" onclick="event.stopPropagation();openPay(\''+r.c.id+'\','+r.month+')">+ Оплата</button>'+(can('deal_edit')?'<button class="btn bb bsm" onclick="event.stopPropagation();openDefer(\''+r.c.id+'\','+r.month+')">'+(r.df?'Отсрочка':'Отсрочить')+'</button>':'');
   const btns=r=>waBtn(r.c.id,r.month,true)+' <button class="btn bg bsm" onclick="event.stopPropagation();openPay(\''+r.c.id+'\','+r.month+')">+ Оплата</button>'+(can('deal_edit')?' <button class="btn bb bsm" onclick="event.stopPropagation();openDefer(\''+r.c.id+'\','+r.month+')">'+(r.df?'Отсрочка':'Отсрочить')+'</button>':'');
   const view=list.slice(0,_remShown);
-  const rowsH=view.map(r=>'<tr class="'+(r.partial?'rem-partial':'')+'"><td class="crow" onclick="openC(\''+r.c.id+'\')" style="white-space:nowrap">'+(r.df?'<div>'+fmtD(r.eff)+'</div><div class="inv-muted" style="text-decoration:line-through">'+esc(r.date)+'</div>':esc(r.date))+'</td>'+
+  updatePaymentSelection(view);
+  const rowsH=view.map((r,i)=>paymentGroupRow(view,i,list)+'<tr data-key="'+paymentKey(r)+'" class="'+(r.partial?'rem-partial':'')+'"><td class="crow" onclick="openC(\''+r.c.id+'\')" style="white-space:nowrap">'+(r.df?'<div>'+fmtD(r.eff)+'</div><div class="inv-muted" style="text-decoration:line-through">'+esc(r.date)+'</div>':esc(r.date))+'</td>'+
     '<td class="crow" onclick="openC(\''+r.c.id+'\')"><div style="font-weight:600">'+esc(r.c.name)+'</div><div style="font-size:var(--fs-xs);color:var(--t3)">'+esc(fmtPhone((r.c.phones||[])[0]))+'</div></td>'+
     '<td class="crow" onclick="openC(\''+r.c.id+'\')" style="color:var(--t2)">№'+esc(r.c.contractId||'—')+'</td>'+
     '<td class="num"><span class="amt '+(r.over?'cr':'')+'">'+fmt(r.left)+' ₽</span><div style="font-size:var(--fs-xs);color:var(--t3)">платёж '+r.month+' из '+(r.c.months||'—')+'</div></td>'+
     '<td>'+due(r)+'</td>'+
     '<td style="font-size:var(--fs-xs);color:var(--t2);white-space:normal;max-width:200px">'+(r.c.comment?esc(r.c.comment):'<span style="color:var(--t3)">—</span>')+'</td>'+
     '<td style="text-align:right;white-space:nowrap">'+btns(r)+'</td></tr>').join('');
-  const cards=view.map(r=>'<div class="mcard'+(r.partial?' rem-partial':'')+'" style="cursor:default"><div class="mcard-top" onclick="openC(\''+r.c.id+'\')"><div class="mcard-name">'+esc(r.c.name)+'</div><div class="mcard-id">№'+esc(r.c.contractId||'—')+'</div></div>'+
+  const cards=view.map(r=>'<div data-key="'+paymentKey(r)+'" class="mcard'+(r.partial?' rem-partial':'')+'" style="cursor:default"><div class="mcard-top" onclick="openC(\''+r.c.id+'\')"><div class="mcard-name">'+esc(r.c.name)+'</div><div class="mcard-id">№'+esc(r.c.contractId||'—')+'</div></div>'+
     (()=>{const ph=(r.c.phones||[]).find(Boolean),t=ph&&waPhone(ph);return t?'<div class="rem-call"><span>'+esc(fmtPhone(ph))+'</span><a class="btn bgt bsm" href="tel:+'+t+'" onclick="event.stopPropagation()">Позвонить</a></div>':'';})()+
     '<div class="mcard-row"><span class="mcard-label">Платёж '+r.month+' из '+(r.c.months||'—')+'</span><span class="mcard-val '+(r.over?'cr':'')+'">'+fmt(r.left)+' ₽</span></div>'+
+    paymentProgress(r)+
     '<div class="mcard-row"><span class="mcard-label">Дата</span><span class="mcard-val">'+(r.df?fmtD(r.eff)+' <span class="inv-muted" style="text-decoration:line-through">'+esc(r.date)+'</span>':esc(r.date))+'</span></div>'+
     '<div class="mcard-row"><span class="mcard-label">Статус</span><span style="text-align:right">'+due(r)+'</span></div>'+
     (r.c.comment?'<div class="mcard-row stack"><span class="mcard-label">Комментарий</span><span class="mcard-val" style="font-weight:400">'+esc(r.c.comment)+'</span></div>':'')+
     '<div class="rem-btns">'+btnsM(r)+'</div></div>').join('');
-  el.innerHTML='<div class="rem-desk"><table class="tbl"><thead><tr><th class="plain">Дата оплаты</th><th class="plain">Клиент</th><th class="plain">Сделка</th><th class="plain num">К оплате</th><th class="plain">Срок</th><th class="plain">Комментарий</th><th aria-label="Действия"></th></tr></thead><tbody>'+rowsH+'</tbody></table></div><div class="rem-mob">'+cards+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="rem"></div>':'');
+  patchList(el,paymentListTools()+'<div class="rem-desk"><table class="tbl"><thead><tr><th class="plain">Дата оплаты</th><th class="plain">Клиент</th><th class="plain">Сделка</th><th class="plain num">К оплате</th><th class="plain">Срок</th><th class="plain">Комментарий</th><th aria-label="Действия"></th></tr></thead><tbody>'+rowsH+'</tbody></table></div>'+paymentInspector(due,btnsM)+'<div class="rem-mob">'+cards+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="rem"></div>':''));
   setupInfiniteScroll();
 }
 
@@ -6384,25 +6477,25 @@ function filterClientList(list,cfIn){
   if(cf.date_from){const d=safeDateFromInput(cf.date_from);list=list.filter(c=>{const x=parseD(c.date);return x&&x>=d;});}
   if(cf.date_to){const d=safeDateFromInput(cf.date_to);list=list.filter(c=>{const x=parseD(c.date);return x&&x<=d;});}
   if(cf.name)list=list.filter(c=>(c.name||'').toLowerCase().includes(cf.name.toLowerCase()));
-  if(cf.phone){const q=cf.phone.replace(/\D/g,'');if(q)list=list.filter(c=>[...(c.phones||[]),...dealGuarantorRefs(c).flatMap(g=>(pMaps().byId.get(g.pid)||{}).phones||[])].some(p=>(p||'').replace(/\D/g,'').includes(q)));}
+  if(cf.phone)list=list.filter(c=>phoneMatches(dealPhones(c),cf.phone));
   if(cf.product)list=list.filter(c=>(c.product||'').toLowerCase().includes(cf.product.toLowerCase()));
   if(cf.partner)list=list.filter(c=>(c.partner||'').toLowerCase().includes(cf.partner.toLowerCase()));
   if(cf.price_q)list=list.filter(c=>String(c.price||'').includes(cf.price_q));
   if(cf.price_from!=='')list=list.filter(c=>(parseFloat(c.price)||0)>=(parseFloat(cf.price_from)||0));
-  if(cf.price_to!=='')list=list.filter(c=>(parseFloat(c.price)||0)<=(parseFloat(cf.price_to)||Infinity));
+  if(cf.price_to!=='')list=list.filter(c=>(parseFloat(c.price)||0)<=(Number(cf.price_to)));
   if(cf.cost_q)list=list.filter(c=>String(c.cost||'').includes(cf.cost_q));
   if(cf.cost_from!=='')list=list.filter(c=>(parseFloat(c.cost)||0)>=(parseFloat(cf.cost_from)||0));
-  if(cf.cost_to!=='')list=list.filter(c=>(parseFloat(c.cost)||0)<=(parseFloat(cf.cost_to)||Infinity));
+  if(cf.cost_to!=='')list=list.filter(c=>(parseFloat(c.cost)||0)<=(Number(cf.cost_to)));
   if(cf.months_q)list=list.filter(c=>String(c.months||'').includes(cf.months_q));
   if(cf.months_from!=='')list=list.filter(c=>(parseInt(c.months)||0)>=(parseInt(cf.months_from)||0));
-  if(cf.months_to!=='')list=list.filter(c=>(parseInt(c.months)||0)<=(parseInt(cf.months_to)||Infinity));
+  if(cf.months_to!=='')list=list.filter(c=>(parseInt(c.months)||0)<=(Number(cf.months_to)));
   if(cf.addr)list=list.filter(c=>(c.addr||'').toLowerCase().includes(cf.addr.toLowerCase()));
   if(cf.prepay_q)list=list.filter(c=>String(c.prepay||'').includes(cf.prepay_q));
   if(cf.prepay_from!=='')list=list.filter(c=>(parseFloat(c.prepay)||0)>=(parseFloat(cf.prepay_from)||0));
-  if(cf.prepay_to!=='')list=list.filter(c=>(parseFloat(c.prepay)||0)<=(parseFloat(cf.prepay_to)||Infinity));
+  if(cf.prepay_to!=='')list=list.filter(c=>(parseFloat(c.prepay)||0)<=(Number(cf.prepay_to)));
   if(cf.firstpay_q)list=list.filter(c=>String(c['размер1']||'').includes(cf.firstpay_q));
   if(cf.firstpay_from!=='')list=list.filter(c=>(parseFloat(c['размер1'])||0)>=(parseFloat(cf.firstpay_from)||0));
-  if(cf.firstpay_to!=='')list=list.filter(c=>(parseFloat(c['размер1'])||0)<=(parseFloat(cf.firstpay_to)||Infinity));
+  if(cf.firstpay_to!=='')list=list.filter(c=>(parseFloat(c['размер1'])||0)<=(Number(cf.firstpay_to)));
   if(cf.monthly)list=list.filter(c=>(c._mi.all||[]).some(s=>String(s).includes(cf.monthly)));
   if(cf.monthly_from!==''||cf.monthly_to!==''){
     const lo=cf.monthly_from!==''?(parseFloat(cf.monthly_from)||0):-Infinity;
@@ -6414,7 +6507,7 @@ function filterClientList(list,cfIn){
   if(cf.bal_to!=='')list=list.filter(c=>c._bal<=(parseFloat(cf.bal_to)||0));
   if(cf.over_q)list=list.filter(c=>String(c._over||'').includes(cf.over_q));
   if(cf.over_from!=='')list=list.filter(c=>c._over>=(parseFloat(cf.over_from)||0));
-  if(cf.over_to!=='')list=list.filter(c=>c._over<=(parseFloat(cf.over_to)||0));
+  if(cf.over_to!=='')list=list.filter(c=>c._over<=Number(cf.over_to));
   return clXPass(list,cf);
 }
 const _clO=c=>'class="crow" onclick="openC(\''+c.id+'\')"';
@@ -6473,7 +6566,7 @@ function clXPass(list,cf){
   Object.keys(cf).forEach(k=>{if(k.indexOf('x_')!==0)return;const f=cf[k],d=CL_XF[k.slice(2)];if(!f||!d)return;
     if(d.t==='sel'){if(f.q)list=list.filter(c=>d.v(c)===f.q);return;}
     if(d.t==='txt'){const q=String(f.q||'').trim().toLowerCase();if(!q)return;const dq=q.replace(/\D/g,'');
-      list=list.filter(c=>{const s=String(d.v(c)||'').toLowerCase();return s.includes(q)||(dq.length>=3&&s.replace(/\D/g,'').includes(dq));});return;}
+      list=list.filter(c=>{const s=String(d.v(c)||'').toLowerCase();return s.includes(q)||(k==='x_gname'&&dq.length>=3&&phoneMatches(dealGuarantorRefs(c).flatMap(g=>pMaps().byId.get(g.pid)?.phones||[]),q));});return;}
     const num=x=>x!==''&&x!=null&&!isNaN(parseFloat(x))?parseFloat(x):null,lo=num(f.from),hi=num(f.to);
     if(lo!==null||hi!==null)list=list.filter(c=>{const v=d.v(c);return v!==null&&v!==undefined&&(lo===null||v>=lo)&&(hi===null||v<=hi);});});
   return list;
@@ -6558,7 +6651,7 @@ function clTableHtml(visible,list=visible){
   const cells=keys.map(k=>'<td>'+(selected.has(k)?clTotals(list,k):k===labelKey?'Итого':'')+'</td>').join('');
   const footer=selected.size?'<tfoot><tr class="sum-row">'+cells+'</tr></tfoot>':'';
   const thead='<thead><tr>'+cols.map(c=>c.f?thF(c.f,c.h||c.n,'clients'):'<th><div class="th-cell"><span class="th-name">'+(c.h||c.n)+'</span></div></th>').join('')+'</tr></thead>';
-  const tb=visible.length?'<tbody>'+visible.map(c=>'<tr>'+cols.map(col=>col.td(c)).join('')+'</tr>').join('')+'</tbody>':'<tbody><tr><td colspan="'+cols.length+'" style="text-align:center;padding:32px;color:var(--t3)">'+dealListEmpty()+(cfActive(S.CF)?'<button class="btn bgh bsm" style="margin-left:10px" onclick="resetMobileFilter(\'clients\')">Сбросить фильтры</button>':'')+'</td></tr></tbody>';
+  const tb=visible.length?'<tbody>'+visible.map(c=>'<tr data-key="deal-'+esc(c.id)+'">'+cols.map(col=>col.td(c)).join('')+'</tr>').join('')+'</tbody>':'<tbody><tr><td colspan="'+cols.length+'" style="text-align:center;padding:32px;color:var(--t3)">'+dealListEmpty()+(cfActive(S.CF)?'<button class="btn bgh bsm" style="margin-left:10px" onclick="resetMobileFilter(\'clients\')">Сбросить фильтры</button>':'')+'</td></tr></tbody>';
   return'<table class="tbl">'+thead+tb+footer+'</table>';
 }
 // ---------- Модалка ----------
@@ -6571,6 +6664,10 @@ function vwRender(){
   const k=_vw.kind,meta=VW_META[k],list=_vw.tmp[k];
   const ks=vwKinds();if(!ks.includes(_vw.kind))_vw.kind=ks[0];
   document.getElementById('vwTabs').innerHTML=ks.map(x=>'<button class="ft'+(x===_vw.kind?' on':'')+'" onclick="vwTab(\''+x+'\')">'+VW_LABEL[x]+'</button>').join('');
+  const preview=field('vwPreview');
+  preview.hidden=k==='cols'||innerWidth>768;
+  preview.innerHTML='<div class="ux-hint">Пример · '+(k==='pcols'?'клиент':'договор')+'</div>'+
+    list.filter(x=>x.on).slice(0,3).map(x=>uxRow(meta.reg[x.k].n,viewExample(x.k))).join('');
   document.getElementById('vwHint').textContent=meta.hint;
   const grip='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
   const totalBox=(field,index)=>supportsTotal(k,field.k) && (!['cost','margin'].includes(field.k)||can('v_cost'))
@@ -6579,7 +6676,8 @@ function vwRender(){
   document.getElementById('vwList').innerHTML=list.map((x,i)=>'<div class="vw-row'+(x.on?' on':'')+'" data-i="'+i+'"><label class="vw-chk"><input type="checkbox"'+(x.on?' checked':'')+' onchange="vwToggle('+i+',this.checked)"><span>'+meta.reg[x.k].n+'</span></label>'+totalBox(x,i)+'<div class="vw-grip" title="Перетащите">'+grip+'</div></div>').join('');
 }
 function vwSetTotal(index,checked){_vw.tmp[_vw.kind][index].total=checked;}
-function vwToggle(i,on){const l=_vw.tmp[_vw.kind];if(!on&&l.filter(x=>x.on).length<=1){toast('Нужно оставить хотя бы одно поле','ter');vwRender();return;}l[i].on=on;vwRender();}
+function vwToggle(i,on){const l=_vw.tmp[_vw.kind];if(!on&&l.filter(x=>x.on).length<=1){toast('Нужно оставить хотя бы одно поле','ter');vwRender();return;}l[i].on=on;vwRender();
+  field('vwList').querySelectorAll('.vw-chk input')[i]?.focus({preventScroll:true});}
 // Порядок строк — перетаскиванием: мышью сразу, пальцем — после удержания (или сразу за значок ⋮⋮)
 let _vd=null,_vdNoClick=false;
 function vwScrollBox(){const l=document.getElementById('vwList');return l.scrollHeight>l.clientHeight+2?l:l.closest('.modal');}
@@ -6672,7 +6770,7 @@ document.addEventListener('click',event=>{
   dialogTrigger=event.target.closest('button,a[href],[role=button],[role=link]');
   queueMicrotask(()=>{dialogTrigger=null;});
 },true);
-const draftForms = new Set(['mClient','mDealPartner','mPerson','mPay','mDisc','mComment','mDefer','mKassa','mInvForm','mInvOp','mInvDep','mStaff','mContract']);
+const draftForms = new Set(['mClient','mDealPartner','mPerson','mReminder','mPay','mDisc','mComment','mDefer','mKassa','mInvForm','mInvOp','mInvDep','mStaff','mContract']);
 let newDealDraft = null;
 
 function dialogTitle(modal) {
@@ -6829,6 +6927,7 @@ function clearFieldError(field) {
   else field.removeAttribute('aria-describedby');
 }
 function labelFields(root) {
+  labelRanges(root);
   root.querySelectorAll('label:not([for])').forEach(label => {
     const field = label.nextElementSibling;
     if (field?.id && field.matches('input:not([type=hidden]),textarea,select')) label.htmlFor = field.id;

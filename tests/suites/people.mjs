@@ -64,7 +64,7 @@ export default async function(){
   const contact=await p.evaluate(pid=>{
     const c=S.clients.find(x=>x.clientPid===pid),urls=[],open=window.open;
     window.open=url=>urls.push(url);
-    try { openChat(c.id);openWA(c.id); } finally { window.open=open; }
+    try { openChat(c.id);openWA(c.id);if(urls.length!==1||!field("mReminder").classList.contains("on"))throw Error("Требуется предпросмотр");openReminderChat(); } finally { window.open=open; }
     openPersonForm('p:'+pid);
     return {urls,mobile:c.phones[0],reg:document.querySelector('#pf_addr').value,actual:document.querySelector('#pf_actual').value,wa:document.querySelector('#pf_wa').value};
   },nw.id);

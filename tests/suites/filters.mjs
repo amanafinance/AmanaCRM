@@ -34,11 +34,11 @@ export default async function(){
   check('сделки: фильтры есть на всех столбцах',r3.withF===r3.total,r3);
   check('сделки: фильтр «Статус» делит договоры на активные и завершённые',r3.fin+r3.act===r3.all&&r3.act>0,r3);
   check('сделки: фильтр «Цена от–до» и «Поручитель» работают',r3.price>0&&r3.okP&&r3.g>0&&r3.okG,r3);
-  // 4. Раскрывающиеся блоки свёрнуты после входа (даже при расхождениях), раскрытое держится до перезахода
+  // 4. Расхождение открывает нужную проверку, вторая остаётся свёрнутой
   const r4=await p.evaluate(async()=>{const w=S.wallets[0];w.balance+=5;goTo('kassa');renderRecon();await new Promise(r=>setTimeout(r,200));
     const a={recon:document.getElementById('kRecon').open,check:document.getElementById('kCheck').open};document.getElementById('kRecon').open=true;
     goTo('dashboard');goTo('kassa');a.kept=document.getElementById('kRecon').open;w.balance-=5;return a;});
-  check('касса: «Сверка касс» и «Проверка базы» свёрнуты, даже если есть расхождение',!r4.recon&&!r4.check,r4);
+  check('касса: при расхождении автоматически раскрывается только сверка касс',r4.recon&&!r4.check,r4);
   check('касса: раскрытое остаётся раскрытым при переходах между вкладками',r4.kept,r4);
   await p.reload();await login(p,{again:true});
   const r5=await p.evaluate(()=>({recon:document.getElementById('kRecon').open,menu:localStorage.getItem('menuMoneyExpanded')}));

@@ -64,3 +64,75 @@ body :is(.ux-grid,.ux-stack,.ux-tools) .btn,body .mft .btn{white-space:normal;he
   #kWallets>.sc:first-child{grid-column:1/-1}
   #cashChecks:not(:has(details[open],.bo)) .recon-toggle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+button.th-cell{width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;text-transform:inherit}
+button.th-cell:focus-visible,[data-key]:focus-visible,[data-key] [tabindex]:focus-visible,.ux-open:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+.ft[aria-pressed=true]{outline:1px solid currentColor;outline-offset:-4px}
+.mf-body summary.lbl{display:flex;align-items:center;min-height:44px}
+.ux-progress{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:20px;overflow:hidden;background:var(--bg3);margin-block:12px;accent-color:var(--green)}
+.ux-progress::-webkit-progress-bar{background:var(--bg3)}
+.ux-progress::-webkit-progress-value{background:var(--green)}
+.payment-tools,.payment-inspector{display:none}
+#remContent .mcard-top[tabindex]{min-height:44px}
+@media(min-width:1050px){
+  #remContent:has(.payment-inspector){display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,28%,370px);align-items:start;gap:12px;padding:12px}
+  .payment-tools{display:flex;grid-column:1/-1;justify-content:flex-end}
+  .payment-inspector{position:sticky;top:8px;display:block;margin:0;background:var(--accent-bg)}
+  .payment-inspector>strong{font-size:20px}
+  .payment-inspector .bg{order:-1}
+  #remContent .rem-desk table{min-width:0;width:100%}
+  #remContent .rem-desk :is(th,td):nth-child(n+6):not([colspan]){display:none}
+  #remContent .rem-desk td{padding:14px 10px;overflow-wrap:anywhere;white-space:normal!important}
+  #remContent .rem-desk tr[data-key]{cursor:pointer}
+  #remContent .selected-payment td,#remContent .pay-group td{background:var(--bg3);color:var(--green)}
+}
+@media(max-width:768px){
+  .rem-mob .mcard-row:first-of-type .mcard-val{font-size:20px}
+  .rem-mob .rem-btns .bg{order:-1}
+  .rem-mob .rem-btns .bwa{order:1}
+}
+.ux-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;color:var(--text);font-weight:600;cursor:pointer}
+.ux-toggle>input{appearance:none;flex:none;width:44px;height:26px;border-radius:20px;background:var(--bg3);padding:3px;border:1px solid var(--field-brd)}
+.ux-toggle>input::after{content:'';display:block;width:18px;height:18px;background:var(--t2);border-radius:50%}
+.ux-toggle>input:checked{background:var(--green)}
+.ux-toggle>input:checked::after{transform:translateX(18px);background:var(--on-green)}
+.ux-toggle>input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+#pfPhones .phr .inp{min-width:0}
+.pick-actions{margin-top:8px}
+.pick-actions .btn{min-height:44px}
+#pfWarn:empty{display:none}
+.person-actions{max-width:560px}
+.person-actions a{text-decoration:none;gap:8px}
+#personBody summary,#personBody .cd-tel{min-height:44px;align-content:center;cursor:pointer}
+#personBody .cd-tel{display:inline-flex;align-items:center}
+#personBody .deal-card{text-align:left}
+#cDetail .cd-head{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#cDetail .cd-head .cd-acts{grid-column:1/-1}
+#cDetail .cd-grid{display:flex;flex-direction:column;gap:0}
+#cDetail .cd-grid .cd-side{order:-1}
+#cDetail .cd-side:empty{height:1px}
+#cDetail .cd-side .sc{width:100%;grid-column:1/-1}
+#cDetail .cd-mi:disabled{color:var(--t3);cursor:default}
+#cDetail .cd-more .ux-hint{padding:0 12px;font-size:14px;max-width:225px}
+#cDetail .cphhdr{width:100%;color:inherit;border:0;text-align:left;font:inherit}
+#cDetail .cphhdr .pfill{display:block}
+.deal-overview{margin:0;color:var(--t2)}
+.deal-overview strong{display:block;color:var(--text);font-size:16px;margin-bottom:12px}
+.deal-overview b{display:block;color:var(--text);font:700 24px/1.35 var(--fd);font-variant-numeric:tabular-nums}
+.deal-overview b.cr{color:var(--red)}
+#vwPreview{padding:6px 12px}
+#vwPreview .ux-row{padding:3px 0}
+@media(max-width:768px){
+  #cDetail .cd-head{grid-template-columns:minmax(0,1fr)}
+  #cDetail .cd-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+  .deal-overview .ux-grid>div:last-child{text-align:right}
+}
+.ux-switch{display:flex;align-items:stretch;gap:4px;padding:4px;margin-block:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:14px}
+.ux-switch button{cursor:pointer;flex:1;min-width:0;min-height:44px;background:transparent;border:1px solid transparent;border-radius:10px;font:650 14px/1.3 var(--fb);color:var(--t2);overflow-wrap:anywhere;padding:6px}
+.ux-switch button[aria-pressed=true]{color:var(--green);border-color:color-mix(in srgb,var(--green) 36%,transparent);background:var(--focus)}
+#waTags{gap:6px;margin-top:12px}
+#waTags button{flex-grow:0}
+#waExample,#remMessage{white-space:pre-wrap;overflow-wrap:anywhere}
+#paymentSplit .pay-review{margin:0}
+#mpName .btn{margin-top:8px}
+#mcDel{margin-block:14px}
+#personBody .cd-tel{padding:0 6px}

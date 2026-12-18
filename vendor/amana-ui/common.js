@@ -24,14 +24,15 @@ function phoneMatches(phones,query){
 }
 function customerPhones(c){
   const p=pMaps().byId.get(c.clientPid);
-  return [...(c.phones||[]),...(p?.phones||[]),c.wa,p?.wa].filter(Boolean);
+  return [...(c.phones||[]),...(p?.phones||[])].filter(Boolean);
 }
 function verifyRanges(area){
   if(!area)return true;
   area.querySelectorAll('.bounds-issue').forEach(e=>e.remove());
-  const ranges=area.id==='cashFilters'?[area]:area.querySelectorAll('.mf-dates,.mf-range,.fdo-row,.ux-dates');
+  const ranges=area.id==='cashFilters'?[area]:[...area.querySelectorAll('.mf-dates,.mf-range,.fdo-row,.ux-dates')];
+  if(area.id==='fdo_body'&&area.querySelector('#fdi_df'))ranges.push(area);
   for(const el of ranges){
-    const [a,b]=el.querySelectorAll('input');
+    const [a,b]=el.querySelectorAll(el.id==='fdo_body'?'input[type=date]':'input');
     if(!a||!b)continue;
     a.removeAttribute('aria-invalid');b.removeAttribute('aria-invalid');
     if(!a.value||!b.value)continue;
