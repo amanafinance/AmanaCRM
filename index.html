@@ -1878,7 +1878,7 @@ function applyFmtToInputs(root){
 // Форматирование телефона: 89999999999 -> 8 999 999 99 99 (если длиннее, продолжаем по 2 цифры)
 const _fmtPhoneSp=p=>{if(!p)return'';let s=String(p).replace(/\D/g,'');if(!s)return'';let r='';if(s.length<=1)return s;r=s[0];s=s.slice(1);if(s.length>=3){r+=' '+s.slice(0,3);s=s.slice(3);}else{r+=' '+s;return r;}if(s.length>=3){r+=' '+s.slice(0,3);s=s.slice(3);}else if(s.length>0){r+=' '+s;return r;}while(s.length>=2){r+=' '+s.slice(0,2);s=s.slice(2);}if(s.length>0)r+=' '+s;return r;};
 // телефон не разрывается переносом строки: между группами цифр — неразрывный пробел
-const fmtPhone=p=>_fmtPhoneSp(p).replace(/ /g,'\u00a0');
+const fmtPhone=p=>(String(p||'').trim().startsWith('+')?'+':'')+_fmtPhoneSp(p).replace(/ /g,'\u00a0');
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d;};
 function safeDateFromInput(v){if(!v)return null;if(v.includes('-')){const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d);}if(v.includes('.')){const[d,m,y]=v.split('.').map(Number);return new Date(y,m-1,d);}return new Date(v);}
 const fmtD=d=>{if(!d)return'';const dt=d instanceof Date?d:d.toDate?d.toDate():safeDateFromInput(String(d));if(!dt||isNaN(dt))return'';return('0'+dt.getDate()).slice(-2)+'.'+('0'+(dt.getMonth()+1)).slice(-2)+'.'+dt.getFullYear();};
@@ -2815,14 +2815,14 @@ function renderDetail(c){
   const hc=c.comment&&c.comment.trim();
   // Верхняя строка с именем и действиями
   // Шапка: «+ Оплата» и «Ещё»; ниже — позвонить и WhatsApp (просто чат, без готового текста). Остальное — в меню «Ещё»
-  const id=c.id,phs=(c.phones||[]).filter(Boolean),t1=phs.length?waPhone(phs[0]):'';
+  const id=c.id,phs=(c.phones||[]).filter(Boolean),t1=phs.length?whatsAppChatNumber(phs[0]):'';
   const callBtn=phs.length?(t1?'<a class="btn bgh cd-call" href="tel:+'+t1+'">':'<span class="btn bgh cd-call">')+TEL_ICO+'<span>'+esc(fmtPhone(phs[0]))+'</span>'+(t1?'</a>':'</span>'):'';
   const waB=dealWhatsApp(c)?'<button class="btn bwa cd-wa" onclick="openChat(\''+id+'\')" title="Открыть чат WhatsApp">'+WA_ICO+'WhatsApp</button>':'';
   const mi=(on,label,cls)=>'<button class="cd-mi'+(cls?' '+cls:'')+'" onclick="'+on+'">'+label+'</button>';
   const menu=mi("openContract('"+id+"')",'Подготовить договор')+(st!=='завершён'?mi("openDisc('"+id+"')",'Скидка'):'')+mi("openComment('"+id+"')",'Комментарий')+mi("openEdit('"+id+"')",'Изменить')+
     (window.AUTH?.perms==='*'&&pMaps().byId.has(c.clientPid)?mi("openCabinet('"+c.clientPid+"')",'Личный кабинет'):'')+
     (c.archived?mi("archiveClient('"+id+"',false)",'Из архива'):s.balance>0.004?blockedArchive(c,s):mi("archiveClient('"+id+"',true)",'В архив'))+(clientHasMoney(id)?'':mi("delClient('"+id+"')",'Удалить','cd-del'))+
-    phs.slice(1).map(p=>{const t=waPhone(p);return t?'<a class="cd-mi" href="tel:+'+t+'">Позвонить '+esc(fmtPhone(p))+'</a>':'';}).join('');
+    phs.slice(1).map(p=>{const t=whatsAppChatNumber(p);return t?'<a class="cd-mi" href="tel:+'+t+'">Позвонить '+esc(fmtPhone(p))+'</a>':'';}).join('');
   const moreBtn='<details class="cd-more"><summary class="btn bgh">Ещё<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:6px"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="cd-menu">'+menu+'</div></details>';
   const header='<div class="cd-head"><div class="cd-hl"><h1 tabindex="-1" class="cd-name">'+nameRep(c.name,dups)+'</h1><div class="cd-meta"><span>№'+esc(c.contractId||'—')+'</span><span>от '+esc(c.date||'—')+'</span>'+(st==='завершён'?'<span class="badge bd">Завершён</span>':'<span class="badge ba">Активный</span>')+'</div></div>'+dealBalanceSummary(c,s)+'<div class="cd-acts'+(st==='завершён'?' no-pay':'')+'">'+(st!=='завершён'?'<button class="btn bg cd-pay" onclick="openPay(\''+id+'\')">+ Оплата</button>':'')+callBtn+waB+moreBtn+'</div></div>';
   const dupsBlock=dups.length?'<div style="background:rgba(255,165,2,0.06);border:1px solid rgba(255,165,2,0.2);border-radius:var(--r2);padding:10px 14px;margin-bottom:14px;font-size:var(--fs-xs)"><div style="color:var(--yellow);font-weight:700;margin-bottom:6px">Другие договоры клиента</div>'+dups.map(d=>'<div class="cd-dup" role="button" tabindex="0" onclick="openC(\''+d.id+'\')">№'+esc(d.contractId||'—')+' — '+esc(d.product||'—')+' ('+effStatus(d)+')</div>').join('')+'</div>':'';
@@ -3156,11 +3156,16 @@ const WA_DEF={
 };
 const WA_KEYS=['soon','today','overdue'],WA_IDS={soon:'waSoon',today:'waToday',overdue:'waOverdue'};
 S.wa={...WA_DEF};
-function waPhone(p){let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);else if(d.length===10&&d[0]==='9')d='7'+d;return d.length>=10?d:'';}
-function fmtWhatsAppNumber(value){
-  const raw=String(value||'').trim();
-  return (raw.startsWith('+')?'+':'')+fmtPhone(raw);
+function waPhone(p){
+  const raw=String(p||'').trim();
+  let d=raw.replace(/\D/g,'');
+  if(!raw.startsWith('+')){
+    if(d.length===11&&d[0]==='8')d='7'+d.slice(1);
+    else if(d.length===10&&d[0]==='9')d='7'+d;
+  }
+  return d.length>=10?d:'';
 }
+function fmtWhatsAppNumber(value){return fmtPhone(value);}
 function whatsAppChatNumber(value){
   const raw=String(value||'').trim();
   if(!/^\+?[\d()\s-]+$/.test(raw))return '';
@@ -4492,11 +4497,14 @@ async function savePerson(){
   const phones=[...document.querySelectorAll('#pfPhones input')].map(i=>i.value.replace(/[^\d+]/g,'')).filter(Boolean);
   const addr=document.getElementById('pf_addr').value.trim(),note=document.getElementById('pf_note').value.trim();
   const actualAddr=document.getElementById('pf_actual').value.trim();
-  const whatsapp=document.getElementById('pf_wa').value.trim();
+  let whatsapp=document.getElementById('pf_wa').value.trim();
   const warn=t=>{document.getElementById('pfWarn').innerHTML=t;};
   if(whatsapp&&!whatsAppChatNumber(whatsapp)){markFieldError('pf_wa','Проверьте номер WhatsApp.');return;}
   if(name.split(' ').length<2){markFieldError('pf_name','Укажите фамилию и имя.');return;}
   const idx=personIndex(),old=_pf.key?idx.get(_pf.key):null;
+  if(field('pfSamePhone').checked&&old?.whatsapp&&samePhoneEntry(old.whatsapp,whatsapp)){
+    whatsapp=old.whatsapp;
+  }
   // Тёзки: ФИО может повторяться, но переспрашиваем, что это другой человек
   const twins=[...idx.values()].filter(p=>personKey(p.name)===nk&&(!old||p.key!==old.key));
   const twinKey=JSON.stringify([nk,twins.map(p=>p.id).sort()]);

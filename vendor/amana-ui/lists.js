@@ -221,7 +221,7 @@ function paymentProgress(r){
 function paymentInspector(due,buttons){
   const r=paymentView.find(r=>paymentKey(r)===selectedPaymentKey);
   if(!r)return '';
-  const c=r.c,tel=waPhone((c.phones||[]).find(Boolean)||'');
+  const c=r.c,tel=whatsAppChatNumber((c.phones||[]).find(Boolean)||'');
   return `<aside class="ux-panel payment-inspector" aria-live="polite">
     <strong>${esc(c.name)}</strong>
     <div class="ux-hint">${esc(c.contractId)} · ${esc(c.product||'')}</div>
@@ -341,7 +341,7 @@ function setupListFilters(layer,kind){
 }
 
 function paymentMobileCard(r,due,buttons){
-  const c=r.c,phone=(c.phones||[]).find(Boolean),tel=phone&&waPhone(phone);
+  const c=r.c,phone=(c.phones||[]).find(Boolean),tel=phone&&whatsAppChatNumber(phone);
   const title='Платёж '+r.month+' из '+(c.months||'—');
   const date=r.df?'<s>'+esc(r.date)+'</s>':esc(r.date);
   const call=tel?'<a class="btn bsm bgh" href="tel:+'+tel+'"><span>'+TEL_ICO+' Позвонить</span><span class="payment-phone">'+esc(fmtPhone(phone))+'</span></a>':'<span class="ux-hint">Нет телефона</span>';

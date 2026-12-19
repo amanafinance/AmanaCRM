@@ -110,7 +110,27 @@ export default async function(){
       return [field('pfPhones').querySelector('input').value.replace(/\s/g,''),field('pf_wa').value.replace(/\s/g,''),field('pf_addr').value,field('pf_actual').value,field('pfSamePhone').checked,field('pfSameAddress').checked];
     });
     check('23. После открытия отдельные адреса и номера начинаются с введённой цифры',stored.join('|')==='80001000087|80001000086|Адрес из паспорта|Другой адрес|false|false',stored);
-    await p.evaluate(()=>{closeM('mPerson');openNew();pickChoose('f_name');});
+    await p.fill('#pfPhones input','+80001000007');
+    await p.fill('#pf_wa','+80001000007');
+    await p.click('#pfSave');
+    await p.waitForFunction(()=>!_saving&&!field('mPerson').classList.contains('on'));
+    const number=await p.evaluate(()=>{
+      const person=S.persons.find(x=>x.name==='Проверка Раздельных Номеров');
+      openPersonForm('p:'+person.id);
+      return [field('pfPhones').querySelector('input').value.replace(/\s/g,''),field('pfSamePhone').checked,
+        samePhoneEntry('80001000007','70001000007'),samePhoneEntry('+80001000007','80001000007')];
+    });
+    check('19, 23. Совпадение учитывает пробелы, различает +8, 8 и 7',number.join('|')==='+80001000007|true|false|false',number);
+    await p.fill('#pf_note','Изменена только заметка');await p.click('#pfSave');
+    await p.waitForFunction(()=>!_saving&&!field('mPerson').classList.contains('on'));
+    const links=await p.evaluate(()=>{
+      const person=S.persons.find(x=>x.name==='Проверка Раздельных Номеров');
+      openPerson('p:'+person.id);
+      return [person.phones[0],person.whatsapp,...[...field('personBody').querySelectorAll('.person-actions a')].map(a=>a.href)];
+    });
+    check('19, 61. При повторной записи международный номер сохранён и обе ссылки верны',
+      links.join('|')==='+80001000007|+80001000007|tel:+80001000007|https://wa.me/80001000007',links);
+    await p.evaluate(()=>{openNew();pickChoose('f_name');});
     await p.fill('#f_name','К-1');
     check('59. Выбор в сделке находит ровно одного клиента по К-1',await p.locator('#f_name_l [data-person-key]').count()===1&&await p.getAttribute('#f_name_l [data-person-key]','data-person-key')==='p:P0');
     await p.evaluate(()=>pickSet('f_name',encodeURIComponent('p:P0')));

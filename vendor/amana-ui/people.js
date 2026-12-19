@@ -8,10 +8,14 @@ function syncPhoneLabels(){
 function removePersonPhone(btn){
   btn.parentElement.remove();markFormDirty(field('mPerson'));syncPhoneLabels();
 }
+function samePhoneEntry(a,b){
+  const digits=v=>String(v||'').replace(/[()\s-]/g,'');
+  return !!digits(a)&&digits(a)===digits(b);
+}
 function preparePersonFields(person){
   const first=field('pfPhones').querySelector('input');
   syncPhoneLabels();
-  field('pfSamePhone').checked=!!person?.whatsapp&&!!first.value&&person.whatsapp===first.value;
+  field('pfSamePhone').checked=samePhoneEntry(person?.whatsapp,first.value);
   field('pfSameAddress').checked=!!person?.addr&&person.addr===person.actualAddr;
   first.oninput=field('pf_addr').oninput=syncPersonFields;
   field('pf_name').oninput=()=>{
