@@ -1795,12 +1795,13 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="mover" id="mInvMonth"><div class="modal"><div class="mtitle" id="imTitle"></div><div id="imBody"></div><div class="mft" id="imFt"></div></div></div>
 
 <div class="mover" id="mView"><div class="modal msm">
-<div class="mtitle">Настройка вида</div>
-<div class="ftabs" id="vwTabs"></div>
-<div class="inv-hint" id="vwHint"></div>
-<div id="vwPreview" class="ux-panel" hidden></div>
+<div class="mtitle" id="vwTitle">Настройка вида</div>
+<div id="vwPreview" class="ux-panel" aria-live="polite" hidden></div>
+<div class="ux-hint" id="vwHint"></div>
 <div id="vwList" class="vw-list"></div>
-<div class="mft"><button class="btn bgh bsm vw-reset" onclick="vwReset()">По умолчанию</button><button class="btn bgh" onclick="requestDialogClose('mView')">Отмена</button><button class="btn bg" onclick="vwSave()">Сохранить</button></div>
+<details id="vwTotals"><summary>Настроить итоги</summary><div id="vwTotalsBody"></div></details>
+<button class="btn bgt vw-reset" onclick="vwReset()">Вернуть стандартный вид</button>
+<div class="mft"><button class="btn bgh" onclick="requestDialogClose('mView')">Отмена</button><button class="btn bg" onclick="vwSave()">Сохранить вид</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="fdOverlay"><div class="fdo-title" id="fdo_title"></div><div id="fdo_body"></div><div class="fdo-btns"><button class="fdo-reset" id="fdo_reset">Сбросить</button><button class="fdo-apply" id="fdo_apply">Применить</button></div></div>
@@ -2824,8 +2825,8 @@ function renderDetail(c){
     (c.archived?mi("archiveClient('"+id+"',false)",'Из архива'):s.balance>0.004?blockedArchive(c,s):mi("archiveClient('"+id+"',true)",'В архив'))+(clientHasMoney(id)?'':mi("delClient('"+id+"')",'Удалить','cd-del'))+
     phs.slice(1).map(p=>{const t=whatsAppChatNumber(p);return t?'<a class="cd-mi" href="tel:+'+t+'">Позвонить '+esc(fmtPhone(p))+'</a>':'';}).join('');
   const moreBtn='<details class="cd-more"><summary class="btn bgh">Ещё<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:6px"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="cd-menu">'+menu+'</div></details>';
-  const header='<div class="cd-head"><div class="cd-hl"><h1 tabindex="-1" class="cd-name">'+nameRep(c.name,dups)+'</h1><div class="cd-meta"><span>№'+esc(c.contractId||'—')+'</span><span>от '+esc(c.date||'—')+'</span>'+(st==='завершён'?'<span class="badge bd">Завершён</span>':'<span class="badge ba">Активный</span>')+'</div></div>'+dealBalanceSummary(c,s)+'<div class="cd-acts'+(st==='завершён'?' no-pay':'')+'">'+(st!=='завершён'?'<button class="btn bg cd-pay" onclick="openPay(\''+id+'\')">+ Оплата</button>':'')+callBtn+waB+moreBtn+'</div></div>';
-  const dupsBlock=dups.length?'<div style="background:rgba(255,165,2,0.06);border:1px solid rgba(255,165,2,0.2);border-radius:var(--r2);padding:10px 14px;margin-bottom:14px;font-size:var(--fs-xs)"><div style="color:var(--yellow);font-weight:700;margin-bottom:6px">Другие договоры клиента</div>'+dups.map(d=>'<div class="cd-dup" role="button" tabindex="0" onclick="openC(\''+d.id+'\')">№'+esc(d.contractId||'—')+' — '+esc(d.product||'—')+' ('+effStatus(d)+')</div>').join('')+'</div>':'';
+  const header='<div class="cd-head"><div class="cd-hl"><h1 tabindex="-1" class="cd-name">'+nameRep(c.name,dups)+'</h1><div class="cd-meta"><span>№'+esc(c.contractId||'—')+'</span><span>от '+esc(c.date||'—')+'</span>'+(st==='завершён'?'<span class="badge bd">Завершён</span>':s.overdue>0?'<span class="badge bo">Просрочка</span>':'<span class="badge ba">Активный</span>')+'</div></div>'+dealBalanceSummary(c,s)+'<div class="cd-acts'+(st==='завершён'?' no-pay':'')+'">'+(st!=='завершён'?'<button class="btn bg cd-pay" onclick="openPay(\''+id+'\')">+ Оплата</button>':'')+callBtn+waB+moreBtn+'</div></div>';
+  const dupsBlock=dups.length?'<div class="cd-others"><strong>Другие договоры клиента</strong>'+dups.map(d=>'<button class="cd-dup" type="button" onclick="openC(\''+d.id+'\')">№'+esc(d.contractId||'—')+' — '+esc(d.product||'—')+' ('+effStatus(d)+')</button>').join('')+'</div>':'';
   // Данные клиента и поручителя
   const _pi=personIndex(),_pl=(n,k)=>'<a href="#" class="plink" onclick="event.preventDefault();openPerson(\''+encodeURIComponent(k||'')+'\')">'+esc(n)+'</a>';
   const contact=c.clientPid&&pMaps().byId.get(c.clientPid);
@@ -2856,11 +2857,11 @@ function renderDetail(c){
   const histBlock='<div class="cph" style="margin-top:8px"><button class="cphhdr" type="button" aria-expanded="'+!!ho+'" aria-controls="cphb_'+c.id+'" onclick="tog2(\'cphb_'+c.id+'\',\'ca_'+c.id+'\')"><span style="font-size:var(--fs-xs);font-weight:700;color:var(--t2)">История платежей ('+s.cPays.length+')</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="ca_'+c.id+'"><polyline points="'+(ho?'18 15 12 9 6 15':'6 9 12 15 18 9')+'"/></svg></button><div class="cphbody'+(ho?' on':'')+'" id="cphb_'+c.id+'">'+(s.cPays.length?'<table class="tbl" style="margin-top:5px"><thead><tr><th class="plain">Дата</th><th class="plain">Сумма</th><th class="plain">Тип</th><th class="plain">Способ</th><th style="width:36px"></th></tr></thead><tbody>'+histRows+'</tbody></table>':'<span style="color:var(--t3);font-size:var(--fs-xs);padding:8px">Нет</span>')+'</div></div>';
   // Правая колонка
   const commentCard=hc?'<div class="sc cd-cmt" style="margin-bottom:10px;border-color:rgba(91,143,249,0.2)"><div class="sl">Комментарий <span style="font-weight:400;text-transform:none;letter-spacing:0">'+esc(c.commentDate||'')+'</span></div><div style="font-size:var(--fs-xs);color:var(--t2);line-height:1.5">'+esc(c.comment)+'</div></div>':'';
-  const rightCol='<div>'+commentCard+'</div>';
+  const extras=commentCard||dupsBlock?'<div class="cd-side">'+commentCard+dupsBlock+'</div>':'';
   // на телефоне — одна колонка: остаток и просрочка, затем график и история, потом данные клиента и товара
   const mob=window.innerWidth<=768;
   const leftCol='<div class="cd-main">'+(mob?schedBlock+histBlock+clientCard+guarantorCard+itemCard:clientCard+guarantorCard+itemCard+schedBlock+histBlock)+'</div>';
-  document.getElementById('cDetail').innerHTML=header+dupsBlock+'<div class="cd-grid">'+leftCol+rightCol.replace('<div>','<div class="cd-side">')+'</div>';
+  document.getElementById('cDetail').innerHTML=header+'<div class="cd-grid">'+extras+leftCol+'</div>';
 }
 document.addEventListener('click',e=>{document.querySelectorAll('details.cd-more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.cd-mi'))d.open=false;});});
 function tog2(bid,aid){const b=document.getElementById(bid),a=document.getElementById(aid);if(!b)return;
@@ -4438,9 +4439,10 @@ function renderPerson(){
   const contacts=personActions(g);
   const K=encodeURIComponent(g.key);
   let h='<button class="btn bgh bsm" style="margin-bottom:12px" onclick="goBackTo(\'people\')">'+uiIcon('left')+' Все клиенты</button>'+
-    '<div class="ph"><div><h1 class="pt" tabindex="-1">'+esc(g.name)+(g.no?' <span class="badge bd" style="vertical-align:middle">'+g.no+'</span>':'')+(g.oldNo&&g.oldNo!==g.no?' <span class="inv-muted" style="font-size:var(--fs-xs);font-weight:400">было '+esc(g.oldNo)+'</span>':'')+'</h1></div>'+
-    '<div class="pa">'+(g.id&&window.AUTH?.perms==='*'?'<button class="btn bgh" id="personCabinet" onclick="openCabinet(\''+g.id+'\')">Личный кабинет</button>':'')+(!g.deals.length&&!g.guar.length&&g.id?'<button class="btn br" onclick="delPerson(\''+g.id+'\')">Удалить</button>':'')+'<button class="btn bgh" onclick="openPersonForm(decodeURIComponent(\''+K+'\'))">Изменить</button><button class="btn bg" onclick="openNew(decodeURIComponent(\''+K+'\'))">+ Сделка</button></div></div>'+
-    contacts+'<div class="ct">Сделки клиента · '+g.deals.length+'</div>';
+    '<div class="ph"><div><h1 class="pt" tabindex="-1">'+esc(g.name)+(g.no?' <span class="badge bd" style="vertical-align:middle">'+esc(g.no)+'</span>':'')+(g.oldNo&&g.oldNo!==g.no?' <span class="inv-muted" style="font-size:var(--fs-xs);font-weight:400">было '+esc(g.oldNo)+'</span>':'')+'</h1></div>'+
+    '<div class="pa">'+(g.id&&window.AUTH?.perms==='*'?'<button class="btn bgh" id="personCabinet" onclick="openCabinet(\''+g.id+'\')">Личный кабинет</button>':'')+(!g.deals.length&&!g.guar.length&&g.id?'<button class="btn br" onclick="delPerson(\''+g.id+'\')">Удалить</button>':'')+'<button class="btn bgh" onclick="openPersonForm(decodeURIComponent(\''+K+'\'))">Изменить</button></div></div>'+
+    contacts+'<div class="ux-tools person-deals"><div class="ct">Сделки клиента · '+g.deals.length+'</div>'+
+    '<button class="btn bg" onclick="openNew(decodeURIComponent(\''+K+'\'))">+ Сделка</button></div>';
   if(!g.deals.length)h+='<div class="card"><div class="empty" style="padding:20px">Сделок пока нет</div></div>';
   else{h+='<div class="deal-grid">';
     g.deals.sort((a,b)=>(parseD(b.c.date)||0)-(parseD(a.c.date)||0)).forEach(({c,st,status})=>{
@@ -6526,9 +6528,9 @@ const CARD_F={
 const CARD_DEF=['bal','over','next','status'];
 const CARD_DEF_OLD=['date','product','partner','price','prepay','cost','months','monthly','bal','over','addr','status'];
 const VW_META={
-  cols:{reg:CL_COLS,def:CL_COLS_DEF,hint:'Колонки таблицы «Сделки» на компьютере. Галочка — показывать. Порядок — перетащите строку мышью.'},
-  card:{reg:CARD_F,def:CARD_DEF,hint:'Строки карточки сделки на телефоне (раздел «Сделки»). ФИО, телефоны и № договора видны всегда. Порядок — зажмите строку пальцем и перетащите.'},
-  pcols:{reg:PCOLS,def:PCOLS_DEF,hint:'Колонки таблицы клиентов (на телефоне — строки карточки клиента). ФИО видно всегда. Галочка — показывать. Порядок — перетащите строку (на телефоне — зажмите пальцем).'}
+  cols:{reg:CL_COLS,def:CL_COLS_DEF,hint:'Включите нужные колонки и перетащите их в удобном порядке. Итоги выбираются отдельно.'},
+  card:{reg:CARD_F,def:CARD_DEF,hint:'Включите нужные строки. Потяните за значок справа, чтобы изменить порядок. Итоги выбираются отдельно.'},
+  pcols:{reg:PCOLS,def:PCOLS_DEF,hint:'Включите нужные поля. Потяните за значок справа, чтобы изменить порядок. ФИО видно всегда.'}
 };
 const totalFields=new Set(['bal','over','next','monthly','pricecost','months','paid','lastpay','price','prepay','cost','margin']);
 function supportsTotal(kind,key){
@@ -6585,28 +6587,35 @@ function clTableHtml(visible,list=visible){
 }
 // ---------- Модалка ----------
 let _vw={kind:'cols',tmp:null};
-const VW_LABEL={cols:'Колонки таблицы',card:'Карточка сделки',pcols:'Колонки клиентов'};
-function vwKinds(){if(_vw&&_vw.only)return[_vw.only];return window.innerWidth<=768?['card']:['cols'];}
-function openView(kind){_vw={only:kind==='pcols'?'pcols':null,kind:'cols',tmp:JSON.parse(JSON.stringify(S.ui))};const ks=vwKinds();_vw.kind=ks.includes(kind)?kind:ks[0];vwRender();openM('mView');}
-function vwTab(kind){if(!vwKinds().includes(kind))return;_vw.kind=kind;vwRender();}
+function openView(kind){
+  const k=kind==='pcols'?'pcols':innerWidth<=768?'card':'cols';
+  _vw={kind:k,tmp:JSON.parse(JSON.stringify(S.ui))};
+  field('vwTotals').open=false;
+  vwRender();field('vwList').scrollTop=0;openM('mView');
+}
 function vwRender(){
   const k=_vw.kind,meta=VW_META[k],list=_vw.tmp[k];
-  const ks=vwKinds();if(!ks.includes(_vw.kind))_vw.kind=ks[0];
-  document.getElementById('vwTabs').innerHTML=ks.map(x=>'<button class="ft'+(x===_vw.kind?' on':'')+'" onclick="vwTab(\''+x+'\')">'+VW_LABEL[x]+'</button>').join('');
+  field('vwTitle').textContent=k==='card'||k==='pcols'&&innerWidth<=768?'Вид карточки':k==='cols'?'Колонки сделок':'Колонки клиентов';
   const preview=field('vwPreview');
   preview.hidden=k==='cols'||innerWidth>768;
-  preview.innerHTML='<div class="ux-hint">Пример · '+(k==='pcols'?'клиент':'договор')+'</div>'+
+  preview.innerHTML='<div class="ppl-top"><strong>Пример карточки</strong><span>'+(k==='pcols'?'К-00001':'26-0026')+'</span></div>'+
     list.filter(x=>x.on).slice(0,3).map(x=>uxRow(meta.reg[x.k].n,viewExample(x.k))).join('');
-  document.getElementById('vwHint').textContent=meta.hint;
+  field('vwHint').textContent=meta.hint+(innerWidth>768?' С клавиатуры — Alt и стрелка вверх или вниз.':'');
   const grip='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
-  const totalBox=(field,index)=>supportsTotal(k,field.k) && (!['cost','margin'].includes(field.k)||can('v_cost'))
-    ? '<label class="vw-total"><input type="checkbox" aria-label="Итог: '+esc(meta.reg[field.k].n)+'" '+(field.on?'':'disabled ')+(field.on&&field.total!==false?'checked ':'')+'onchange="vwSetTotal('+index+',this.checked)">Итог</label>'
+  const totalBox=(x,i)=>x.on&&supportsTotal(k,x.k)&&(!['cost','margin'].includes(x.k)||can('v_cost'))
+    ? '<label class="vw-total ux-toggle">'+esc(meta.reg[x.k].n)+'<input type="checkbox" '+(x.total!==false?'checked ':'')+'onchange="vwSetTotal('+i+',this.checked)"></label>'
     : '';
-  document.getElementById('vwList').innerHTML=list.map((x,i)=>'<div class="vw-row'+(x.on?' on':'')+'" data-i="'+i+'"><label class="vw-chk"><input type="checkbox"'+(x.on?' checked':'')+' onchange="vwToggle('+i+',this.checked)"><span>'+meta.reg[x.k].n+'</span></label>'+totalBox(x,i)+'<div class="vw-grip" title="Перетащите">'+grip+'</div></div>').join('');
+  field('vwTotalsBody').innerHTML=list.map(totalBox).join('');
+  field('vwTotals').hidden=!field('vwTotalsBody').childElementCount;
+  document.getElementById('vwList').innerHTML=list.map((x,i)=>'<div class="vw-row'+(x.on?' on':'')+'" data-i="'+i+'"><label class="vw-chk ux-toggle"><input type="checkbox"'+(x.on?' checked':'')+' onchange="vwToggle('+i+',this.checked)"><span>'+meta.reg[x.k].n+'</span></label><div class="vw-grip" title="Перетащите">'+grip+'</div></div>').join('');
 }
 function vwSetTotal(index,checked){_vw.tmp[_vw.kind][index].total=checked;}
-function vwToggle(i,on){const l=_vw.tmp[_vw.kind];if(!on&&l.filter(x=>x.on).length<=1){toast('Нужно оставить хотя бы одно поле','ter');vwRender();return;}l[i].on=on;vwRender();
-  field('vwList').querySelectorAll('.vw-chk input')[i]?.focus({preventScroll:true});}
+function vwToggle(i,on){
+  const list=_vw.tmp[_vw.kind];
+  if(!on&&list.filter(x=>x.on).length<=1)toast('Нужно оставить хотя бы одно поле','ter');
+  else list[i].on=on;
+  vwRender();field('vwList').querySelectorAll('.vw-chk input')[i]?.focus({preventScroll:true});
+}
 // Порядок строк — перетаскиванием: мышью сразу, пальцем — после удержания (или сразу за значок ⋮⋮)
 let _vd=null,_vdNoClick=false;
 function vwScrollBox(){const l=document.getElementById('vwList');return l.scrollHeight>l.clientHeight+2?l:l.closest('.modal');}
@@ -6647,10 +6656,19 @@ function vwUp(){
   if(!d.on)return;
   _vdNoClick=true;setTimeout(()=>{_vdNoClick=false;},60);
   const l=_vw.tmp[_vw.kind];_vw.tmp[_vw.kind]=[...document.querySelectorAll('#vwList .vw-row')].map(r=>l[+r.dataset.i]);
-  vwRender();
+  const i=Array.from(field('vwList').children).indexOf(d.row);
+  vwRender();field('vwList').querySelectorAll('.vw-chk input')[i]?.focus({preventScroll:true});
 }
 (function(){const l=document.getElementById('vwList');if(!l)return;
   l.addEventListener('pointerdown',vwDown);
+  l.addEventListener('keydown',e=>{
+    if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key)||!e.target.matches('.vw-chk input'))return;
+    e.preventDefault();
+    const i=+e.target.closest('.vw-row').dataset.i,j=i+(e.key==='ArrowDown'?1:-1),list=_vw.tmp[_vw.kind];
+    if(j<0||j>=list.length)return;
+    [list[i],list[j]]=[list[j],list[i]];
+    vwRender();l.querySelectorAll('.vw-chk input')[j].focus();
+  });
   l.addEventListener('touchmove',e=>{if(_vd&&_vd.on)e.preventDefault();},{passive:false});
   l.addEventListener('contextmenu',e=>{if(_vd)e.preventDefault();});
   l.addEventListener('click',e=>{if(_vdNoClick){e.preventDefault();e.stopPropagation();}},true);

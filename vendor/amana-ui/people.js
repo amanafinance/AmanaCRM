@@ -105,6 +105,12 @@ function showDealPayments(button){
   header.focus();header.scrollIntoView({block:'center'});
 }
 function viewExample(key){
-  const examples={bal:'42 000 ₽',debt:'42 000 ₽',over:'0 ₽',price:'64 000 ₽',months:'6',product:'Телефон',phone:'8 000 000 00 01',no:'К-00001',status:'Активна',state:'Платит',date:'01.12.2026',next:'7 000 ₽',deals:'1',active:'1'};
+  const examples={
+    bal:'42 000 ₽',debt:'42 000 ₽',over:'7 000 ₽',price:'64 000 ₽',months:'8',product:'Телефон',phone:'8 000 000 00 01',
+    no:'К-00001',status:'Просрочка',state:'Просрочка',date:'01.09.2026',next:'7 000 ₽ · 01.12.2026',deals:'1',active:'1',
+    cost:'54 000 ₽',monthly:'7 000 ₽',paid:'22 000 ₽',total:'64 000 ₽',prepay:'8 000 ₽',margin:'10 000 ₽',guar:'0',done:'0',
+    lastpay:'7 000 ₽ · 01.11.2026',lastPay:'01.11.2026',lastDate:'01.09.2026',addr:'Садовая, 1',partner:'Магазин',
+    gname:'Иван Петров',comment:'Позвонить вечером',note:'После 18 часов'
+  };
   return examples[key]||'—';
 }

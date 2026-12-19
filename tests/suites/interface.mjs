@@ -5,7 +5,7 @@ export default async function(){
   // --- телефон
   const M=await device({vp:{width:390,height:844},mobile:true});await login(M.p);
   await M.p.evaluate(()=>openC('c0'));await wait(M.p,300);
-  const card=await M.p.evaluate(()=>{const g=document.querySelector('.cd-grid'),side=document.querySelector('.cd-side'),main=document.querySelector('.cd-main');
+  const card=await M.p.evaluate(()=>{const g=document.querySelector('.cd-grid'),side=document.querySelector('.deal-overview'),main=document.querySelector('.cd-main');
     const link=document.querySelector('#cDetail .plink');return{oneCol:getComputedStyle(g).gridTemplateColumns.split(' ').length===1,sideTop:side.getBoundingClientRect().top<main.getBoundingClientRect().top,
       schedFirst:main.firstElementChild&&main.firstElementChild.querySelector('[id^="schedb_"]')!==null,schedOpen:document.getElementById('schedb_c0').classList.contains('on'),linkColor:getComputedStyle(link).color};});
   check('карточка сделки на телефоне в одну колонку, остаток сверху',card.oneCol&&card.sideTop,card);

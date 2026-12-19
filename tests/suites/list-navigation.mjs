@@ -54,7 +54,18 @@ export default async function(){
         await box.press('Space');
         check('25. Новый пример, фокус на переключателе, итоги отдельно, без стрелок вверх и вниз',
           before!==await p.textContent('#vwPreview')&&await p.evaluate(()=>document.activeElement.matches('.vw-chk input')&&
-            !!field('vwList').querySelector('.vw-total')&&!field('vwList').querySelector('button')));
+            !!field('vwTotals').querySelector('.vw-total')&&!field('vwList').querySelector('button')));
+        const moved=await p.evaluate(()=>document.activeElement.parentElement.textContent);
+        await p.keyboard.press('Alt+ArrowDown');
+        check('25. Изменение порядка с клавиатуры сохраняет фокус на той же строке',await p.evaluate(moved=>
+          document.activeElement.matches('.vw-chk input')&&document.activeElement.parentElement.textContent===moved&&
+          document.activeElement.closest('.vw-row').dataset.i==='1',moved));
+        await p.locator('#vwTotals summary').click();
+        const total=p.locator('#vwTotalsBody input').first();
+        const prior=await total.isChecked();
+        await total.click();
+        check('25. Итог меняется независимо от видимости поля',await total.isChecked()!==prior&&
+          await p.evaluate(()=>_vw.tmp.card.filter(totalEnabled).length===field('vwTotalsBody').querySelectorAll(':checked').length));
         await p.evaluate(()=>{vwReset();closeM('mView');});
       }
     }
