@@ -450,3 +450,72 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
 }
 
 body.light #dStats .portfolio-now>.sc:first-child .ss,body.light .report-caption b,body.light .report-switch .btn[aria-pressed=true]{color:#355408}
+
+/* Сводка пула и расчёт по участнику */
+#invStats,#invPoolStats,.investor-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#invStats:empty{display:none}
+:is(#invStats,#invPoolStats,.investor-main)>*{margin:0;min-width:0;overflow-wrap:anywhere}
+:is(#invStats,#invPoolStats,.investor-main) .sv{font-size:var(--fs-2xl);line-height:1.25;margin-block:8px;white-space:normal}
+:is(#invStats,#invPoolStats,.investor-main) .ux-row{font-size:var(--fs-sm);row-gap:2px}
+#invStats .ux-grid{align-items:start;border-bottom:1px solid var(--brd2);padding-bottom:12px}
+#invStats .ux-grid>div:last-child{text-align:right}
+#invStats .ux-grid b{display:block;font-size:var(--fs-md);margin-top:4px}
+#invStats .ux-feature .ux-row{padding-block:6px;border:0}
+.inv-next{display:flex;flex-direction:column;align-items:stretch}
+.inv-next .btn{width:100%;margin-top:auto}
+.investor-balance .ux-grid{margin:12px 0;align-items:stretch}
+.investor-balance .btn{padding-inline:6px}
+.investor-balance .ux-row b.cg{font-size:var(--fs-lg)}
+.investor-actual{padding-bottom:8px;margin-bottom:8px;border-block:1px solid var(--brd2)}
+.inv-return .report-switch .btn{flex:1}
+.inv-return .report-switch{margin:10px 0}
+.inv-return .ftabs{margin:8px 0}
+.inv-return .return-scroll{overflow:auto;max-width:100%;scrollbar-color:var(--t3) var(--bg3)}
+.inv-return .return-scroll:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.inv-return .chx-inv{min-width:var(--chart-width,0)}
+#invContent .crow:focus-visible>td{background:var(--bg3)}
+#invContent .inv-person{display:inline-flex;align-items:center;min-height:36px}
+#invAlerts .inv-end-row>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+  #invStats,#invPoolStats,.investor-main{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:768px){
+  #page-investors .ph,.inv-hd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+  #page-investors .pa{width:auto}
+  #page-investors .pa .btn{padding-inline:10px}
+  .inv-hd{margin-bottom:10px}
+  .inv-hd .btn{padding-inline:10px}
+  .inv-return .report-switch .btn{font-size:var(--fs-xs);white-space:normal;padding-inline:4px}
+  #invStats .report-caption{margin-bottom:8px}
+  #invPoolStats .ux-panel .ux-row{padding-block:6px}
+  #invContent .inv-jm summary{min-height:44px}
+}
+.inv-log .inv-period{margin-bottom:14px}
+.inv-log .inv-period .inp{min-width:0;width:100%;max-width:100%}
+.inv-log-reset{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--t2);margin-bottom:12px}
+.inv-log-reset span{overflow-wrap:anywhere}
+.inv-log .inv-jm>summary{min-height:44px}
+.inv-log .inv-jm[open]>.btn{margin-bottom:10px}
+.inv-log .inv-jm .inv-jchip{white-space:normal;overflow-wrap:anywhere}
+.inv-log .inv-jm [data-inv-op].related{outline:2px solid var(--green);outline-offset:-2px}
+.inv-log .inv-jm .ib.ir{min-width:36px;min-height:36px}
+.io-amount-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.io-amount-label .lbl{margin-bottom:0}
+#ioAmountRow .btn{color:var(--green)}
+#ioHint,#idHint,.inv-next{line-height:1.5}
+#ioHint .report-caption b{white-space:normal;overflow-wrap:anywhere}
+#ioHint .ux-row,#idHint .ux-row,#imBody .ux-row{font-size:var(--fs-sm);row-gap:2px;line-height:1.4;padding-block:7px}
+#ioHint .ux-row span,#imBody .ux-row span{min-width:0;overflow-wrap:anywhere}
+#ioHint .ss,#ioHint .cy{margin:8px 0}
+#ioHint .report-caption{font-size:var(--fs-sm)}
+#ioHint .report-caption b{font-size:var(--fs-md)}
+#imBody .ux-feature{margin-top:0}
+#imBody .ux-feature .ux-row:last-child b{font-size:var(--fs-lg)}
+#imBody .ux-panel .btn,#imBody .ux-warning .btn{width:100%;margin-top:8px;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.45}
+#imBody .report-fold>summary{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--green)}
+#imMath{scroll-margin-top:80px}
+#imFt .btn{white-space:normal;padding-inline:12px}
+#imBody .ux-warning .btn{justify-content:space-between}
+#imBody .ux-warning .btn>span{min-width:0}
+#imBody .tbl-wrap:focus-visible{outline:2px solid var(--green)}
+#ioAmt,#ioWallet,#ioDep{width:100%;min-width:0;max-width:100%}
