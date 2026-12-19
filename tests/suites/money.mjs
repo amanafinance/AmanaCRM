@@ -21,7 +21,7 @@ export default async function(){
   check('наценка в ОПИУ за все месяцы = прибыли у инвесторов',Math.abs(pr.opiu-pr.all)<0.05,pr);
 
   const reportMargin=await p.evaluate(()=>{
-    S.perFin.v='l24';S.finTab='opiu';goTo('finance');
+    S.perFin.v='l24';S.finTab='opiu';goTo('finance');setReportView('all');
     const {from,to}=perRange(S.perFin);
     const events=invModel().events.filter(e=>e.kind==='profit'&&e.d>=from&&e.d<to);
     const total=(list,...sources)=>fmt(R2(list.filter(e=>sources.includes(e.src)).reduce((sum,e)=>sum+e.amount,0)));

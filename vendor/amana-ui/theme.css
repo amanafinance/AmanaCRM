@@ -194,7 +194,7 @@ body.light .ux-switch button[aria-pressed=true],body.light .deal-steps button[ar
   #dealPlan .stbl td{padding-inline:3px}
   #dealPlan .si{padding-inline:6px}
   #dealPlan .deal-calc{display:grid;grid-template-columns:1fr 1fr}
-  #dealPlan .deal-calc button{font-size:13px;padding:8px}
+  #dealPlan .deal-calc button{font-size:var(--fs-sm);padding:8px}
   #mClient .mft button{flex:1;min-width:0}
   #mClient #mCBtn{flex:1.5}
   #dealMode{width:100%}
@@ -209,7 +209,7 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
 @media(min-width:360px) and (max-width:768px){
   #mClient #dealTerms>.fg{grid-template-columns:repeat(2,minmax(0,1fr))}
   #dealTerms>.fg>.fgp:nth-child(-n+3){grid-column:1/-1}
-  #dealTerms .lbl{font-size:13px}
+  #dealTerms .lbl{font-size:var(--fs-sm)}
 }
 @media(max-width:379px){
   #dealPlan .stbl th:last-child{width:53%}
@@ -235,7 +235,7 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
 #mContract .contract-modal{scroll-padding-block:82px 90px}
 #mContract .mft button{white-space:normal;height:auto;line-height:1.3}
 @media(max-width:390px){
-  #mContract .contract-file .contract-actions button{padding-inline:6px;font-size:13px}
+  #mContract .contract-file .contract-actions button{padding-inline:6px;font-size:var(--fs-sm)}
   #mContract .mft .btn{flex-basis:0;min-width:0}
   #mContract #contractContinue{flex:1.8}
 }
@@ -257,7 +257,7 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
 #page-journal>.card{background:transparent;border:none}
 #jList .kcard{border-radius:16px;padding:12px 14px}
 .more-title{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-lg);padding:4px 10px 6px}
-#nb-sub-more .m-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--brd);background:var(--bg3);color:var(--text);font-size:21px}
+#nb-sub-more .m-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--brd);background:var(--bg3);color:var(--text);font-size:var(--fs-lg)}
 #nb-sub-more .nb-child{min-height:48px}
 #nb-sub-more .more-theme{border-top:1px solid var(--brd);margin-top:12px}
 #nb-sub-more .more-exit{margin-top:10px;border:1px solid var(--brd);justify-content:center;background:color-mix(in srgb,var(--red) 10%,var(--card))}
@@ -301,7 +301,7 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
   #page-security .ph{flex-wrap:wrap}
   #page-security .security-links{width:100%;flex-wrap:wrap}
   #page-security .security-links button{flex:1;padding-inline:5px}
-  #staffSteps button{font-size:13px}
+  #staffSteps button{font-size:var(--fs-sm)}
   #mStaff .mft #stNext{flex:1.8}
 }
 #partList .supplier-row,#walletList .wallet-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px 14px;padding:14px}
@@ -315,3 +315,138 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
 @media(max-width:1180px){
   #partList .supplier-row,#walletList .wallet-row{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Портфель и обзор */
+#page-dashboard .ph,#page-finance .ph{margin-bottom:14px}
+#dStats .kt{min-width:0}
+#dStats .portfolio-now{grid-template-columns:repeat(2,minmax(0,1fr))}
+.portfolio-now>.sc{display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere;min-height:0}
+.portfolio-now>.sc:first-child,body .sc.report-received{background:var(--accent-bg);border-color:color-mix(in srgb,var(--green) 25%,var(--brd))}
+.portfolio-now>.sc:first-child .sv{font-size:var(--fs-2xl);color:var(--text);margin-block:8px}
+.portfolio-now>.sc:first-child .kt-vis{min-height:0;flex:0 0 auto;margin:10px 0 0}
+.portfolio-now>.sc:first-child .kt-f{display:none}
+.portfolio-now>.sc:first-child .dsh-split .bar{height:7px}
+.due-card .ux-row{padding:7px 0;font-size:var(--fs-sm)}
+.due-card .due-now b{font-size:var(--fs-lg);line-height:1.15}
+.due-card .btn{width:100%;margin-top:10px;justify-content:center;white-space:normal}
+.due-card .ui-icon{margin-left:5px}
+#dStats .dsh-area:focus-visible,#finTable:focus-visible,.month-nav>div:focus-within{outline:2px solid var(--green);outline-offset:-2px;border-radius:6px}
+#dStats .dsh-tip{width:max-content;max-width:min(240px,100%);white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#dStats .dsh-tip .v{font-size:var(--fs-lg)}
+#dStats .dsh-tip .dsh-d svg{position:static;width:12px;height:12px}
+#dStats .kt-f{flex-wrap:wrap}
+#dStats .dsh-ht,#finBody .dsh-ht,#finBody .ct{font:700 var(--fs-md)/1.4 var(--fb);letter-spacing:-.02em;text-transform:none;color:var(--text)}
+.per.custom{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,460px)}
+.per.custom .per-sel{width:100%}
+.per .per-d.ux-panel{width:100%;margin:0;display:grid;gap:12px}
+.per .per-d .inp{min-width:0;width:100%;padding-inline:8px}
+.per-d .per-current{margin:0;padding:10px;background:var(--bg3);border-radius:8px}
+.per-d [aria-invalid=true]{border-color:var(--red)}
+#finBody .fin-tabs{padding:4px;border:1px solid var(--brd2);background:var(--surface);border-radius:14px}
+#finBody .fin-tabs .dsh-tab{font-family:var(--fb)}
+#finBody .fin-tabs .on{box-shadow:inset 0 0 0 1px var(--brd)}
+#finBody .sv,#dStats .sv{overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+.report-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.report-top .sc{margin:0;min-width:0}
+.report-received .sv{font-size:var(--fs-2xl);padding-block:6px}
+.report-caption{display:flex;align-items:center;justify-content:space-between;font-weight:700;gap:6px;flex-wrap:wrap;margin-bottom:10px;line-height:1.4}
+.report-caption b{font-size:var(--fs-xs);color:var(--green);padding:4px 8px;border-radius:18px;background:var(--focus)}
+.report-caption strong{font-size:var(--fs-lg)}
+#finBody .report-fold>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px;font-weight:600;gap:6px;list-style:none;font-size:var(--fs-sm)}
+.report-fold>summary::-webkit-details-marker{display:none}
+.report-fold[open]>summary .ui-icon{transform:rotate(180deg)}
+.sc>.report-fold{border-top:1px solid var(--brd);margin-top:10px}
+#finBody .ux-row{font-size:var(--fs-sm);row-gap:2px;line-height:1.5}
+#finBody .plan-bases small{display:block;color:var(--t3);font-size:var(--fs-xs)}
+.chart-basis{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:var(--fs-sm)}
+.chart-basis input{accent-color:var(--green);width:20px;height:20px}
+.report-controls,.month-nav{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.month-nav{margin:0}
+.month-nav>div{position:relative;text-align:center;min-width:156px}
+.month-nav label{font-weight:700;line-height:44px}
+.month-nav select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.month-nav .btn{padding:0;width:44px;min-height:44px}
+.report-switch{display:flex;gap:4px;align-items:center;border-radius:14px;border:1px solid var(--brd2);background:var(--surface);padding:4px}
+.report-switch .btn{color:var(--t2);background:none;box-shadow:none;border-color:transparent}
+.report-switch .btn[aria-pressed=true]{color:var(--green);background:var(--focus);border-color:var(--brd)}
+#finBody .fin-card{min-width:0;padding:0}
+#finBody .fin-tw{scroll-snap-type:none;scrollbar-color:var(--t3) var(--bg3);position:relative}
+#finBody .fin-t th[scope=row]{white-space:normal;font-weight:500;max-width:250px;line-height:1.3;vertical-align:middle}
+#finBody .fin-t :is(.fin-b,.fin-b2) th{font-weight:700;color:var(--green)}
+#finBody .fin-t th.n{white-space:normal;min-width:92px}
+#finBody .fin-t .fin-projection{background:color-mix(in srgb,var(--blue) 8%,var(--surface));color:var(--blue)}
+#finBody .fin-t tr:not(.fin-h)>*{padding-block:9px}
+#finBody .fin-t .fin-l{background:var(--surface)}
+#finBody .fin-t .fin-tot:not(.fin-projection){background:var(--bg3)}
+#finBody .fin-t .fin-b2 td.cr{color:var(--red)}
+#finBody .scroll-help{padding-inline:16px;color:var(--t2)}
+@media(min-width:1000px){
+  #finBody .fin-block .fin-tot{position:sticky;right:0;z-index:1}
+  #finBody .fin-block .fin-l{z-index:2}
+  #finBody .fin-block .fin-tot:has(+.fin-projection){right:var(--last-col,112px)}
+}
+@media(min-width:1240px){
+  #dStats .portfolio-now{grid-template-columns:minmax(0,1.14fr) minmax(0,1.23fr) repeat(2,minmax(0,1fr))}
+}
+@media(max-width:768px){
+  #page-dashboard .ph{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #page-dashboard .pa{display:contents}
+  #page-dashboard .pa .bg{grid-column:1/-1}
+  #page-dashboard #dashDate{font-size:var(--fs-xs)}
+  #dStats .portfolio-now>.sc:nth-child(-n+2){grid-column:1/-1;padding:13px 14px}
+  #dStats .portfolio-now>.sc:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #dStats .portfolio-now>.sc:first-child .ss{grid-row:1;grid-column:2;max-width:122px;text-align:right;color:var(--green)}
+  #dStats .portfolio-now>.sc:first-child :is(.sv,.kt-vis){grid-column:1/-1}
+  #dStats .portfolio-now>.sc:nth-child(n+3){justify-content:start;padding:12px;gap:4px}
+  #dStats .portfolio-now>.sc:nth-child(n+3) .kt-vis{min-height:0;flex:initial;margin:6px 0}
+  #dStats .portfolio-now>.sc:nth-child(n+3) .kt-f:empty{display:none}
+  #dStats .dsh-ctl,.per .per-sel{min-width:0}
+  #dStats .dsh-tip{max-width:min(200px,100%);padding:8px;min-width:0}
+  .per .per-d .inp{font-size:16px;padding-inline:5px}
+  .report-top{grid-template-columns:minmax(0,1fr)}
+  .report-top .sc{padding:14px}
+  #finBody .ux-grid .sv{font-size:var(--fs-lg)}
+  #finBody .fin-tabs{gap:2px}
+  #finBody .fin-tabs button{font-size:var(--fs-xs);flex:1 0 22%;white-space:normal;padding:5px 3px;line-height:1.2}
+  .month-nav,.report-switch{width:100%}
+  .report-switch .btn{flex:1;padding-inline:4px;font-size:var(--fs-sm)}
+  #finBody .fin-t th[scope=row]{max-width:136px}
+  #finBody .dsh-age{grid-template-columns:minmax(0,1fr) 12% minmax(0,1fr);gap:5px}
+  #finBody .dsh-age b{text-align:right}
+  #finBody .dsh-2{gap:10px}
+  #finBody .dsh-2>.ux-panel{margin:0}
+}
+#dStats .dsh-tip{--tip-width:min(212px,100%);width:var(--tip-width);max-width:var(--tip-width)}
+#dStats .dsh-tip .v{font-size:var(--fs-lg)}
+#dStats .kt.folded{justify-content:space-between}
+#dStats .kt.folded .dsh-click{cursor:pointer}
+#dStats .kt.folded summary{display:flex;align-items:center;justify-content:space-between;height:44px;font-size:var(--fs-xs);color:var(--green);list-style:none;cursor:pointer}
+#dStats .kt.folded .kt-vis{display:block}
+#dStats .portfolio-now>.sc:first-child .sv, .report-received .sv{font-size:var(--fs-2xl)}
+#dStats .portfolio-now>.sc:first-child .ss{background:var(--focus);border-radius:16px;align-self:start;padding:4px 8px;color:var(--green);width:fit-content}
+#dealScrollHint{font-size:var(--fs-xs);color:var(--t2);padding:8px 12px;border-bottom:1px solid var(--brd2)}
+#dealTable:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+#finBody .report-top>.sc:not(details){align-self:stretch}
+#finBody .report-top .report-profit{display:flex;flex-direction:column}
+.report-profit>.ux-grid{margin-bottom:10px}
+#page-finance:has(.fin-per .per:not(.custom)) .ph{float:left}
+#page-finance .fin-per:has(.per:not(.custom)){display:flex;justify-content:flex-end;align-items:center;min-height:64px}
+#page-finance .fin-tabs{clear:both}
+@media(max-width:768px){
+  #dStats .dsh-tip{--tip-width:min(192px,100%)}
+  #dStats .portfolio-now>.sc:nth-child(n+3){padding-bottom:4px}
+  #page-finance .fin-per:has(.per:not(.custom)){min-height:54px;margin-bottom:12px}
+  #page-finance .fin-per .per:not(.custom){width:min(39vw,210px);min-width:0}
+  #finRange{font-size:var(--fs-xs)}
+  #page-finance .fin-per .per:not(.custom) select{min-width:0;padding-left:9px;text-overflow:ellipsis}
+  #finBody .dsh-kv b{white-space:normal;overflow-wrap:anywhere;max-width:65%;text-align:right}
+  #finBody .dsh-kv .inv-muted{display:block}
+  #page-dashboard .dsh-h:has(#perDashSelect):not(:has(.custom)){display:grid;grid-template-columns:1fr minmax(0,40%);gap:8px}
+  .portfolio-now .dsh-wl>div{flex-wrap:wrap;white-space:normal}
+}
+@media(max-width:350px){
+  #page-finance:has(.fin-per .per:not(.custom)) .ph{float:none;margin-bottom:8px}
+  #page-finance .fin-per .per:not(.custom){width:100%}
+}
+
+body.light #dStats .portfolio-now>.sc:first-child .ss,body.light .report-caption b,body.light .report-switch .btn[aria-pressed=true]{color:#355408}

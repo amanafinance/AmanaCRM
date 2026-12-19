@@ -113,7 +113,7 @@ export default async function(){
     const r={cards:!!document.querySelector('#imBody .im-cards').offsetParent,table:!!document.querySelector('#imBody .tbl-wrap').offsetParent,n:document.querySelectorAll('#imBody .im-card').length,rows:document.querySelectorAll('#imBody tbody tr:not(.inv-subrow)').length};closeM('mInvMonth');return r;});
   check('окно месяца инвесторов на телефоне — карточки участников вместо таблицы',im.cards&&!im.table&&im.n===im.rows&&im.n>0,im);
 
-  const fin=await p.evaluate(async()=>{S.finTab='opiu';goTo('finance');await new Promise(r=>setTimeout(r,250));const l=document.querySelector('.fin-t tbody .fin-l');return{w:Math.round(l.getBoundingClientRect().width),sticky:getComputedStyle(l).position,shadow:getComputedStyle(l).boxShadow!=='none'};});
+  const fin=await p.evaluate(async()=>{S.finTab='opiu';goTo('finance');setReportView('all');await new Promise(r=>setTimeout(r,250));const l=document.querySelector('.fin-t tbody .fin-l');return{w:Math.round(l.getBoundingClientRect().width),sticky:getComputedStyle(l).position,shadow:getComputedStyle(l).boxShadow!=='none'};});
   check('ОПИУ на телефоне: колонка названий узкая, закреплена, с тенью у края',fin.w<=140&&fin.sticky==='sticky'&&fin.shadow,fin);
   // UI-аудит: числа и телефоны не рвутся, поручители столбиком, пустая выбранная колонка видна, «Счёт» вместо «Кошелёк»
   const ua=await p.evaluate(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const r={};
@@ -146,7 +146,7 @@ export default async function(){
   check('цвет верхней полосы меняется вместе с темой',tc[0]!==tc[1],tc);
 
   const reportScroll=await D.p.evaluate(async()=>{
-    S.perFin.v='l24';S.finTab='opiu';goTo('finance');
+    S.perFin.v='l24';S.finTab='opiu';goTo('finance');setReportView('all');
     const table=()=>document.querySelector('.fin-tw');
     const settle=async()=>{await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);};
     const initial=table().scrollLeft;

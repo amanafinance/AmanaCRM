@@ -1448,8 +1448,8 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="nb-sub-overlay" id="nbSubOverlay" onclick="closeAllSubMenus()"></div>
 <main class="main">
 <div id="page-dashboard" class="page"><div class="ph"><div><h1 class="pt" tabindex="-1">Главная</h1><div class="ps" id="dashDate"></div></div><div class="pa"><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div id="dStats"><div class="loading"><div class="spin"></div></div></div></div>
-<div id="page-finance" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Обзор</h1><div class="ps">Доходы и расходы за выбранный период</div></div></div><div id="finBody"><div class="loading"><div class="spin"></div></div></div></div>
-<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-finance" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Обзор</h1><div id="finRange" class="ps fin-per-l">Доходы и расходы за выбранный период</div></div></div><div id="finBody"><div class="loading"><div class="spin"></div></div></div></div>
+<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div id="dealScrollHint" class="scroll-help" hidden>Таблицу можно прокручивать по горизонтали мышью или стрелками клавиатуры.</div><div id="dealTable" class="tbl-wrap" role="region" aria-label="Список сделок"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
 <div id="page-client" class="page" style="display:none"><button class="bback" onclick="goBackTo(S.prevPage||'clients')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Назад</button><div id="cDetail"></div></div>
 
 
@@ -1461,7 +1461,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="quick-find" role="search"><label for="peopleFind">Поиск клиентов</label><input class="inp" id="peopleFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderPeople()"/></div><div class="card" style="padding:0;overflow:auto"><div id="pplList" tabindex="0" role="region" aria-label="Список клиентов"></div></div>
 </div>
 <div id="page-person" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div id="personBody"></div></div>
-<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1><div class="ps" id="remCount"></div></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button class="btn bgh rem-filter-btn" onclick="openRemFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgePayments" class="rem-filter-count" hidden></span></button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderReminders()"/></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1><div class="ps" id="remCount"></div></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button id="returnRemFilters" type="button" hidden class="btn bgh bsm" onclick="restorePaymentSearch()">Вернуть прежние условия</button><button class="btn bgh rem-filter-btn" onclick="openRemFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgePayments" class="rem-filter-count" hidden></span></button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderReminders()"/></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
 
 <div id="page-kassa" class="page" style="display:none">
 <div class="ph"><div><h1 class="pt" tabindex="-1">Касса</h1><div class="ps" id="kassaDate"></div></div><div class="pa"><button class="btn bg" onclick="openKassaOp()">+ Операция</button></div></div>
@@ -1800,6 +1800,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="fdOverlay"><div class="fdo-title" id="fdo_title"></div><div id="fdo_body"></div><div class="fdo-btns"><button class="fdo-reset" id="fdo_reset">Сбросить</button><button class="fdo-apply" id="fdo_apply">Применить</button></div></div>
 <div id="confirmLayer"></div>
 
+<script src="./vendor/amana-ui/reports.js?v=1"></script>
 <script src="./vendor/amana-ui/common.js?v=1"></script>
 <script src="./vendor/amana-ui/lists.js?v=1"></script>
 <script src="./vendor/amana-ui/directories.js?v=1"></script>
@@ -2241,7 +2242,7 @@ function perRange(p){
   else if(v[0]==='l'){const k=parseInt(v.slice(1));f=mStart(y,m-k+1);t=mStart(y,m+1);l='Последние '+k+' '+invPlural(k,'месяц','месяца','месяцев');}
   else if(v==='all'){f=dataStart();t=mStart(y,m+1);l='За всё время';}
   else{f=safeDateFromInput(p.from)||mStart(y,m);const e=safeDateFromInput(p.to)||n;f.setHours(0,0,0,0);t=new Date(e.getFullYear(),e.getMonth(),e.getDate()+1);
-    if(t<=f)t=new Date(f.getFullYear(),f.getMonth(),f.getDate()+1);l=fmtD(f)+' — '+fmtD(new Date(t.getTime()-864e5));}
+    if(t<=f)return perRange({v:'m0'});l=reportDates({from:f,to:t});}
   return{from:f,to:t,label:l,v};
 }
 // Такой же по длине период перед этим — для сравнения
@@ -2251,29 +2252,6 @@ function perPrev(r){
   const days=Math.round((r.to-r.from)/864e5);return{from:new Date(r.from.getFullYear(),r.from.getMonth(),r.from.getDate()-days),to:r.from,days};
 }
 function perPrevLabel(pr){return pr.months===1?'к прошлому месяцу':pr.months===12?'к прошлому году':'к прошлому периоду';}
-function perHtml(key,cb){
-  const p=S[key],ys=dataYears(),o=PER_PRESETS.map(([v,t])=>'<option value="'+v+'"'+(p.v===v?' selected':'')+'>'+t+'</option>').join('')+
-    '<optgroup label="Год">'+ys.map(y=>'<option value="Y'+y+'"'+(p.v==='Y'+y?' selected':'')+'>'+y+'</option>').join('')+'</optgroup>';
-  let h='<span class="per"><select class="inp sel per-sel" aria-label="Период" onchange="perSet(\''+key+'\',this.value,\''+cb+'\')">'+o+'</select>';
-  const di=(k,l)=>'<input class="inp" type="date" min="2000-01-01" max="2100-12-31" aria-label="'+l+'" value="'+p[k]+'" onkeydown="perKey(event,this)" onchange="perCh(this)" onblur="perBlur(this)"/>';
-  if(p.v==='custom')h+='<span class="per-d" data-k="'+key+'" data-cb="'+cb+'">'+di('from','С')+'<span>—</span>'+di('to','По')+'</span>';
-  return h+'</span>';
-}
-function perSet(key,v,cb){const p=S[key];p.v=v;if(v==='custom'&&!p.from){const n=new Date();p.from=dayKey(mStart(n.getFullYear(),n.getMonth()));p.to=dayKey(n);}window[cb]();}
-function perDate(key,k,v,cb){if(!v)return;const p=S[key];p[k]=v;if(p.from>p.to){if(k==='from')p.to=v;else p.from=v;}window[cb]();}
-// Свой период. Chrome на компьютере сообщает об изменении даты на каждой введённой цифре (год «2» → 0002),
-// а пересчёт страницы перерисовывает поле и обрывает ввод. Поэтому дата применяется, когда ввод закончен:
-// Enter, уход из обоих полей или выбор в календаре (на телефоне — колёсиком). Год вне 2000–2100 не берём.
-const perOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&+v.slice(0,4)>=2000&&+v.slice(0,4)<=2100;
-function perKey(e,el){el._typed=Date.now();if(e.key==='Enter'){e.preventDefault();perApply(el.closest('.per-d'));}}
-function perCh(el){if(el._typed&&Date.now()-el._typed<1000)return;perApply(el.closest('.per-d'));}
-function perBlur(el){const w=el.closest('.per-d');setTimeout(()=>{if(w&&w.isConnected&&!w.contains(document.activeElement))perApply(w);},0);}
-function perApply(w){
-  if(!w)return;const key=w.dataset.k,cb=w.dataset.cb,p=S[key],[a,b]=w.querySelectorAll('input');
-  let f=perOk(a.value)?a.value:p.from,t=perOk(b.value)?b.value:p.to;
-  if(f>t){if(f!==p.from)t=f;else f=t;}
-  if(f===p.from&&t===p.to){if(a.value!==f)a.value=f;if(b.value!==t)b.value=t;return;}
-  p.from=f;p.to=t;window[cb]();}
 // Разбить период на дни, месяцы или годы
 function perUnits(from,to,g){
   const u=[];let d=new Date(from);
@@ -2329,8 +2307,14 @@ function dRing(x){
 }
 function dTile(o){
   if(o.empty){o.vis='<div class="kt-msg">'+o.empty+'</div>';o.visStyle='';}
-  return'<div class="sc kt'+(o.empty?' kt-empty':'')+(o.onclick?' dsh-click':'')+'"'+(o.onclick?' onclick="'+o.onclick+'"':'')+'><div class="sl">'+o.label+'</div><div class="sv'+(o.cls?' '+o.cls:'')+'">'+o.value+'</div>'+(o.sub?'<div class="ss">'+o.sub+'</div>':'')+
-    '<div class="kt-vis'+(o.red?' red':'')+'"'+(o.visStyle?' style="'+o.visStyle+'"':'')+'>'+(o.vis||'')+'</div><div class="kt-f">'+(o.foot||'')+'</div></div>';
+  const link=o.onclick?' role="button" tabindex="0" onclick="'+o.onclick+'"':'';
+  const face='<div class="sl">'+o.label+'</div><div class="sv'+(o.cls?' '+o.cls:'')+'">'+o.value+'</div>'+(o.sub?'<div class="ss">'+o.sub+'</div>':'');
+  const chart='<div class="kt-vis'+(o.red?' red':'')+'"'+(o.visStyle?' style="'+o.visStyle+'"':'')+'>'+(o.vis||'')+'</div><div class="kt-f">'+(o.foot||'')+'</div>';
+  if(o.fold&&window.innerWidth<=768){
+    return '<div class="sc kt folded"><div class="'+(link?'ux-open dsh-click':'')+'"'+link+'>'+face+'</div>'+
+      '<details class="report-fold"><summary>'+o.fold+uiIcon('sortDown')+'</summary>'+chart+'</details></div>';
+  }
+  return'<div class="sc kt'+(o.empty?' kt-empty':'')+(link?' dsh-click ux-open':'')+'"'+link+'>'+face+chart+'</div>';
 }
 const dFoot=(cur,prev,lbl)=>{lbl=lbl||'к прошлому месяцу';const d=dDelta(cur,prev);return d?d+'<span>'+lbl+'</span>':'<span>'+lbl.replace(/^к /,'')+': '+dMoney(prev)+'</span>';};
 
@@ -2383,17 +2367,21 @@ function dshChart(ctx){
 function dshPoint(i){
   const P=S.dsh.pts,a=document.getElementById('dshArea');if(!P||!a||!P.us[i])return;
   const u=P.us[i],m=u.d,v=P.vals[i],x=P.X(i),cur=document.getElementById('dshCur'),dot=document.getElementById('dshDot'),tip=document.getElementById('dshTip');
+  tip.hidden=false;
+  a.setAttribute('aria-valuenow',String(i+1));
+  a.setAttribute('aria-valuetext',chartValueText(P,i));
   cur.style.left=x+'%';dot.style.left=x+'%';dot.style.top=P.Y(v)+'%';
   const dl=i>0&&P.typ!=='p'?dDelta(v,P.vals[i-1]):'';
   let t='<div>'+u.label+(u.cur?' · идёт':'')+(u.fut?' · впереди':'')+'</div><div class="v'+(v<0?' neg':'')+'">'+dVal(m[P.key],P.typ)+'</div>'+(dl?'<div>'+dl+' к предыдущему</div>':'');
-  if(P.key==='pay')t+='<div>По графику: '+dMoney(m.plan)+'</div><div>Выполнено: '+dPct(m.planPct)+'</div>';
+  if(P.key==='pay')t+='<div>По графику: '+dMoney(m.plan)+'</div><div>Выполнено: '+dPct(m.planPct)+'</div><div>Отклонение: '+dMoney(m.pay-m.plan)+'</div>';
   else if(P.key==='sales'||P.key==='deals'||P.key==='margin')t+='<div>'+m.deals+' '+invPlural(m.deals,'договор','договора','договоров')+' на '+dMoney(m.sales)+'</div><div>Наценка: '+dMoney(m.margin)+'</div>';
   else if(P.key==='net'||P.key==='netPct')t+='<div>Валовая прибыль: '+dMoney(m.grossNet)+'</div><div>Расходы: '+dMoney(m.exp)+'</div>';
   else if(P.key==='rate')t+='<div>Пришло '+dMoney(m.planPaid)+' из '+dMoney(m.planDue)+'</div>';
   else if(P.key==='flow')t+='<div>Пришло: '+dMoney(m.kIn)+'</div><div>Ушло: '+dMoney(m.kOut)+'</div>';
   tip.innerHTML=t;
-  if(x>55){tip.style.left='';tip.style.right=(100-x)+'%';tip.style.marginRight='14px';tip.style.marginLeft='';}
-  else{tip.style.right='';tip.style.left=x+'%';tip.style.marginLeft='14px';tip.style.marginRight='';}
+  const side=x>55?'right':'left';
+  tip.style[side==='left'?'right':'left']='';
+  tip.style[side]='clamp(0px, '+(x>55?100-x:x)+'% + 12px, 100% - var(--tip-width))';
 }
 document.addEventListener('pointerdown',e=>{const a=document.getElementById('dshArea');if(a&&a.classList.contains('act')&&!a.contains(e.target)){a.classList.remove('act');}});
 function dshBind(){
@@ -2403,8 +2391,8 @@ function dshBind(){
   let def=n-1;while(def>0&&P.us[def].fut)def--;
   const act=e=>{a.classList.add('act');pick(e);};
   a.onpointermove=e=>{if(e.pointerType!=='touch'||a.classList.contains('act'))act(e);};a.onpointerdown=act;
-  a.onpointerleave=e=>{if(e.pointerType!=='touch'){a.classList.remove('act');dshPoint(def);}};
-  dshPoint(def);
+  a.onpointerleave=e=>{if(e.pointerType!=='touch'&&!a.matches(':focus-visible')){a.classList.remove('act');dshPoint(def);}};
+  bindChartKeys(a,P);dshPoint(def);
 }
 // Портфель по поставщикам
 function dshPartners(ctx){
@@ -2424,7 +2412,8 @@ function renderDash(){
   const el=document.getElementById('dStats');if(!el||!pageOn('dashboard'))return;
   const ctx=finCtx(),curMk=monthKey(new Date()),{active,M}=ctx;
   const debt=active.reduce((a,x)=>a+x.s.balance,0),over=active.reduce((a,x)=>a+x.s.overdue,0);
-  const overCl=active.filter(x=>x.s.overdue>0.004).length;
+  const focus=reportFocus(el);
+  const expanded=Array.from(el.querySelectorAll('.folded details'),d=>d.open);
   const cash=S.wallets.reduce((a,w)=>a+(parseFloat(w.balance)||0),0);
   const last=[];for(let i=11;i>=0;i--)last.push(mkShift(curMk,-i));
   const lastD=last.map(mk=>finDerive(finFact(mk,ctx))),lastL=last.map(mkLabel);
@@ -2434,24 +2423,25 @@ function renderDash(){
   const ser=dshSeries(ctx,PD).us.filter(u=>!u.fut),serL=ser.map(u=>u.label);
   let acc=0;const cum=[0].concat(ser.map(u=>acc+=u.d.received));
   const rateCls=cur.rate===null?'':(cur.rate>=0.9?'cg':(cur.rate>=0.7?'cy':'cr'));
-  let h='<div class="dsh-h"><div class="dsh-ht">Портфель сейчас</div></div><div class="dsh-g4">';
+  let h='<div class="dsh-g4 portfolio-now">';
   const inTime=Math.max(0,debt-over);
-  h+=dTile({label:'Портфель (остаток долга)',value:dMoney(debt),cls:'cg',sub:active.length+' '+invPlural(active.length,'активный договор','активных договора','активных договоров'),onclick:"goBase('clients')",
+  h+=dTile({label:'Остаток долга',value:dMoney(debt),cls:'cg',sub:active.length+' '+invPlural(active.length,'договор','договора','договоров'),onclick:"goBase('clients')",
     vis:'<div class="dsh-split"><div class="bar"><i style="flex:'+inTime+';background:var(--green)"></i><i style="flex:'+over+';background:var(--red)"></i></div><div class="lg"><span style="--c:var(--green)">в срок '+dPct(debt>0?inTime/debt:0)+'</span><span style="--c:var(--red)">просрочка '+dPct(debt>0?over/debt:0)+'</span></div></div>'});
-  h+=dTile({label:'Просрочка',value:dMoney(over),cls:'cr',sub:overCl+' '+invPlural(overCl,'клиент','клиента','клиентов'),onclick:"goBase('reminders')",red:true,vis:dRing(debt>0?over/debt:0),foot:'<span>доля портфеля</span>'});
+  h+=dueCard(dueSummary(ctx.rem));
   const ws=activeWallets().map(w=>({n:w.name,b:parseFloat(w.balance)||0})).sort((a,b)=>b.b-a.b),wmx=Math.max(...ws.map(w=>w.b),1);
-  h+=dTile({label:'Деньги в кассах',value:dMoney(cash),sub:ws.length+' '+invPlural(ws.length,'счёт','счёта','счетов'),onclick:"goTo('kassa')",
+  h+=dTile({label:'В кассах',fold:'По счетам',value:dMoney(cash),sub:ws.length+' '+invPlural(ws.length,'счёт','счёта','счетов'),onclick:"goTo('kassa')",
     vis:'<div class="dsh-wl">'+ws.slice(0,3).map(w=>'<div><span>'+esc(w.n)+'</span><b>'+dMoney(w.b)+'</b>'+dBar(w.b/wmx)+'</div>').join('')+'</div>'});
-  h+=dTile({label:'Ожидаемая прибыль в портфеле',value:dMoney(M.profLeft||0),cls:'cb',sub:'ещё не получена',vis:'<span style="color:var(--blue);width:100%">'+dMiniBars(lastD.map(m=>m.grossNet),lastL)+'</span>',foot:'<span>получено наценки по месяцам</span>'});
+  h+=dTile({label:'Ожидаемая прибыль',fold:'Динамика',value:dMoney(M.profLeft||0),cls:'cb',sub:'ещё не получена',vis:'<span style="color:var(--blue);width:100%">'+dMiniBars(lastD.map(m=>m.grossNet),lastL)+'</span>',foot:'<span>получено наценки по месяцам</span>'});
   h+='</div><div class="dsh-h"><div class="dsh-ht">Показатели · '+esc(PD.label)+'</div><div class="dsh-ctl">'+perHtml('perDash','renderDash')+'</div></div><div class="dsh-g4">';
   h+=dTile({label:'Собрано денег',value:dMoney(cur.received),cls:'cg',sub:cur.payCnt+' '+invPlural(cur.payCnt,'платёж','платежа','платежей')+(cur.prepay?' + предоплаты '+dMoney(cur.prepay):''),vis:dSpark(cum),empty:cur.received?'':'За этот период платежей пока нет',foot:dFoot(cur.received,prev.received,pl)});
   h+=dTile({label:'Собираемость по графику',value:dPct(cur.rate),cls:rateCls,sub:'пришло '+dMoney(cur.planPaid)+' из '+dMoney(cur.planDue),
-    vis:'<span style="color:var(--'+(rateCls==='cr'?'red':rateCls==='cy'?'yellow':'green')+')">'+dRing(cur.rate)+'</span>',empty:cur.planDue?'':'Платежей по графику в этом периоде ещё не было',foot:'<span>с наступившим сроком</span>'});
+    vis:'<span style="color:var(--'+(rateCls==='cr'?'red':rateCls==='cy'?'yellow':'green')+')">'+dRing(cur.rate)+'</span>',empty:cur.planDue?'':'Платежей по графику в этом периоде ещё не было',foot:'<span>По наступившим срокам</span><span>За весь период '+dPct(cur.planPct)+' · '+dMoney(cur.pay)+' из '+dMoney(cur.plan)+'</span>'});
   h+=dTile({label:'Продажи',value:dMoney(cur.sales),sub:cur.deals+' '+invPlural(cur.deals,'договор','договора','договоров'),vis:dMiniBars(ser.map(u=>u.d.sales),serL),empty:cur.deals?'':'Новых договоров пока нет',foot:dFoot(cur.sales,prev.sales,pl)});
   h+=dTile({label:'Чистая прибыль',value:dMoney(cur.net),cls:cur.net<0?'cr':'cg',sub:'наценка в платежах − расходы',red:cur.net<0,vis:dSpark(ser.map(u=>u.d.net)),empty:cur.grossNet||cur.exp?'':'Платежей и расходов пока нет',foot:dFoot(cur.net,prev.net,pl)});
   h+='</div>';
   h+=dshChart(ctx)+dshPartners(ctx);
-  el.innerHTML=h;dshBind();
+  el.innerHTML=h;dshBind();reportReady(el,focus);
+  el.querySelectorAll('.folded details').forEach((d,i)=>d.open=!!expanded[i]);
 }
 
 // ---------- ПОКАЗАТЕЛИ БИЗНЕСА (ОПИУ) ----------
@@ -2477,166 +2467,6 @@ function overdueBreakdown(rows,debt){
   return group('К взысканию',late)+group('По исходному графику',scheduled)+
     (postponed.length?group('Из них с отсрочкой',postponed):'')+
     '<div class="inv-muted">Доли от остатка долга '+rubText(debt)+'. Одни и те же платежи могут попасть в обе группы. Суммы не складываются.</div>';
-}
-
-function renderFinance(){
-  const el=document.getElementById('finBody');if(!el)return;
-  const ctx=finCtx(),now=new Date(),curMk=monthKey(now);
-  const P=perRange(S.perFin),multiY=P.from.getFullYear()!==new Date(P.to.getTime()-1).getFullYear();
-  const periodKey=P.from.getTime()+':'+P.to.getTime();
-  const previousTable=el.querySelector('.fin-tw');
-  const scrollLeft=previousTable?.dataset.period===periodKey?previousTable.scrollLeft:null;
-  // Колонки: месяцы периода (части месяцев — по датам); период длиннее 3 лет — по годам
-  const g=perGran(P.from,P.to)==='y'?'y':'m';
-  // Средние расходы за 3 полных месяца до текущего — для прогноза
-  const last3=[1,2,3].map(i=>finFact(mkShift(curMk,-i),ctx));
-  const avg={sal:last3.reduce((a,o)=>a+o.salary,0)/3,opex:last3.reduce((a,o)=>a+o.opex,0)/3};
-  const cols=perUnits(P.from,P.to,g).map(u=>{const r=finPeriod(u.from,u.to,ctx,avg);
-    return{u,label:unitLabel(u,g,multiY),kind:r.kind,f:r.f,d:finDerive(r.f),est:r.kind==='past'?{}:r.est};});
-  const fact=finDerive(finSum([finFactF('',ctx,new Date(0),new Date(0)),...cols.filter(c=>c.kind!=='fut').map(c=>c.f)]));
-  // «За всё время»: прогноз — до последнего платежа по графику всех договоров, а не до конца текущего месяца
-  let fEnd=P.to;
-  if(P.v==='all'){const last=ctx.rem.reduce((a,r)=>r.eff instanceof Date&&!isNaN(r.eff)&&r.eff>a?r.eff:a,new Date(0));if(last>=P.to)fEnd=mStart(last.getFullYear(),last.getMonth()+1);}
-  const extra=fEnd>P.to?perUnits(P.to,fEnd,'m').map(u=>finPeriod(u.from,u.to,ctx,avg)):[];
-  const fc=finDerive(finSum([finFactF('',ctx,new Date(0),new Date(0)),...cols.map(c=>c.f),...cols.map(c=>c.est),...extra.map(e=>e.f),...extra.map(e=>e.est)]));
-  fc.plan=fact.plan+cols.filter(c=>c.kind==='fut').reduce((a,c)=>a+c.f.plan,0)+extra.reduce((a,e)=>a+e.f.plan,0);
-  const fLast=fmtD(new Date(fEnd.getTime()-864e5));
-  const overTotal=ctx.rem.filter(r=>r.over).reduce((a,r)=>a+r.left,0);
-  let h='<div class="fin-per">'+perHtml('perFin','renderFinance')+'<span class="fin-per-l">'+esc(P.label)+'</span></div>';
-
-  const P0=h.length;
-  // ===== Итоги периода =====
-  const hasFut=cols.some(c=>c.kind!=='past');
-  h+='<div class="dsh-h"><div class="dsh-ht">'+(hasFut?'Факт на сегодня':'Итоги периода')+'</div></div><div class="dsh-g4">';
-  h+=dCard('Продажи',dMoney(fact.sales),fact.deals+' '+invPlural(fact.deals,'договор','договора','договоров')+' · наценка '+dMoney(fact.margin));
-  h+=dCard('Поступило от клиентов',dMoney(fact.received),'план по графику выполнен на '+dPct(fact.planPct),'cg');
-  h+=dCard('Чистая прибыль',dMoney(fact.net),'рентабельность '+dPct(fact.netPct)+' от поступлений',fact.net<0?'cr':'cg');
-  h+=dCard(S.inv.length?'Прибыль компании':'Расходы',S.inv.length?dMoney(fact.company):dMoney(fact.exp),S.inv.length?'после доли инвесторов '+dMoney(fact.invShare):'зарплата '+dMoney(fact.salary)+' · прочие '+dMoney(fact.opex+fact.otherExp),S.inv.length?(fact.company<0?'cr':'cg'):'cr');
-  h+='</div>';
-  if(hasFut){
-    h+='<div class="dsh-h"><div class="dsh-ht" id="finFcTitle">'+(extra.length?'Прогноз до конца всех договоров · до '+fLast:'Прогноз до '+fLast)+'</div></div><div class="dsh-g4">';
-    h+=dCard('Поступления',dMoney(fc.pay+fc.prepay),'ещё ожидается '+dMoney(fc.pay-fact.pay)+' по графику','cb');
-    h+=dCard('Валовая прибыль',dMoney(fc.grossNet),'ещё ожидается '+dMoney(fc.grossNet-fact.grossNet),'cb');
-    h+=dCard('Чистая прибыль',dMoney(fc.net),'расходы в прогнозе — средние за 3 мес.'+(extra.length?', каждый месяц до '+fLast:''),fc.net<0?'cr':'cb');
-    h+=dCard('Просрочка к взысканию',dMoney(overTotal),'в прогноз не входит — это доп. деньги','cr');
-    h+='</div>';
-  }
-
-  const P1=h.length;
-  // ===== ОПИУ =====
-  const R=[
-    {h:'Продажи'},
-    {l:'Новых договоров',k:'deals',int:1},
-    {l:'Сумма договоров',k:'sales'},
-    {l:'Себестоимость товаров',k:'cost',neg:1},
-    {l:'Наценка по новым договорам',k:'margin',b:1},
-    {h:'Поступления от клиентов'},
-    {l:'План по графику',k:'plan',plan:1,all:1},
-    {l:'Отсроченные платежи (ожидаются)',k:'deferLeft',plan:1,all:1,noFact:1},
-    {l:'Платежи клиентов',k:'pay'},
-    {l:'Выполнение плана',k:'planPct',pct:1},
-    {l:'Предоплаты',k:'prepay'},
-    {l:'Итого поступило',k:'received',b:1},
-    {h:'Прибыли и убытки'},
-    {l:'Плановая наценка в платежах по графику',k:'planGross',plan:1,all:1},
-    {l:'Наценка в полученных деньгах (без предоплат)',k:'grossPay'},
-    {l:'Наценка в полученных деньгах (с предоплатами)',k:'gross'},
-    {l:'Скидки ниже себестоимости',k:'disc',neg:1},
-    {l:'Валовая прибыль',k:'grossNet',b:1},
-    {l:'Зарплата',k:'salary',neg:1},
-    {l:'Операционные расходы',k:'opex',neg:1},
-    {l:'Прочие расходы (учредителей)',k:'otherExp',neg:1},
-    {l:'Чистая прибыль',k:'net',b:2},
-    {l:'Рентабельность (от поступлений)',k:'netPct',pct:1},
-    ...(S.inv.length?[{l:'Доля инвесторов',k:'invShare',neg:1},{l:'Прибыль компании',k:'company',b:2}]:[]),
-    {h:'Движение денег (касса)'},
-    {l:'Закупка товара',k:'purchase',neg:1},
-    ...(S.inv.length?[{l:'Вклады инвесторов',k:'invIn'},{l:'Возврат капитала',k:'invOut',neg:1},{l:'Выплаты прибыли инвесторам',k:'invPay',neg:1}]:[]),
-    {l:'Итого пришло в кассу',k:'kIn'},
-    {l:'Итого ушло из кассы',k:'kOut',neg:1},
-    {l:'Чистый денежный поток',k:'flow',b:1}
-  ];
-  const estD=cols.map(c=>c.kind==='fut'?finDerive({...Object.fromEntries(Object.keys(c.f).map(k=>[k,0])),plan:c.f.plan,planGross:c.f.planGross,...c.est}):null);
-  const EST_KEYS=['pay','grossPay','gross','grossNet','salary','opex','exp','net','received'];
-  // Расходные строки (neg) хранятся положительными и показываются со знаком «−»; прочие отрицательные — красным
-  const cell=(v,r,cls)=>{
-    cls=cls||'';
-    if(v===null||v===undefined||!isFinite(v))return'<td class="n'+cls+'">—</td>';
-    if(r.pct)return'<td class="n'+cls+(v<0?' cr':'')+'">'+dPct(v)+'</td>';
-    if(r.int)return'<td class="n'+cls+'">'+v+'</td>';
-    const a=R2(v);
-    if(r.neg)return'<td class="n'+cls+'">'+(a>0.004?'−':'')+fmt(Math.abs(a))+'</td>';
-    return'<td class="n'+cls+(a<-0.004?' cr':'')+'">'+(a<-0.004?'−':'')+fmt(Math.abs(a))+'</td>';
-  };
-  let t='<div class="card fin-card"><div class="ct">ОПИУ '+(g==='y'?'по годам':'по месяцам')+' · '+esc(P.label)+'</div><div class="fin-tw"><table class="fin-t"><thead><tr><th class="fin-l">Показатель, ₽</th>'+
-    cols.map(c=>'<th class="n'+(c.kind==='cur'?' fin-cur':'')+(c.kind==='fut'?' fin-fut':'')+'">'+c.label+(c.kind==='cur'?'<div class="fin-tag">сейчас</div>':(c.kind==='fut'?'<div class="fin-tag">прогноз</div>':''))+'</th>').join('')+
-    '<th class="n fin-tot">'+(hasFut?'Факт на сегодня':'Итого за период')+'</th>'+(hasFut?'<th class="n fin-tot">Прогноз периода</th>':'')+'</tr></thead><tbody>';
-  R.forEach(r=>{
-    if(r.h){t+='<tr class="fin-h"><td colspan="'+(cols.length+(hasFut?3:2))+'"><span class="fin-hs">'+r.h+'</span></td></tr>';return;}
-    t+='<tr class="'+(r.b===2?'fin-b2':(r.b?'fin-b':''))+(r.plan?' fin-plan':'')+'"><td class="fin-l">'+r.l+'</td>';
-    cols.forEach((c,i)=>{
-      const cc=(c.kind==='cur'?' fin-cur':'')+(c.kind==='fut'?' fin-fut':'');
-      if(c.kind!=='fut'||r.all){t+=cell(c.d[r.k],r,cc);return;}
-      if(EST_KEYS.includes(r.k)||r.k==='planPct'||r.k==='netPct'){const v=estD[i][r.k];t+=r.k==='planPct'?cell(null,r,cc):cell(v,r,cc+' fin-est');return;}
-      t+=cell(null,r,cc);
-    });
-    t+=cell(r.noFact?null:fact[r.k],r,' fin-tot');
-    if(hasFut)t+=(['deals','sales','cost','margin','prepay','disc','invShare','company','purchase','invIn','invOut','invPay','kIn','kOut','flow'].includes(r.k)||r.k==='planPct')?cell(null,r,' fin-tot'):cell(fc[r.k],r,' fin-tot fin-est');
-    t+='</tr>';
-  });
-  t+='</tbody></table></div><div class="dsh-note">Прибыль считается по мере оплаты: в каждом рубле от клиента — и в предоплате, и в платежах — своя доля наценки (как в разделе «Инвесторы»). Скидка уменьшает наценку следующих платежей договора; в строку «Скидки» попадает только скидка ниже себестоимости. «План по графику» — суммы платежей со сроком в этом месяце. Серым курсивом — прогноз: ожидаемые платежи по графику (без просрочки) и средние расходы за последние 3 месяца.</div></div>';
-  h+='<div class="dsh-h"><div class="dsh-ht">Отчёт о прибылях и убытках</div></div>'+t;
-
-  const P2=h.length;
-  // ===== График года: план (серый), поступило (зелёный), чистая прибыль (оранжевый), прогноз (синий, со штриховкой) =====
-  const bc=cols.map((c,i)=>{const fut=c.kind==='fut',v=fut?estD[i]:c.d,rv=fut?v.pay:v.received,lt=fut?' b-est':'';
-    return{label:c.label,cur:c.kind==='cur',tip:[c.label+(c.kind==='cur'?' · идёт':fut?' · прогноз':''),'План по графику: '+dMoney(c.f.plan),(fut?'Ожидается: ':'Поступило: ')+dMoney(rv),'Чистая прибыль'+(fut?' (прогноз)':'')+': '+dMoney(v.net)],
-      bars:[{v:c.f.plan,cls:'b-plan'},{v:rv,cls:fut?'b-fc b-est':'b-fact'},{v:v.net,cls:'b-net'+lt}]};});
-  h+='<div class="card dsh-ch"><div class="dsh-ch-h"><div class="dsh-ch-t">План и факт поступлений</div></div><div class="dsh-sub">'+esc(P.label)+' · '+(g==='y'?'по годам':'по месяцам')+'</div>'+
-    chBars(bc,{legend:[['b-plan','План по графику'],['b-fact','Поступило'],['b-net','Чистая прибыль']].concat(cols.some(c=>c.kind==='fut')?[['b-fc','Прогноз']]:[])})+'</div>';
-
-  const P3=h.length;
-  // ===== Прогноз и просрочка =====
-  const futRows=ctx.rem.filter(r=>!r.over),overRows=ctx.rem.filter(r=>r.over);
-  const fcD=[[7,'7 дней'],[30,'30 дней'],[60,'60 дней'],[90,'90 дней']].map(([n,l])=>{const list=futRows.filter(r=>-r.days<=n);return{l,sum:list.reduce((a,r)=>a+r.left,0),prof:list.reduce((a,r)=>a+r.left*((ctx.byId[r.c.id]||{}).rp||0),0),cnt:list.length};});
-  const ag=[[1,30,'1–30 дней'],[31,60,'31–60 дней'],[61,90,'61–90 дней'],[91,1e9,'90+ дней']].map(([a,b,l])=>{const list=overRows.filter(r=>r.days>=a&&r.days<=b);return{l,sum:list.reduce((s,r)=>s+r.left,0),cl:new Set(list.map(r=>r.c.id)).size};});
-  const agMax=Math.max(1,...ag.map(x=>x.sum));
-  const {active}=ctx,debt=active.reduce((a,x)=>a+x.s.balance,0);
-  h+='<div class="dsh-h"><div class="dsh-ht">Ожидаемые деньги и просрочка</div></div><div class="dsh-2">';
-  h+='<div class="card"><div class="ct">Ожидается по графику</div>'+fcD.map(f=>dKv('Ближайшие '+f.l,dMoney(f.sum)+' <span class="inv-muted">· прибыль '+dMoney(f.prof)+'</span>')).join('')+
-    dKv('Весь остаток долга',dMoney(debt))+dKv('из него наценка (прибыль)','<span class="cb">'+dMoney(ctx.M.profLeft||0)+'</span>')+dKv('из него тело (себестоимость)',dMoney(ctx.M.inDeals||0))+'<div class="dsh-note">Без просрочки. Отсроченные платежи — по новой дате.</div></div>';
-  h+='<div class="card"><div class="ct">Просрочка по срокам</div>'+ag.map(x=>'<div class="dsh-age"><span>'+x.l+'</span>'+dBar(x.sum/agMax,'bad')+'<b>'+dMoney(x.sum)+' <span class="inv-muted">· '+x.cl+' дог.</span></b></div>').join('')+
-    overdueBreakdown(ctx.rem,debt)+'</div>';
-  h+='</div>';
-
-  const P4=h.length;
-  // ===== Экономика сделок и деньги =====
-  const ecoAll=ctx.rows.filter(x=>(parseFloat(x.c.price)||0)>0);
-  // Средняя сделка — по договорам, заключённым в выбранном периоде
-  const eco=ecoAll.filter(x=>{const d=dealDate(x.c);return d&&d>=P.from&&d<P.to;});
-  const sP=eco.reduce((a,x)=>a+(parseFloat(x.c.price)||0),0),sC=eco.reduce((a,x)=>a+(parseFloat(x.c.cost)||0),0),sPre=eco.reduce((a,x)=>a+(parseFloat(x.c.prepay)||0),0),sMo=eco.reduce((a,x)=>a+(parseInt(x.c.months)||0),0);
-  const wc=eco.filter(x=>(parseFloat(x.c.cost)||0)>0),wP=wc.reduce((a,x)=>a+(parseFloat(x.c.price)||0),0),wC=wc.reduce((a,x)=>a+(parseFloat(x.c.cost)||0),0);
-  const all=finDerive(finSum([...new Set(S.payments.map(p=>{const d=dTs(p.date);return d?monthKey(d):null;}).concat(S.kassaOps.map(o=>{const d=opDate(o);return d?monthKey(d):null;})).filter(Boolean))].map(mk=>finFact(mk,ctx))));
-  const cash=S.wallets.reduce((a,w)=>a+(parseFloat(w.balance)||0),0),payable=Object.values(ctx.M.bal||{}).reduce((a,b)=>a+Math.max(0,b.payable||0),0);
-  h+='<div class="dsh-h"><div class="dsh-ht">Экономика сделок</div></div><div class="dsh-2">';
-  h+='<div class="card"><div class="ct">Средняя сделка · за период</div>'+dKv('Средний чек',dMoney(eco.length?sP/eco.length:0))+dKv('Средняя себестоимость',dMoney(eco.length?sC/eco.length:0))+dKv('Наценка к закупке',dPct(wC?(wP-wC)/wC:null))+dKv('Маржа в цене',dPct(wP?(wP-wC)/wP:null))+dKv('Средний срок',(eco.length?String(Math.round(sMo/eco.length*10)/10).replace('.',','):'—')+' мес.')+dKv('Средняя предоплата',dPct(sP?sPre/sP:null))+'</div>';
-  h+='<div class="card"><div class="ct">За всё время</div>'+dKv('Договоров',String(ecoAll.length))+dKv('Продано на',dMoney(ecoAll.reduce((a,x)=>a+(parseFloat(x.c.price)||0),0)))+dKv('Поступило от клиентов',dMoney(all.received))+dKv('Валовая прибыль',dMoney(all.grossNet))+dKv('Расходы',dMoney(all.exp))+dKv('Чистая прибыль','<span class="'+(all.net<0?'cr':'cg')+'">'+dMoney(all.net)+'</span>')+'</div>';
-  const moneyCard='<div class="card"><div class="ct">Деньги сейчас</div>'+activeWallets().sort((a,b)=>(parseFloat(b.balance)||0)-(parseFloat(a.balance)||0)).map(w=>dKv(esc(w.name),'<span class="'+((parseFloat(w.balance)||0)<0?'cr':'')+'">'+dMoney(parseFloat(w.balance)||0)+'</span>')).join('')+dKv('<b style="color:var(--text)">Итого в кассах</b>',dMoney(cash))+
-    (S.inv.length?dKv('Капитал инвесторов',dMoney(ctx.M.poolCap||0))+dKv('К выплате инвесторам','<span class="cy">'+dMoney(payable)+'</span>')+dKv('Свободно','<span class="'+(cash-payable<0?'cr':'cg')+'">'+dMoney(cash-payable)+'</span>'):'')+'</div>';
-  h+='</div>';
-  // Вкладки: каждая помещается в 1–1,5 экрана; период общий для всех
-  const T=S.finTab||'sum',TABS=[['sum','Итоги'],['opiu','Доходы и расходы'],['money','Деньги и долги'],['deals','Сделки']];
-  const part={sum:h.slice(P0,P1)+h.slice(P2,P3),opiu:h.slice(P1,P2),
-    money:h.slice(P3,P4)+'<div class="dsh-h"><div class="dsh-ht">Деньги сейчас</div></div>'+moneyCard,
-    deals:h.slice(P4)+dshPartners(ctx)}[T];
-  el.innerHTML=h.slice(0,P0)+'<div class="dsh-tabs fin-tabs" role="navigation" aria-label="Разделы обзора">'+TABS.map(([k,l])=>'<button class="dsh-tab'+(k===T?' on':'')+'" aria-current="'+(k===T?'page':'false')+'" onclick="setFinanceTab(\''+k+'\')">'+l+'</button>').join('')+'</div>'+part;
-  // В новом периоде показываем текущий месяц, при обновлении сохраняем прокрутку.
-  const tw=el.querySelector('.fin-tw');
-  if(tw){
-    tw.dataset.period=periodKey;
-    const currentMonth=tw.querySelector('th.fin-cur');
-    tw.scrollLeft=scrollLeft??(currentMonth?Math.max(0,currentMonth.offsetLeft-230):0);
-  }
 }
 
 // ---------- CLIENTS LIST ----------
@@ -2687,9 +2517,15 @@ function renderClients(){
   renderClientsPaged();
 }
 function sizeDealList(){
-  if(window.matchMedia('(max-width:768px)').matches)return;
-  const box=document.querySelector('#page-clients > .card > .tbl-wrap');
-  if(!box || !box.getClientRects().length)return;
+  const box=field('dealTable'),hint=field('dealScrollHint');
+  if(!box||!box.getClientRects().length)return;
+  if(window.matchMedia('(max-width:768px)').matches){
+    box.removeAttribute('tabindex');box.removeAttribute('aria-describedby');hint.hidden=true;return;
+  }
+  box.tabIndex=0;
+  hint.hidden=box.scrollWidth<=box.clientWidth+1;
+  if(!hint.hidden)box.setAttribute('aria-describedby','dealScrollHint');
+  else box.removeAttribute('aria-describedby');
   const bottom=window.innerHeight;
   const height=Math.max(108,bottom-box.getBoundingClientRect().top-12);
   box.style.setProperty('--deal-list-height',height+'px');
@@ -4931,7 +4767,7 @@ function renderReminders(more){
   const cnt={all:rows.length,soon:rows.filter(r=>r.soon).length,today:rows.filter(r=>r.todayDue).length,overdue:rows.filter(r=>r.over).length,deferred:rows.filter(r=>r.df).length,partial:rows.filter(r=>r.partial).length};
   const lbl={all:'Все',soon:'Ближайшие 5 дней',today:'Сегодня',overdue:'Просрочка',deferred:'Отсроченные',partial:'Частично оплаченные'};
   const keys=['all','soon','today','overdue','deferred','partial'];
-  document.querySelectorAll('#remTabs .ft').forEach((b,i)=>{if(keys[i])b.textContent=lbl[keys[i]]+' ('+cnt[keys[i]]+')';});
+  document.querySelectorAll('#remTabs .ft').forEach((b,i)=>{if(keys[i]){b.dataset.tab=keys[i];b.textContent=lbl[keys[i]]+' ('+cnt[keys[i]]+')';}});
   const list=rows.filter(r=>reminderTabMatches(r,_remTab));
   const sum=R2(list.reduce((t,r)=>t+r.left,0));
   const people=new Set(list.map(paymentPersonKey)).size;
@@ -6699,7 +6535,7 @@ function clTableHtml(visible,list=visible){
   const footer=selected.size?'<tfoot><tr class="sum-row">'+cells+'</tr></tfoot>':'';
   const thead='<thead><tr>'+cols.map(c=>c.f?thF(c.f,c.h||c.n,'clients'):'<th><div class="th-cell"><span class="th-name">'+(c.h||c.n)+'</span></div></th>').join('')+'</tr></thead>';
   const tb=visible.length?'<tbody>'+visible.map(c=>'<tr data-key="deal-'+esc(c.id)+'">'+cols.map(col=>col.td(c)).join('')+'</tr>').join('')+'</tbody>':'<tbody><tr><td colspan="'+cols.length+'" style="text-align:center;padding:32px;color:var(--t3)">'+dealListEmpty()+(cfActive(S.CF)?'<button class="btn bgh bsm" style="margin-left:10px" onclick="resetMobileFilter(\'clients\')">Сбросить фильтры</button>':'')+'</td></tr></tbody>';
-  return'<table class="tbl">'+thead+tb+footer+'</table>';
+  return'<table class="tbl" aria-label="Договоры">'+thead+tb+footer+'</table>';
 }
 // ---------- Модалка ----------
 let _vw={kind:'cols',tmp:null};
@@ -6803,6 +6639,11 @@ async function vwSave(){
   // фокус показывает подсказку только с клавиатуры (при нажатии пальцем её показывает само нажатие)
   let downAt=0;document.addEventListener('pointerdown',()=>{downAt=Date.now();},true);
   document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.chx-col[data-tip]');if(c&&Date.now()-downAt>600)show(c);});
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||!e.target.matches('.chx-col'))return;
+    if(e.key==='Escape'){hide();return;}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click();}
+  });
   document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.chx-col'))hide();});
   // прокрутка прячет подсказку (кроме мелкого сдвига сразу после нажатия — браузер подтягивает столбик в фокус)
   window.addEventListener('scroll',()=>{if(cur&&Date.now()-shownAt>400)hide();},true);window.addEventListener('resize',()=>{if(cur)hide();});

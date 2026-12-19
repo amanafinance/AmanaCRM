@@ -135,7 +135,7 @@ function patchList(node,html){
   }
 }
 document.addEventListener('keydown',e=>{
-  if(!['Enter',' '].includes(e.key)||!e.target.matches('[data-key][tabindex], [data-key] [tabindex][onclick],.ux-open'))return;
+  if(e.defaultPrevented||!['Enter',' '].includes(e.key)||!e.target.matches('[data-key][tabindex], [data-key] [tabindex][onclick],.ux-open'))return;
   e.preventDefault();e.target.click();
 });
 
