@@ -514,7 +514,22 @@ body.light #dStats .portfolio-now>.sc:first-child .ss,body.light .report-caption
 .inv-return .return-scroll{overflow:auto;max-width:100%;scrollbar-color:var(--t3) var(--bg3)}
 .inv-return .return-scroll:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .inv-return .chx-inv{min-width:var(--chart-width,0)}
-#invContent .crow:focus-visible>td{background:var(--bg3)}
+#invContent .crow:focus-within>td{background:var(--bg3)}
+.inv-person,.month-open{color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.month-open,#bankWalletToggle{appearance:none;display:block;cursor:pointer;background:transparent;color:inherit;font:inherit;border:0;text-align:left;padding:0}
+.month-open{font-weight:700;min-height:36px}
+#bankWalletToggle{width:100%;min-height:44px}
+#kWallets .sv{font-size:var(--fs-lg);display:block;overflow-wrap:anywhere}
+#bankWalletToggle .sl{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#bankWalletToggle .ss{display:block}
+#bankWalletToggle .ui-icon{flex:none}
+#bankWalletToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#bankWallets .ux-row{font-size:var(--fs-sm);row-gap:2px}
+#bankWallets{margin-top:10px;border-top:1px solid var(--brd2)}
+#bankWalletToggle:focus-visible,.month-open:focus-visible,.inv-person:focus-visible,.cd-dup:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:768px){
+  .month-open,#invContent .inv-mob .inv-person{min-height:44px}
+}
 #invContent .inv-person{display:inline-flex;align-items:center;min-height:36px}
 #invAlerts .inv-end-row>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:900px){
