@@ -671,3 +671,32 @@ body.light .mf-modal input[type=date]{color-scheme:light}
   #page-settings .settings-jump{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .payment-terms{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Сумма закупки остаётся общей, даже если оплачивают с нескольких счетов. */
+.cash-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cash-terms .fgp{min-width:0}
+#koClientHint{overflow-wrap:anywhere;line-height:1.55}
+#koClientHint:not(:empty){font-size:var(--fs-sm);margin-top:8px!important}
+.purchase-settled{background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--blue);border-radius:12px;padding:8px 10px;margin-top:8px}
+#koAmtHint{margin-bottom:10px}
+#koSwap{margin-block:0 10px}
+#koCommit:disabled{background:var(--bg3);border-color:var(--brd2);color:var(--t3);cursor:not-allowed;opacity:1}
+#koImpact{font-size:var(--fs-sm);padding:10px 12px}
+#koImpact .ux-row{padding-block:7px}
+#koImpact .ux-row b{margin-left:auto}
+#splitRows{gap:0}
+#splitHint{overflow-wrap:anywhere}
+#splitRows .split-row{align-items:end;gap:8px}
+#splitRows .split-row .btn{width:auto;min-width:0}
+#splitRows .split-row label{font-size:var(--fs-sm)}
+#koDesc:read-only{font-size:var(--fs-sm)}
+@media(max-width:768px){
+  #page-kassa>.ph{flex-direction:row;align-items:center}
+  #page-kassa>.ph>.pa{width:auto}
+  #page-kassa>.ph .btn{padding-inline:16px}
+  #mKassa .mft{margin-top:12px!important}
+  #mKassa .mft #koCommit{flex-grow:1.7}
+}
+@media(max-width:379px){
+  .cash-terms{grid-template-columns:minmax(0,1fr)}
+}

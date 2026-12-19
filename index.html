@@ -1739,25 +1739,29 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 </div></div>
 <div class="mover" id="mKassa"><div class="modal msm">
 <div class="mtitle" id="koTitle">Операция в кассе</div>
-<div class="fgp" style="margin-bottom:10px"><label class="lbl">Тип операции *</label><select class="inp sel" id="koType" onchange="kassaTypeChanged()">
+<div class="fgp" style="margin-bottom:10px"><label class="lbl" for="koType">Тип операции *</label><select class="inp sel" id="koType" onchange="kassaTypeChanged()">
 <option value="purchase">Закупка товара</option>
 <option value="opex">Операционный расход</option>
 <option value="salary">Зарплата сотруднику</option>
 <option value="other_exp">Прочий расход (за счёт учредителей)</option>
-<option value="transfer">Перевод между кошельками</option>
+<option value="transfer">Перевод между счетами</option>
 </select><div id="koHint" class="ko-hint" style="display:none"></div></div>
-<div class="fgp" style="margin-bottom:10px;display:none;position:relative" id="koClientRow"><label class="lbl">Договор клиента *</label><input class="inp" type="text" id="koClientSearch" placeholder="Договор, клиент, телефон, поставщик" onkeydown="purchaseSearchKey(event)" aria-controls="koClientDropdown" aria-expanded="false" autocomplete="off" oninput="koClientSearchInput()" onfocus="koClientSearchInput(false)"/><input type="hidden" id="koClientId"/><div id="koClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);max-height:220px;overflow-y:auto;z-index:10;margin-top:2px;box-shadow:var(--sh)"></div><div style="font-size:var(--fs-xs);color:var(--t3);margin-top:3px" id="koClientHint"></div></div>
-<div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="koAmt" autocomplete="off" oninput="koManualAmount=true;koAmtHint()"/><div id="koAmtHint" class="ko-amt-hint"></div></div>
-<div class="fgp" style="margin-bottom:10px"><label class="lbl" for="koDate">Дата операции</label><input class="inp" type="date" id="koDate"/></div>
-<div class="fgp" style="margin-bottom:10px" id="koWalletRow"><label class="lbl" id="koWalletLbl">Счёт</label><select class="inp sel" id="koWallet"></select></div>
+<div class="fgp" style="margin-bottom:10px;display:none;position:relative" id="koClientRow"><label class="lbl" for="koClientSearch">Договор клиента *</label><input class="inp" type="text" id="koClientSearch" aria-describedby="koClientHint" placeholder="Договор, клиент, телефон, поставщик" onkeydown="purchaseSearchKey(event)" aria-controls="koClientDropdown" aria-expanded="false" autocomplete="off" oninput="koClientSearchInput()" onfocus="koClientSearchInput(false)"/><input type="hidden" id="koClientId"/><div id="koClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);max-height:220px;overflow-y:auto;z-index:10;margin-top:2px;box-shadow:var(--sh)"></div><div style="font-size:var(--fs-xs);color:var(--t3);margin-top:3px" id="koClientHint" role="status"></div></div>
+<div class="cash-terms">
+<div class="fgp"><label class="lbl" for="koAmt" id="koAmtLabel">Сумма, ₽ *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="koAmt" aria-describedby="koAmtHint" autocomplete="off" oninput="koManualAmount=true;koAmtHint()"/></div>
+<div class="fgp"><label class="lbl" for="koDate">Дата операции</label><input class="inp" type="date" id="koDate"/></div>
+</div>
+<div id="koAmtHint" class="ko-amt-hint"></div>
+<div class="fgp" style="margin-bottom:10px" id="koWalletRow"><label class="lbl" id="koWalletLbl" for="koWallet">Счёт</label><select class="inp sel" id="koWallet"></select></div>
 <div id="purchaseSplit" hidden>
+  <div id="splitHint" class="ux-hint" hidden></div>
   <div id="splitRows" class="ux-stack"></div>
   <button type="button" class="btn bgh" onclick="addPurchaseWallet()" id="splitAdd">+ Ещё счёт</button>
 </div>
 <button id="koSwap" class="btn bgh" type="button" hidden onclick="swapTransfer()">Поменять местами</button>
-<div class="fgp" style="margin-bottom:10px;display:none" id="koWalletToRow"><label class="lbl">Куда</label><select class="inp sel" id="koWalletTo"></select></div>
-<div class="fgp" style="margin-bottom:10px"><label class="lbl" id="koDescLbl">Описание</label><input class="inp" type="text" id="koDesc" placeholder="Назначение, комментарий..." autocomplete="off"/></div>
+<div class="fgp" style="margin-bottom:10px;display:none" id="koWalletToRow"><label class="lbl" for="koWalletTo">Куда</label><select class="inp sel" id="koWalletTo"></select></div>
 <div id="koImpact" class="ux-panel" role="status" hidden></div>
+<div class="fgp" style="margin-bottom:10px"><label class="lbl" id="koDescLbl" for="koDesc">Описание</label><input class="inp" type="text" id="koDesc" placeholder="Назначение, комментарий..." autocomplete="off"/></div>
 <div class="mft"><button class="btn bgh" onclick="requestDialogClose('mKassa')">Отмена</button><button class="btn bg" id="koCommit" onclick="saveKassaOp()">Сохранить</button></div>
 </div></div>
 
@@ -4940,9 +4944,10 @@ function renderPurchaseDebts(){
         <a class="plink k-deal" href="#client/${ref}" data-debt-deal="${ref}">${esc(deal.contractId||'—')} · ${esc(deal.product||'Товар')}</a>
         <div class="inv-muted">${esc(deal.name||'')}${phone?' · тел. поставщика '+esc(phone):''}</div>
         <div class="inv-muted">Оплачено ${fmt(paid)} ₽</div>
+        ${getStats(deal).balance<=0?'<span class="badge bb">Клиент рассчитался</span>':''}
       </div>
       <div class="ux-stack"><strong class="cy">${fmt(cents/100)} ₽</strong>
-        ${can('purchase')?'<button type="button" class="btn bgh bsm cg" data-pay-debt="'+ref+'">Оплатить</button>':''}
+        ${can('purchase')?'<button type="button" class="btn bgh bsm cg" data-pay-debt="'+ref+'" aria-label="Оплатить · '+esc(deal.contractId||deal.name)+'">Оплатить</button>':''}
       </div>
     </div>`;
   }).join('');
@@ -5109,7 +5114,7 @@ function koAmtHint(){
 function fillKoWallets(){
   const w=document.getElementById('koWallet'),wt=document.getElementById('koWalletTo'),wallets=activeWallets();
   w.innerHTML=wallets.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+fmt(x.balance||0)+' ₽)</option>').join('');
-  w.onchange=()=>{fillTransferTo();koAmtHint();};
+  w.onchange=()=>{fillTransferTo();refreshPurchaseWallets();koAmtHint();};
   wt.onchange=koAmtHint;
   fillTransferTo();koAmtHint();
 }
@@ -5119,7 +5124,7 @@ function fillKoClients(){
   document.getElementById('koClientSearch').value='';
   document.getElementById('koClientId').value='';
   document.getElementById('koClientHint').textContent='';
-  document.getElementById('koClientDropdown').style.display='none';
+  closePurchaseList();
 }
 
 // Сохранить можно только договор, который выбрали в списке. Текст поиска сам по себе ничего не привязывает.
@@ -5177,7 +5182,8 @@ function koClientPick(id,keep=false){
   hint.innerHTML='<b>'+esc(c.partner||'Сторонний')+'</b>'+
     (left===null?' · введите сумму':' · к оплате '+rubText(left)+'<br>'+
       (left<R2(c.cost)?'Уже оплачено '+rubText(R2(c.cost)-left)+' из '+rubText(c.cost)+'. ':'')+
-      (keep?'Оставили введённую сумму.':'Можно оплатить частично.'));
+      (keep?'Оставили введённую сумму.':'Можно оплатить частично.'))+
+    (left!==null&&getStats(c).balance<=0?'<div class="purchase-settled">Клиент рассчитался. Изменятся только остаток в кассе и долг поставщику.</div>':'');
   koAmtHint();koCheckSelection();
 }
 
@@ -5185,8 +5191,7 @@ function koClientPick(id,keep=false){
 document.addEventListener('click',e=>{
   const row=document.getElementById('koClientRow');
   if(row&&!row.contains(e.target)){
-    const dd=document.getElementById('koClientDropdown');
-    if(dd)closePurchaseList();
+    closePurchaseList();
   }
 });
 
@@ -5201,7 +5206,6 @@ function openKassaOp(){
   document.getElementById('koClientId').value='';
   document.getElementById('koClientSearch').value='';
   document.getElementById('koClientHint').textContent='';
-  const dd=document.getElementById('koClientDropdown');if(dd)dd.style.display='none';
   kassaTypeChanged();
   openM('mKassa');
 }
@@ -5211,7 +5215,7 @@ function openKassaEdit(id){
   const o=S.kassaOps.find(x=>x.id===id);if(!o)return;const m=kMeta(o.type);
   if(closedWalletInOperation(o)){toast(closedWalletEditMessage,'ter');return;}
   if(m.auto||o.auto){toast('Автоматические операции меняются через сделку или инвестора','ter');return;}
-  openKassaOp();_koEdit=id;
+  openKassaOp();_koEdit=id;cashOriginal=JSON.stringify(cashOperationChecks(o));
   document.getElementById('koTitle').textContent='Изменить операцию';
   const t=document.getElementById('koType');t.value=o.type;kassaTypeChanged();t.disabled=true;
   document.getElementById('koAmt').value=fmt(o.amount);document.getElementById('koDesc').value=o.desc||'';
@@ -5231,7 +5235,7 @@ function kassaClosedMonth(type,d){
   const M=invModel(),mk=monthKey(d);
   return M.closed[mk]||(M.lastClosed&&mk<=M.lastClosed)?mk:null;
 }
-async function saveKassaOp(){
+async function saveKassaOp(approvedVersion){
   if(_saving)return;
   const type=document.getElementById('koType').value;
   const amt=parseNum(document.getElementById('koAmt').value);
@@ -5262,6 +5266,7 @@ async function saveKassaOp(){
     if(wid===wtid){markFieldError('koWalletTo','Выберите другой счёт назначения.');return;}
   }
   if(_koEdit&&!old){toast('Операция уже удалена. Закройте форму.','ter');return;}
+  if(old&&!cashEditReady(old,{type,amt:R2(amt),wid,wtid:type==='transfer'?wtid:'',clientId:type==='purchase'?clientId:'',d,desc},approvedVersion))return;
   if(type==='purchase'&&!old&&field('splitRows').childElementCount){
     const split=purchaseParts(amt,wid);
     if(split.error){markFieldError(split.target,split.error);return;}
@@ -5288,7 +5293,7 @@ async function doSaveKassa(type,amt,wid,wtid,desc,clientId,w,d,old){
     if(type==='purchase'&&clientId){
       const c=S.clients.find(x=>x.id===clientId);
       op.refType='client';op.refId=clientId;
-      if(c){op.clientName=c.name;op.contractId=c.contractId;op.expectedCost=R2(c.cost);}
+      if(c){op.clientName=c.name;op.contractId=c.contractId;}
     }
     bt.set(opRef,op);
     // остатки: отменяем старую операцию (при правке) и проводим новую — одной пачкой
@@ -5296,7 +5301,9 @@ async function doSaveKassa(type,amt,wid,wtid,desc,clientId,w,d,old){
     if(old){const oe=kassaEffect(old.type,R2(old.amount),old.wallet,old.walletTo);Object.keys(oe).forEach(k=>eff[k]=(eff[k]||0)-oe[k]);}
     const short=walletShort(eff);if(short){walletBlock(short);return;}
     Object.keys(eff).forEach(k=>{if(Math.abs(eff[k])>0.004&&S.wallets.some(x=>x.id===k))bt.update(doc(db,'wallets',k),WINC(eff[k]));});
-    await bt.commit({wallets:eff});
+    const expect=old?cashOperationChecks(old):[];
+    if(type==='purchase')expect.push(...purchaseChecks(clientId));
+    await bt.commit({wallets:eff,expect});
     await logA(old?'Касса: изменение':'Касса: '+meta.name,(old?meta.name+': было '+fmt(old.amount)+' ₽ от '+(old.dateStr||'')+', стало ':'')+fmt(amt)+' ₽ от '+fmtD(d)+' — '+(w.name||'')+(desc?' ('+desc+')':''));
     closeM('mKassa');_koEdit=null;
     toast(old?'Операция изменена':'Операция записана','tok');
@@ -5319,7 +5326,7 @@ function delKassaOp(id){
     (op.desc?'<br>'+esc(op.desc):'')+cashReversal(op),async()=>{
     if(_saving)return;
     const latest=S.kassaOps.find(x=>x.id===id);
-    if(!latest||['wallet','walletTo','type','amount','dateStr'].some(k=>latest[k]!==op[k])){
+    if(!latest||JSON.stringify(cashOperationChecks(latest))!==JSON.stringify(cashOperationChecks(op))){
       toast('Операция изменилась. Сверьте её ещё раз.','ter');return;
     }
     _saving=true;
@@ -5333,7 +5340,7 @@ function delKassaOp(id){
         else if(op.type==='transfer'){bt.update(doc(db,'wallets',op.wallet),WINC(amt));if(op.walletTo)bt.update(doc(db,'wallets',op.walletTo),WINC(-amt));}
       }
       trashPut(bt,'kassaOps',id,op);bt.delete(doc(db,'kassaOps',id));
-      await bt.commit(op.wallet?{wallets:Object.fromEntries(Object.entries(kassaEffect(op.type,amt,op.wallet,op.walletTo)).map(([k,v])=>[k,-v]))}:undefined);
+      await bt.commit({expect:cashOperationChecks(op),wallets:op.wallet?kassaEffect(op.type,-amt,op.wallet,op.walletTo):{}});
       await logA('Удаление операции кассы',meta.name+' '+fmt(amt)+' ₽');
       toast('Удалено','tok');
     }catch(e){toast('Ошибка: '+e.message,'ter');}

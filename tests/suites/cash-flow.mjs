@@ -14,6 +14,13 @@ export default async function(){
     await p.fill('#splitRows input','2000,15');
     const before=await p.evaluate(()=>Object.fromEntries(S.wallets.map(w=>[w.id,w.balance])));
     check('33. Распределение с копейками без переполнения',await p.evaluate(()=>purchaseParts(5000.25,'w1').parts[0].amount===3000.1&&field('mKassa').firstElementChild.scrollWidth<=320));
+    check('33. Видна сумма с основного счёта',await p.evaluate(()=>field('splitHint').innerText.includes(rubText(3000.1))));
+    await p.selectOption('#koWallet','w2');
+    check('33. При совпадении счетов выбор сброшен, сумма остаётся для проверки',await p.evaluate(()=>
+      !field('splitRows').querySelector('select').value&&purchaseParts(5000.25,'w2').error&&
+      parseNum(field('splitRows').querySelector('input').value)===2000.15&&!purchasePaid('c1')));
+    await p.selectOption('#koWallet','w1');
+    await p.selectOption('#splitRows select','w2');
     await p.fill('#splitRows input','5000,26');
     await p.click('#koCommit');await wait(p,150);
     check('33. Лишняя копейка не списана',await p.evaluate(()=>!purchasePaid('c1')&&!!field('mKassa').querySelector('[aria-invalid=true]')));
@@ -43,6 +50,42 @@ export default async function(){
     await p.evaluate(()=>{closeM('mKassa');goTo('kassa');});
     await p.fill('#cashSearch','00002');
     check('32. Операции ищутся по договору во всей истории',await p.evaluate(()=>cashFilteredOperations().length===S.kassaOps.filter(o=>o.contractId==='00002'||o.desc?.includes('00002')).length&&cashFilteredOperations().some(o=>S.kassaOps.indexOf(o)>50)));
+    // Вносим деньги на третий счёт через обычный перевод.
+    const third=await p.evaluate(async()=>{
+      field('newWallet').value='Вторая карта';await addWallet();
+      const id=S.wallets.find(w=>w.name==='Вторая карта').id;
+      openKassaOp();field('koType').value='transfer';kassaTypeChanged();field('koWallet').value='w1';fillTransferTo();field('koWalletTo').value=id;
+      field('koAmt').value='2000';await saveKassaOp();return id;
+    });
+    await p.waitForFunction(id=>walletByVal(id).balance===2000,third);
+    await p.evaluate(()=>{openKassaOp();koClientPick('c2');});
+    await p.selectOption('#koWallet','w1');
+    await p.fill('#koAmt','6000,08');
+    await p.click('#splitAdd');
+    await p.selectOption('#splitRows select','w2');
+    await p.fill('#splitRows input','2000,05');
+    await p.click('#splitAdd');
+    await p.locator('#splitRows input').nth(1).fill('1000,01');
+    check('33. Видны разные суммы трёх счетов, повторный выбор недоступен',await p.evaluate(id=>{
+      const list=purchaseParts(6000.08,'w1').parts;
+      return list.length===3&&list[0].amount===3000.02&&list[1].amount===2000.05&&list[2].id===id&&list[2].amount===1000.01&&
+        field('splitAdd').hidden&&[...field('splitRows').querySelectorAll('select')].every(e=>e.options.length===1)&&
+        field('splitRows').querySelectorAll('input[aria-label]').length===2;
+    },third));
+    await p.click('#koCommit');await p.waitForFunction(()=>purchasePaid('c2')===6000.08);
+    check('33. Оплата с трёх счетов прошла вместе, долг уменьшен на общую сумму',await p.evaluate(id=>{
+      const calc=walletCalc(),c=S.clients.find(x=>x.id==='c2');
+      return walletByVal(id).balance===999.99&&purchasesOf('c2').length===3&&koOutstanding(c)===R2(c.cost-6000.08)&&
+        S.wallets.every(w=>R2(calc[w.id]-w.balance)===0);
+    },third)&&body.ops.filter(o=>o.c==='kassaOps').length===3);
+    await p.evaluate(()=>{openKassaEdit('manual1');});
+    await p.fill('#koAmt','1200');await p.click('#koCommit');
+    await p.evaluate(()=>{S.kassaOps.find(o=>o.id==='manual1').desc='Изменено на другом устройстве';});
+    await p.click('#cfOk');
+    check('74. При другом описании старое подтверждение правки не проходит',await p.evaluate(()=>
+      S.kassaOps.find(o=>o.id==='manual1').amount===1000&&field('mKassa').classList.contains('on')&&
+      field('mKassa').innerText.includes('уже изменили')));
+    await p.evaluate(()=>closeM('mKassa'));
     await p.evaluate(()=>{field('cashSearch').value='';walletByVal('w2').balance+=500;renderKassa();});
     check('72. Расхождение раскрывается, без записи корректировки',await p.evaluate(()=>field('kRecon').open&&field('reconList').innerText.includes('500')&&field('reconList').querySelector('[data-show-wallet=w2]')!==null));
     noErrors('Закупка и сверка',errs);
