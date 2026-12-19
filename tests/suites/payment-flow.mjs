@@ -16,6 +16,13 @@ export default async function(){
     });
     const dates=await p.evaluate(()=>[0,4].map(n=>{const d=today();d.setDate(d.getDate()+n);return dayKey(d);}));
     await p.evaluate(()=>{goTo('reminders');openPay('c26',4);});
+    await p.click('#mpFull');
+    check('04. Весь долг подставляется одной кнопкой',await p.evaluate(()=>parseNum(field('mpAmt').value)===32000));
+    await p.click('#mpFill');
+    check('04. Из формы можно вернуться к сумме выбранного месяца',await p.evaluate(()=>parseNum(field('mpAmt').value)===12000));
+    await p.click('[onclick="confirmPay()"]');
+    check('05. При подтверждении видно, что выбранный месяц останется открытым',(await review()).includes('Платёж4останетсяоткрытым'));
+    await p.click('#cfCancel');
     for(const [a,count,part] of [[1000,1,'останется7000₽'],[8000,1,'8000₽·закрыт'],[12000,2,'4000₽·останется8000₽'],[32000,3,'32000₽→0₽']]){
       await p.fill('#mpAmt',String(a));
       const text=await compact('#paymentSplit');
@@ -48,6 +55,8 @@ export default async function(){
       [st.day,'АннаСоколова','26-0026','Наличные','16000₽','48000₽'].every(s=>text.includes(s)),text);
     await p.click('#cfCancel');
     await p.evaluate(()=>{openComment('c26');});
+    check('29. При редактировании видны имя, договор и место показа комментария',
+      (await compact('#mcName')).includes('АннаСоколова·26-0026')&&(await compact('#mcHint')).includes('контролеплатежей'));
     await p.click('#mcDel');
     check('29. Перед удалением указаны договор и комментарий',(await review()).includes('26-0026')&&(await review()).includes('Позвонитьв18часов'));
     await p.click('#cfCancel');
@@ -79,6 +88,14 @@ export default async function(){
       testChats.length===3&&new URL(testChats[1]).searchParams.get('text')==='Исправленный текст'&&testChats[2]==='https://wa.me/70001000008'&&
       !S.clients.find(c=>c.id==='c26').lastRemind&&!field('mReminder').classList.contains('on')&&formatReminder('Здравствуйте, {имя}.',{'фио':'','имя':''})==='Здравствуйте.'));
     await p.evaluate(()=>openDefer('c26',2));
+    for(const n of [1,7,14]){
+      const btn=p.locator('#dfChoices [data-days="'+n+'"]');
+      await btn.click();
+      check('16. Срок в днях от сегодня · '+n,await btn.getAttribute('aria-pressed')==='true'&&
+        await p.locator('#dfChoices [aria-pressed="true"]').count()===1&&await p.evaluate(days=>{
+          const date=today();date.setDate(date.getDate()+days);return field('dfDate').value===dayKey(date);
+        },n));
+    }
     text=await compact('#dfInfo');
     check('16. Отсрочка выделяет фактический остаток частичного взноса',text.includes('12000₽')&&text.includes('4000₽')&&text.includes('8000₽')&&text.includes(st.day),text);
     await p.fill('#dfDate',dates[1]);await p.evaluate(()=>saveDefer());

@@ -174,7 +174,6 @@ button.th-cell:focus-visible,[data-key]:focus-visible,[data-key] [tabindex]:focu
 #waTags button{flex-grow:0}
 #waExample,#remMessage{white-space:pre-wrap;overflow-wrap:anywhere}
 #paymentSplit .pay-review{margin:0}
-#mpName .btn{margin-top:8px}
 #mcDel{margin-block:14px}
 #personBody .cd-tel{padding:0 6px}
 body.light .ux-switch button[aria-pressed=true],body.light .deal-steps button[aria-pressed=true]{color:#35520c}
@@ -631,4 +630,44 @@ body.light .mf-modal input[type=date]{color-scheme:light}
 @media(min-width:1050px){
   .payment-inspector{max-height:max(210px,calc(100vh - 222px));overflow:auto;scrollbar-color:var(--t3) var(--bg3);scrollbar-width:thin}
   .payment-inspector .btn{width:100%;margin:0;justify-content:center;text-decoration:none}
+}
+
+/* Сначала сумма и расчёт, затем счёт и дата. */
+#mpName,#mcName{font-size:var(--fs-sm);margin-bottom:12px;overflow-wrap:anywhere}
+#mcName{font-weight:700}
+.pay-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mpShortcuts{display:flex;gap:6px;margin-block:8px 12px}
+#mpShortcuts .btn,#dfChoices button{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:6px}
+#mpShortcuts .btn{min-height:44px;font-size:var(--fs-sm);border-radius:24px}
+.payment-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.payment-terms>*{min-width:0}
+#mpDateHint{font-size:var(--fs-sm);margin:7px 0 12px}
+#paymentSplit{padding:10px;font-size:var(--fs-sm)}
+#paymentSplit .pay-split{margin:5px -5px -5px;padding:8px}
+#paymentSplit .pay-review-row{padding:4px 0}
+.pay-review .ux-warning{padding:9px 10px;margin:0 0 6px}
+.payment-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:8px}
+.payment-summary strong{font-size:var(--fs-lg);color:var(--green)}
+.payment-summary span{margin-left:auto}
+#dfInfo .ux-row{padding-block:7px}
+#dfInfo .cg{font-size:var(--fs-md)}
+#dfWarning{font-size:var(--fs-sm)}
+#dfChoices{margin-top:8px}
+#mContract .contract-file,#mContract .contract-recipient{padding:12px;margin-block:10px}
+#mContract .contract-file+.ux-warning{padding:10px;font-size:var(--fs-sm)}
+@media(max-width:768px){
+  #page-settings .ph>div{width:100%}
+  #page-settings .settings-jump{display:grid;grid-template-columns:auto auto auto auto;gap:4px}
+  #page-settings .settings-jump button{min-width:0;padding-inline:4px;font-size:var(--fs-sm)}
+  #mContract .contract-recipient{gap:8px}
+  #mPay .mft,#mDisc .mft,#mDefer .mft{margin-top:12px!important}
+  #mPay .mft button,#mDisc .mft button,#mDefer .mft button{white-space:normal;line-height:1.3}
+  #mPay .mft .btn.bg,#mDisc .mft .btn.bg,.confirm-box:has(.pay-review) #cfOk{flex-grow:1.7}
+  #mDefer .mft:has(#dfDel[style*="inline-flex"]) #dfDel{flex-basis:100%}
+  .confirm-box:has(.pay-review) .confirm-actions{flex-direction:row}
+  .confirm-box:has(.pay-review) .confirm-actions .btn{flex-basis:0;min-width:0}
+}
+@media(max-width:379px){
+  #page-settings .settings-jump{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .payment-terms{grid-template-columns:minmax(0,1fr)}
 }

@@ -469,7 +469,6 @@ body.light .confirm-ov{background:rgba(30,40,35,0.5)}
 #jList .tbl .th-name{font-size:var(--fs-xs)}
 #jList .tbl .badge{font-size:var(--fs-xs);padding:1px 4px}
 #page-journal > .card{padding:0!important}
-#page-journal .pt{font-size:var(--fs-sm)}
 /* Детали клиента */
 .bback{padding:8px 0;font-size:var(--fs-sm);min-height:44px;display:inline-flex;align-items:center}
 #cDetail > div:nth-child(2){grid-template-columns:1fr!important}
@@ -1667,8 +1666,19 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
   <div class="mft"><button class="btn bgh" onclick="requestDialogClose('mReminder')">Отмена</button>
     <button class="btn bg" id="openReminder" onclick="openReminderChat()">Открыть чат</button></div>
 </div></div>
-<div class="mover" id="mPay"><div class="modal msm"><div class="mtitle">Внести оплату</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mpName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mpAmt" oninput="paymentInputPreview()"/></div>
-<div class="ux-panel" role="status" id="paymentSplit" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Способ оплаты</label><select class="inp sel" id="mpPt"></select></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpDate">Дата оплаты</label><input class="inp" type="date" id="mpDate"/><div class="ko-amt-hint" id="mpDateHint"></div></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpNote">Комментарий к платежу</label><input class="inp" type="text" id="mpNote" maxlength="200" placeholder="Например: клиент внёс 28.10, записали позже"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPay')">Отмена</button><button class="btn bg" onclick="confirmPay()">Проверить оплату</button></div></div></div>
+<div class="mover" id="mPay"><div class="modal msm">
+<div class="mtitle">Внести оплату</div>
+<div id="mpName"></div>
+<div class="fgp"><label class="lbl" for="mpAmt">Сумма, ₽ *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mpAmt" oninput="paymentInputPreview()"/></div>
+<div id="mpShortcuts"></div>
+<div class="ux-panel" role="status" id="paymentSplit" hidden></div>
+<div class="payment-terms">
+  <div class="fgp"><label class="lbl" for="mpPt">Способ оплаты</label><select class="inp sel" id="mpPt"></select></div>
+  <div class="fgp"><label class="lbl" for="mpDate">Дата оплаты</label><input class="inp" type="date" id="mpDate" aria-describedby="mpDateHint"/></div>
+</div>
+<div class="ko-amt-hint" id="mpDateHint"></div>
+<div class="fgp"><label class="lbl" for="mpNote">Комментарий к платежу</label><input class="inp" type="text" id="mpNote" maxlength="200" placeholder="Например, клиент внёс деньги вчера"/></div>
+<div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPay')">Отмена</button><button class="btn bg" onclick="confirmPay()">Проверить оплату</button></div></div></div>
 
 <div class="mover" id="mStaff"><div class="modal"><div class="mtitle" id="stTitle">Новый сотрудник</div>
 <div class="ux-switch" id="staffSteps" aria-label="Шаги настройки сотрудника">
@@ -1687,9 +1697,9 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <section id="stReview" hidden></section>
 <div id="stErr" class="st-err" aria-live="polite"></div>
 <div class="mft"><button class="btn bgh" type="button" id="stBack" onclick="staffPrev()">Отмена</button><button type="button" class="btn bg" id="stNext" onclick="staffStep(currentStaffStep+1)">К правам</button><button class="btn bg" id="stSave" onclick="staffSave()">Сохранить</button></div></div></div>
-<div class="mover" id="mDisc"><div class="modal msm"><div class="mtitle">Скидка</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mdName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mdAmt" oninput="discountPreview()"/></div><div class="ux-panel" role="status" id="discountView" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Причина</label><input class="inp" type="text" id="mdReason"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mDisc')">Отмена</button><button class="btn by" onclick="confirmDisc()">Применить</button></div></div></div>
+<div class="mover" id="mDisc"><div class="modal msm"><div class="mtitle">Скидка по договору</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mdName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mdAmt">Сумма скидки, ₽ *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mdAmt" oninput="discountPreview()"/></div><div class="ux-panel" role="status" id="discountView" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mdReason">Причина</label><input class="inp" type="text" id="mdReason" placeholder="Необязательно"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mDisc')">Отмена</button><button class="btn bg" onclick="confirmDisc()">Проверить скидку</button></div></div></div>
 
-<div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Текст</label><textarea class="inp" id="mcText" rows="3" placeholder="Обещал оплатить..."></textarea></div><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить комментарий</button><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
+<div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий к сделке</div><div id="mcName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mcText">Текст</label><textarea class="inp" id="mcText" rows="3" aria-describedby="mcHint" placeholder="Обещал оплатить…"></textarea><div id="mcHint" class="ux-hint">Комментарий виден в сделке и в контроле платежей.</div></div><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить комментарий</button><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
 
 <div class="mover" id="mPerson"><div class="modal msm"><div class="mtitle" id="mpfTitle">Клиент</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">ФИО *</label><input class="inp" type="text" id="pf_name" placeholder="Иванов Иван Иванович"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сотовые телефоны</label><div id="pfPhones"></div>
 <button class="btn bgh bsm" type="button" aria-label="Добавить телефон" onclick="addPh('pfPhones');syncPhoneLabels();field('pfPhones').lastElementChild.querySelector('input').focus()">+ Ещё телефон</button>
@@ -1717,10 +1727,15 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="mover" id="mDefer"><div class="modal msm">
 <div class="mtitle">Отсрочка платежа</div>
 <div class="inv-hint" id="dfInfo"></div>
-<div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfDate">Новая дата оплаты *</label><input class="inp" type="date" id="dfDate"/></div>
+<div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfDate">Новая дата контроля *</label><input class="inp" type="date" id="dfDate" aria-describedby="dfWarning"/>
+<div class="ux-switch" id="dfChoices" role="group" aria-label="Срок от сегодняшнего дня">
+  <button type="button" data-days="1" onclick="deferByDays(this)">Завтра</button>
+  <button type="button" data-days="7" onclick="deferByDays(this)">Через 7 дней</button>
+  <button type="button" data-days="14" onclick="deferByDays(this)">Через 14 дней</button>
+</div></div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfNote">Комментарий</label><input class="inp" type="text" id="dfNote" placeholder="Например: обещал после зарплаты"/></div>
 <div id="dfWarning" class="ux-hint" role="status"></div>
-<div class="mft"><button class="btn br bsm" id="dfDel" style="margin-right:auto;display:none" onclick="removeDefer()">Снять отсрочку</button><button class="btn bgh" onclick="requestDialogClose('mDefer')">Отмена</button><button class="btn bg" onclick="saveDefer()">Сохранить</button></div>
+<div class="mft"><button class="btn br bsm" id="dfDel" style="margin-right:auto;display:none" onclick="removeDefer()">Снять отсрочку</button><button class="btn bgh" onclick="requestDialogClose('mDefer')">Отмена</button><button class="btn bg" id="dfSubmit" onclick="saveDefer()">Дать отсрочку</button></div>
 </div></div>
 <div class="mover" id="mKassa"><div class="modal msm">
 <div class="mtitle" id="koTitle">Операция в кассе</div>
@@ -3109,7 +3124,7 @@ function renderJournal(){
 async function logA(t,d){if(backupEvents.includes(t)&&window.DB.note)await window.DB.note(t);}
 
 // ---------- COMMENT ----------
-function openComment(id){_cid=id;const c=S.clients.find(x=>x.id===id);document.getElementById('mcText').value=c?.comment||'';document.getElementById('mcDel').style.display=c?.comment?'inline-flex':'none';openM('mComment');}
+function openComment(id){_cid=id;const c=S.clients.find(x=>x.id===id);if(!c)return;field('mcName').textContent=c.name+' · '+(c.contractId||'');document.getElementById('mcText').value=c?.comment||'';document.getElementById('mcDel').style.display=c?.comment?'inline-flex':'none';openM('mComment');}
 async function saveComment(){const{db,doc,updateDoc}=window.DB;const t=document.getElementById('mcText').value.trim(),c=S.clients.find(x=>x.id===_cid);if(!c)return;
   if(!t&&c.comment)return deleteComment();
   try{await updateDoc(doc(db,'clients',_cid),{comment:t,commentDate:fmtD(new Date())});await logA('Комментарий','№'+(c.contractId||'')+' — '+t.substring(0,50));closeM('mComment');toast('Сохранено','tok');}
@@ -3524,36 +3539,16 @@ function openPay(id,month){
   _cid=id;
   document.getElementById('mpNote').value='';
   payDateSetup(id);
-  const stats=getStats(c);
-  const payment=month ? stats.schedule.find(item=>item.month===month) : null;
-  const due=payment ? deferOf(c,month)?.date : null;
-  const left=payment?R2(payment.size-payment.paid):0;
-  const number=c.contractId?' · Договор №'+esc(c.contractId):'';
-  const paymentLine=payment&&left>0
-    ? '<div class="pay-context">Платёж '+month+' из '+c.months+' · '+esc(due ? fmtD(safeDateFromInput(due)) : payment.date)+'<br>К оплате по графику <b>'+fmt(left)+' ₽</b> <button type="button" class="btn bgh bsm" id="mpFill">Подставить сумму</button></div>' : '';
-  document.getElementById('mpName').innerHTML=esc(c.name)+number+
-    '<div class="pay-context">Всего осталось: '+fmt(stats.balance)+' ₽</div>'+paymentLine;
-  const amount=document.getElementById('mpAmt');
-  amount.value='';
-  amount.max=stats.balance;
-  amount.dataset.month=month||'';paymentInputPreview();
-  const full=document.createElement('button');
-  full.type='button';full.className='btn bgh bsm';full.textContent='Весь долг · '+rubText(stats.balance);
-  full.onclick=()=>{amount.value=fmt(stats.balance);amount.dispatchEvent(new Event('input',{bubbles:true}));amount.focus();};
-  field('mpName').append(full);
-  const fill=document.getElementById('mpFill');
-  if(fill)fill.onclick=()=>{
-    amount.value=fmt(left);
-    amount.dispatchEvent(new Event('input',{bubbles:true}));
-    amount.focus();
-  };
+  field('mpAmt').dataset.month=month||'';
+  field('mpAmt').value='';
+  renderPaymentContext(c);
   updPt('mpPt');
   openM('mPay');
 }
 // Самая ранняя дата оплаты: день договора и первый день первого месяца, ещё не закрытого у инвесторов
 function payDateMin(c){let m=dealDate(c)||null;if(S.invMonths&&S.invMonths.length){const M=invModel();if(M.lastClosed){const f=mStart(Number(M.lastClosed.slice(0,4)),Number(M.lastClosed.slice(5)));if(!m||f>m)m=f;}}return m;}
 function payDateSetup(id){const c=S.clients.find(x=>x.id===id),i=document.getElementById('mpDate');if(!i)return;const t=dayKey(new Date()),m=c?payDateMin(c):null;
-  i.value=t;i.max=t;i.min=m?dayKey(m):'';document.getElementById('mpDateHint').textContent='Можно поставить дату не раньше '+(m?fmtD(m):'дня договора')+' — закрытые у инвесторов месяцы не меняются';}
+  i.value=t;i.max=t;i.min=m?dayKey(m):'';field('mpDateHint').textContent='Дата не раньше '+(m?fmtD(m):'дня договора')+'. Закрытые месяцы не меняются.';}
 // Считаем на копии тем же способом, что и при показе фактического графика.
 function payableOverdue(c,stats){
   const cutoff=today();
@@ -3589,7 +3584,11 @@ function paymentPreview(c,a){
     const remaining=R2(p.size-p.paid);
     split.push(line('Платёж '+p.month+' · '+date,rubText(part)+(remaining>0?' · останется '+rubText(remaining):' · закрыт')));
   });
-  return '<div class="pay-review">'+line('Остаток долга',change(before.balance,after.balance))+
+  const month=Number(field('mpAmt').dataset.month);
+  const ahead=R2(before.schedule.filter(p=>p.month<month).reduce((sum,p)=>sum+R2(p.size-p.paid),0));
+  const hint=ahead>0?'<p class="ux-warning">Сначала '+rubText(Math.min(ahead,a))+
+    ' пойдут на предыдущие платежи. '+(a<=ahead?'Платёж '+month+' останется открытым.':'')+'</p>':'';
+  return '<div class="pay-review">'+hint+line('Остаток долга',change(before.balance,after.balance))+
     line('Просрочка с учётом отсрочек',change(payableOverdue(c,before),payableOverdue(c,after)))+
     '<div class="pay-split"><strong>Куда пойдут деньги</strong>'+split.join('')+'</div></div>';
 }
@@ -3597,23 +3596,23 @@ function reviewPayment(c,a,w,note,dv,changed=false){
   const version=(deal,wallet)=>JSON.stringify([paymentChecks(deal),deal.name,wallet.name,dayKey(today())]);
   const shown=version(c,w);
   const msg=(changed?'<p class="cy">Данные изменились. Проверьте новый расчёт.</p>':'')+
-    '<strong>'+esc(c.name)+'</strong> · договор '+esc(c.contractId||'—')+'<br>'+rubText(a)+' · '+esc(w.name)+' · '+fmtD(safeDateFromInput(dv))+
-    (note?'<br>'+esc(note):'')+paymentPreview(c,a);
+    '<strong>'+esc(c.name)+'</strong> · договор '+esc(c.contractId||'—')+
+    '<div class="payment-summary"><strong>'+rubText(a)+'</strong><span>'+esc(w.name)+' · '+fmtD(safeDateFromInput(dv))+'</span></div>'+
+    (note?'<div>'+esc(note)+'</div>':'')+paymentPreview(c,a);
   showConfirm('Записать оплату?',msg,()=>{
     const now=S.clients.find(item=>item.id===c.id),account=walletByVal(w.id);
     if(!now||_cid!==c.id)return toast('Откройте договор заново','ter');
     if(!account||account.archived)return markFieldError('mpPt','Выберите открытый счёт.');
     if(shown!==version(now,account))return reviewChangedPayment(c.id,a,w.id,note,dv);
     return savePay(a,w.id,note,dv);
-  },{label:'Записать '+rubText(a)});
+  },{label:'Записать '+rubText(a),cancel:'Назад'});
 }
 function reviewChangedPayment(id,a,pt,note,dv){
   if(id!==_cid||!field('mPay').classList.contains('on'))return;
   const c=S.clients.find(item=>item.id===id),wallet=walletByVal(pt);
   if(!c||!wallet||wallet.archived)return toast('Договор или счёт недоступен. Оплата не записана.','ter');
   const balance=R2(getStats(c).balance);
-  field('mpAmt').max=balance;
-  field('mpName').innerHTML=esc(c.name)+' · договор '+esc(c.contractId||'—')+'<div class="pay-context">Всего осталось '+rubText(balance)+'</div>';
+  renderPaymentContext(c);
   if(a>balance)return markFieldError('mpAmt','Оплата не записана. Осталось '+rubText(balance)+'. Проверьте сумму.');
   reviewPayment(c,a,wallet,note,dv,true);
 }
@@ -3654,7 +3653,7 @@ async function savePay(a,pt,note,dv){note=(note||'').trim();
   }
   finally{_saving=false;}
 }
-function openDisc(id){_cid=id;const c=S.clients.find(x=>x.id===id);const s=getStats(c);document.getElementById('mdName').innerHTML=esc(c?.name||'')+'<div style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-top:3px">Остаток долга: '+fmt(s.balance)+' ₽</div>';document.getElementById('mdAmt').value='';document.getElementById('mdAmt').max=s.balance;document.getElementById('mdReason').value='';discountPreview();openM('mDisc');}
+function openDisc(id){_cid=id;const c=S.clients.find(x=>x.id===id);const s=getStats(c);document.getElementById('mdName').innerHTML=esc(c?.name||'')+' · '+esc(c.contractId||'')+'<div style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-top:3px">Остаток долга: '+fmt(s.balance)+' ₽</div>';document.getElementById('mdAmt').value='';document.getElementById('mdAmt').max=s.balance;document.getElementById('mdReason').value='';discountPreview();openM('mDisc');}
 function confirmDisc(){const a=R2(parseNum(document.getElementById('mdAmt').value));if(!a||a<=0){markFieldError('mdAmt','Введите сумму скидки больше нуля.');return;}const c=S.clients.find(x=>x.id===_cid);const s=getStats(c);if(a>s.balance){markFieldError('mdAmt','Скидка больше остатка долга ('+fmt(s.balance)+' ₽).');return;}const r=document.getElementById('mdReason').value;discountPreview();const version=JSON.stringify(paymentChecks(c));
   showConfirm('Применить скидку?',field('discountView').innerHTML,()=>{
     const current=S.clients.find(x=>x.id===c.id);
@@ -4685,6 +4684,8 @@ function openDefer(cid,m){
     uxRow('Осталось',rubText(R2(it.size-it.paid)),'cg')+uxRow('По договору',it.date)+
     (cur?uxRow('Согласовано',fmtD(safeDateFromInput(cur.date))):'');
   field('dfDate').oninput=previewDefer;
+  field('dfDate').min=dayKey(today());
+  field('dfSubmit').textContent=cur?'Сохранить':'Дать отсрочку';
   document.getElementById('dfDate').value=cur?cur.date:'';
   document.getElementById('dfNote').value=cur?(cur.note||''):'';
   document.getElementById('dfDel').style.display=cur?'inline-flex':'none';
@@ -5581,7 +5582,7 @@ function downloadContract(){
 }
 function renderContractSend(){
   const d=contractDraft;if(!d||!d.blob)return;
-  const recipients=d.persons.map((p,i)=>'<div class="contract-recipient"><div><b>'+esc(contractParticipantRole(d,p.role))+' · '+esc(p.name)+'</b><label class="field-control">Номер WhatsApp для отправки<input class="inp" type="tel" autocomplete="off" data-phone="'+i+'" value="'+esc(fmtWhatsAppNumber(p.sendPhone))+'" placeholder="Укажите номер WhatsApp"/></label></div><button class="btn bwa" onclick="contractOpenWhatsApp('+i+')">Открыть чат</button></div>').join('');
+  const recipients=d.persons.map((p,i)=>'<div class="contract-recipient"><div><b>'+esc(contractParticipantRole(d,p.role))+' · '+esc(p.name)+'</b><label class="field-control">Номер WhatsApp для отправки<input class="inp" type="tel" autocomplete="off" data-phone="'+i+'" value="'+esc(fmtWhatsAppNumber(p.sendPhone))+'" placeholder="Укажите номер WhatsApp"/></label></div><button class="btn bwa" aria-label="Открыть чат · '+esc(p.name)+'" onclick="contractOpenWhatsApp('+i+')">Открыть чат</button></div>').join('');
   field('mContract').innerHTML=`<div class="modal contract-modal"><div class="mtitle">Отправить договор</div>
     <div class="ux-panel contract-file">
       <strong>${esc(contractFileName(d))}</strong>
@@ -5592,8 +5593,8 @@ function renderContractSend(){
         <button class="btn bgh" onclick="shareContract()">Поделиться PDF</button>
       </div>
     </div>
-    <h3>Кому отправить</h3>${recipients}
     <div class="ux-warning">Чат откроется без сообщения. Прикрепите скачанный PDF вручную или выберите «Поделиться PDF».</div>
+    <h3>Кому отправить</h3>${recipients}
     <div class="mft"><button class="btn bgh" onclick="renderContractPreview()">Назад</button><button class="btn bg" onclick="closeContract()">Готово</button></div>
   </div>`;
   document.querySelectorAll('#mContract [data-phone]').forEach(input=>input.addEventListener('input',()=>{const p=contractDraft&&contractDraft.persons[+input.dataset.phone];if(p)p.sendPhone=input.value;}));

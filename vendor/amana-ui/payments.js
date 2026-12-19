@@ -2,6 +2,32 @@ function paymentDate(deal,row){
   const shift=deferOf(deal,row.month);
   return shift?safeDateFromInput(shift.date):parseD(row.date);
 }
+function renderPaymentContext(c){
+  const amount=field('mpAmt'),stats=getStats(c),month=Number(amount.dataset.month);
+  const payment=stats.schedule.find(r=>r.month===month);
+  const left=payment?R2(payment.size-payment.paid):0;
+  const due=payment&&paymentDate(c,payment);
+  const detail=left>0?' · Платёж '+month+' из '+c.months+' · '+esc(due?fmtD(due):payment.date):'';
+  field('mpName').innerHTML='<b>'+esc(c.name)+'</b>'+(c.contractId?' · Договор №'+esc(c.contractId):'')+
+    '<div class="pay-context">Всего осталось '+rubText(stats.balance)+detail+'</div>'+
+    (left>0?'<span class="pay-sr">К оплате по графику '+rubText(left)+'</span>':'');
+  amount.max=stats.balance;
+  const buttons=field('mpShortcuts');
+  buttons.replaceChildren();
+  const shortcut=(id,label,value)=>{
+    const b=document.createElement('button');
+    b.type='button';b.id=id;b.className='btn bgh bsm';b.textContent=label+' · '+rubText(value);
+    b.onclick=()=>{
+      amount.value=fmt(value);
+      amount.dispatchEvent(new Event('input',{bubbles:true}));
+      amount.focus();
+    };
+    buttons.append(b);
+  };
+  if(left>0)shortcut('mpFill','По графику',left);
+  shortcut('mpFull','Весь долг',stats.balance);
+  paymentInputPreview();
+}
 function paymentInputPreview(){
   const view=field('paymentSplit'),input=field('mpAmt'),amount=R2(parseNum(input.value));
   const c=S.clients.find(x=>x.id===_cid);
@@ -9,11 +35,7 @@ function paymentInputPreview(){
   if(view.hidden){view.replaceChildren();return;}
   const stats=getStats(c);
   if(amount>R2(stats.balance)){view.textContent='Сумма больше долга '+rubText(stats.balance);return;}
-  const month=Number(input.dataset.month);
-  const ahead=R2(stats.schedule.filter(x=>x.month<month).reduce((sum,p)=>sum+R2(p.size-p.paid),0));
-  const hint=ahead>0?'<p class="ux-warning">Сначала '+rubText(Math.min(ahead,amount))+
-    ' пойдут на предыдущие платежи. '+(amount<=ahead?'Платёж '+month+' останется открытым.':'')+'</p>':'';
-  view.innerHTML=hint+paymentPreview(c,amount);
+  view.innerHTML=paymentPreview(c,amount);
 }
 function discountPreview(){
   const view=field('discountView'),amount=R2(parseNum(field('mdAmt').value)),deal=S.clients.find(c=>c.id===_cid);
@@ -29,14 +51,29 @@ function discountPreview(){
   });
   view.innerHTML=result+'<div class="ux-hint">Остатки меняются с конца графика. Деньги в кассе не изменятся.</div>';
 }
+function nextControlDate(button){
+  const d=today();
+  d.setDate(d.getDate()+Number(button.dataset.days));
+  return dayKey(d);
+}
+function deferByDays(button){
+  const input=field('dfDate');
+  input.value=nextControlDate(button);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+}
 function previewDefer(){
   const c=S.clients.find(x=>x.id===_df.cid),p=c&&getStats(c).schedule.find(x=>x.month===_df.m);
   if(!p)return;
   const input=field('dfDate'),warning=field('dfWarning'),prior=paymentDate(c,p);
+  for(const button of field('dfChoices').children){
+    button.setAttribute('aria-pressed',String(input.value===nextControlDate(button)));
+  }
   const sooner=input.value&&prior&&input.value<dayKey(prior);
+  const date=input.value&&safeDateFromInput(input.value);
   warning.className=sooner?'ux-warning':'ux-hint';
   warning.textContent=(sooner?'Напоминание появится раньше текущей даты контроля. ':'')+
-    'Меняется только дата контроля. График и внесённые суммы сохраняются.';
+    (date?'Дата контроля · '+fmtD(date)+'. ':'Меняется только дата контроля. ')+
+    'График и внесённые суммы сохраняются.';
 }
 let reminderDraft=null;
 function reviewReminder(c,x,ph,month){
