@@ -425,7 +425,7 @@ function reportMoney(ctx){
   const moneyCard='<div class="card"><div class="ct">Деньги сейчас</div>'+activeWallets().sort((a,b)=>(parseFloat(b.balance)||0)-(parseFloat(a.balance)||0)).map(w=>dKv(esc(w.name),'<span class="'+((parseFloat(w.balance)||0)<0?'cr':'')+'">'+dMoney(parseFloat(w.balance)||0)+'</span>')).join('')+dKv('<b style="color:var(--text)">Итого в кассах</b>',dMoney(cash))+
     (S.inv.length?dKv('Капитал инвесторов',dMoney(ctx.M.poolCap||0))+dKv('К выплате инвесторам','<span class="cy">'+dMoney(payable)+'</span>')+dKv('Свободно','<span class="'+(cash-payable<0?'cr':'cg')+'">'+dMoney(cash-payable)+'</span>'):'')+'</div>';
 
-  return h+'<div class="dsh-h"><div class="dsh-ht">Деньги сейчас</div></div>'+moneyCard;
+  return h+moneyCard;
 }
 
 function reportEconomics({P,ctx}){

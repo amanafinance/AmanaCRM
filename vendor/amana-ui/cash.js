@@ -4,17 +4,23 @@ function cashFilterChanged(){
 }
 function resetCashFilters(){
   for(const id of ['cashSearch','cashWallet','cashType','cashFrom','cashTo'])field(id).value='';
+  verifyRanges(field('cashFilters'));
   cashFilterChanged();
 }
 function toggleCashFilters(show=field('cashFilters').hidden){
   field('cashFilters').hidden=!show;
   field('cashFiltersButton').setAttribute('aria-expanded',String(show));
 }
+let cashPeriod={from:'',to:''};
 function cashFilteredOperations(){
   const q=field('cashSearch').value.toLowerCase().trim().replace(/^№\s*/,'');
   uxOptions(field('cashWallet'),S.wallets.map(w=>[w.id,w.name+(w.archived?' · закрыт':'')]),'Все счета');
   uxOptions(field('cashType'),Object.keys(kTypeMeta).filter(k=>S.kTab==='all'||kMeta(k).group===S.kTab).map(k=>[k,kMeta(k).name]),'Все операции');
-  const [wallet,type,from,to]=['cashWallet','cashType','cashFrom','cashTo'].map(id=>field(id).value);
+  const [wallet,type]=['cashWallet','cashType'].map(id=>field(id).value);
+  const a=field('cashFrom').value,b=field('cashTo').value;
+  // Обновление базы и поиск не должны применять некорректный диапазон.
+  if(!a||!b||a<=b)cashPeriod={from:a,to:b};
+  const {from,to}=cashPeriod;
   const count=[wallet,type,from||to].filter(Boolean).length;
   field('cashFiltersButton').textContent='Фильтры'+(count?' · '+count:'');
   const deals=q?new Map(S.clients.map(c=>[c.id,c])):null;

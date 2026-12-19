@@ -1482,7 +1482,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 </div>
 <div class="ftabs" id="kTabs"><button class="ft on" onclick="setKTab('all',this)">Все</button><button class="ft" onclick="setKTab('payment',this)">Оплаты</button><button class="ft" onclick="setKTab('purchase',this)">Закупки</button><button class="ft" onclick="setKTab('salary',this)">Зарплата</button><button class="ft" onclick="setKTab('opex',this)">Расходы</button><button class="ft" onclick="setKTab('transfer',this)">Переводы</button><button class="ft" onclick="setKTab('invest',this)">Инвесторы</button></div>
 <div class="ux-tools" id="cashTools">
-  <input class="inp" type="search" id="cashSearch" aria-label="Поиск операций" placeholder="Описание, клиент, договор" oninput="cashFilterChanged()">
+  <input class="inp" type="search" id="cashSearch" aria-label="Поиск операций по описанию, клиенту или договору" placeholder="Поиск операций" oninput="cashFilterChanged()">
   <button class="btn bgh" id="cashFiltersButton" aria-controls="cashFilters" aria-expanded="false" onclick="toggleCashFilters()">Фильтры</button>
 </div>
 <div class="ux-panel ux-grid" id="cashFilters" hidden>
@@ -4921,19 +4921,21 @@ function renderPurchaseDebts(){
     return;
   }
   const groups=new Map();
-  let totalCents=0;
-  const query=field('debtSearch').value.trim().toLowerCase();
+  let totalCents=0,matchedCents=0,matchedCount=0;
+  const query=field('debtSearch').value.trim().toLowerCase().replace(/^№\s*/,'');
   for(const deal of S.clients){
     const cost=R2(deal.cost),paid=purchasePaid(deal.id);
     const cents=Math.round((cost-paid)*100);
     if(!(cost>0)||cents<=0)continue;
+    totalCents+=cents;
+    if(!card.open||query&&!matchesPurchase(deal,query))continue;
     const supplier=deal.partner||'';
-    if(query&&!matchesPurchase(deal,query))continue;
     if(!groups.has(supplier))groups.set(supplier,{cents:0,rows:[]});
     const group=groups.get(supplier);
     group.cents+=cents;
     group.rows.push({deal,paid,cents});
-    totalCents+=cents;
+    matchedCount++;
+    matchedCents+=cents;
   }
   total.textContent=fmt(totalCents/100)+' ₽';
   if(!card.open)return;
@@ -4953,7 +4955,9 @@ function renderPurchaseDebts(){
       </div>
     </div>`;
   }).join('');
-  list.innerHTML='<p class="inv-muted">Остаток по сделкам с учётом закупок, записанных в кассе.</p>'+
+  const found=matchedCount+' '+invPlural(matchedCount,'договор','договора','договоров');
+  const label=query?'По поиску · '+found+' · '+rubText(matchedCents/100):found+' с долгом за товар';
+  list.innerHTML='<p class="inv-muted" id="debtMatches">'+esc(label)+'</p>'+
     [...groups].sort((a,b)=>b[1].cents-a[1].cents||a[0].localeCompare(b[0],'ru')).map(([supplier,group])=>
       `<section class="purchase-debt-group">
         <h2 class="purchase-debt-heading"><span>${esc(supplier==='Сторонний'?'Сторонние поставщики':supplier||'Поставщик не указан')}</span><strong>${fmt(group.cents/100)} ₽</strong></h2>
@@ -5000,7 +5004,7 @@ function renderKassa(){
   }else{
     el.style.gridTemplateColumns='repeat(3,1fr)';
   }
-  document.getElementById('kassaDate').textContent=S.kassaOps.length+' операций';
+  document.getElementById('kassaDate').textContent=S.kassaOps.length+' '+invPlural(S.kassaOps.length,'операция','операции','операций');
   renderRecon();renderIntegrity();
   let ops=cashFilteredOperations();
   // Фильтр по группе (таб)
@@ -5088,7 +5092,7 @@ function kassaTypeChanged(){
   if(t==='purchase'){
     desc.readOnly=true;
     desc.style.opacity='0.7';
-    desc.placeholder='Заполнится автоматически при выборе клиента';
+    desc.placeholder='По выбранному договору';
     fillKoClients();
   }else{
     desc.readOnly=false;
@@ -5100,7 +5104,7 @@ function kassaTypeChanged(){
   fillKoWallets();koCheckSelection();
 }
 
-// Под суммой: сколько на счёте и хватает ли денег (для расхода, закупки и перевода)
+// Под суммой показываем нехватку денег или доступный остаток при правке.
 function koAmtHint(){
   renderCashImpact();
   const el=document.getElementById('koAmtHint');if(!el)return;
@@ -5109,7 +5113,9 @@ function koAmtHint(){
   const w=S.wallets.find(x=>x.id===document.getElementById('koWallet').value);if(!w){el.innerHTML='';return;}
   const old=_koEdit?S.kassaOps.find(x=>x.id===_koEdit):null,back=old&&old.wallet===w.id?R2(old.amount):0;
   const have=R2((parseFloat(w.balance)||0)+back),a=parseNum(document.getElementById('koAmt').value)||0;
-  if(field('splitRows').childElementCount){el.textContent='';return;}
+  // Обычный остаток уже виден в списке счетов и расчёте ниже.
+  // При правке учитываем возврат старого списания, которого там ещё нет.
+  if(field('splitRows').childElementCount||(!back&&a<=have+0.004)){el.textContent='';el.className='ko-amt-hint';return;}
   el.className='ko-amt-hint'+(a>have+0.004?' bad':'');
   el.innerHTML=a>have+0.004?'Недостаточно средств: на счёте «'+esc(w.name)+'» '+fmt(have)+' ₽, не хватает '+fmt(R2(a-have))+' ₽':'На счёте «'+esc(w.name)+'» '+fmt(have)+' ₽';
 }

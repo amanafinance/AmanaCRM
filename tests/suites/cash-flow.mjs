@@ -6,6 +6,15 @@ export default async function(){
   try{
     await login(p);
     await p.evaluate(()=>{goTo('kassa');field('kPurchaseDebts').open=true;renderPurchaseDebts();});
+    const allDebts=await p.textContent('#kPurchaseDebtTotal');
+    await p.fill('#debtSearch','№ 00002');
+    check('33. Итог по найденным договорам отделён от общего долга',await p.evaluate(all=>{
+      const match=field('debtMatches')?.innerText;
+      const subtotal=[...field('kPurchaseDebtList').querySelectorAll('.purchase-debt-row strong')].reduce((v,e)=>v+parseNum(e.textContent),0);
+      return subtotal>0&&subtotal<parseNum(all)&&match?.includes(rubText(subtotal))&&field('kPurchaseDebtTotal').textContent===all;
+    },allDebts));
+    await p.fill('#debtSearch','несуществующий поставщик');
+    check('33. Пустая выдача не обнуляет долг за товар',await p.textContent('#kPurchaseDebtTotal')===allDebts&&await p.isVisible('#kPurchaseDebtList .inv-muted'));
     await p.fill('#debtSearch','00002');
     await p.click('[data-pay-debt="c1"]');
     check('33. Оплата привязана к выбранной сделке',await p.evaluate(()=>koSelectionValid()&&field('koClientId').value==='c1'&&parseNum(field('koAmt').value)===koOutstanding(S.clients.find(x=>x.id==='c1'))));
@@ -48,6 +57,16 @@ export default async function(){
     await p.fill('#koAmt','1000');await p.click('#koSwap');
     check('34. После обмена видны оба счёта и общий баланс',await p.evaluate(()=>field('koWallet').value==='w2'&&field('koWalletTo').value==='w1'&&field('koImpact').innerText.includes('Общий баланс')));
     await p.evaluate(()=>{closeM('mKassa');goTo('kassa');});
+    await p.click('#cashFiltersButton');
+    await p.fill('#cashFrom','2025-01-01');await p.fill('#cashTo','2026-12-31');
+    await p.fill('#cashTo','2024-12-31');
+    check('32. Обновление с перепутанными датами не сбрасывает последний корректный период',await p.evaluate(()=>{
+      renderKassa();
+      return !!field('cashFilters').querySelector('.bounds-issue')&&cashPeriod.from==='2025-01-01'&&cashPeriod.to==='2026-12-31';
+    }));
+    await p.click('#cashFilters button[onclick="resetCashFilters()"]');
+    check('32. Сброс убирает и предупреждение о периоде',await p.evaluate(()=>!cashPeriod.from&&!cashPeriod.to&&!field('cashFilters').querySelector('.bounds-issue,[aria-invalid=true]')));
+    await p.click('#cashFiltersButton');
     await p.fill('#cashSearch','00002');
     check('32. Операции ищутся по договору во всей истории',await p.evaluate(()=>cashFilteredOperations().length===S.kassaOps.filter(o=>o.contractId==='00002'||o.desc?.includes('00002')).length&&cashFilteredOperations().some(o=>S.kassaOps.indexOf(o)>50)));
     // Вносим деньги на третий счёт через обычный перевод.

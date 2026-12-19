@@ -62,7 +62,11 @@ body :is(.ux-grid,.ux-stack,.ux-tools) .btn,body .mft .btn{white-space:normal;he
 #koImpact>b{display:block;padding-block:4px}
 @media(max-width:768px){
   #kWallets>.sc:first-child{grid-column:1/-1}
-  #cashChecks:not(:has(details[open],.bo)) .recon-toggle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #cashChecks:not(:has(details[open],.bo)) summary{position:relative;padding-inline-end:18px}
+  #cashChecks:not(:has(details[open],.bo)) .recon-toggle{position:absolute;right:0;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:0}
+  #cashChecks:not(:has(details[open],.bo)) .recon-show{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #cashChecks:not(:has(details[open],.bo)) .ui-icon{margin:0;width:16px;height:16px}
+  #cashChecks:not(:has(details[open],.bo)) .badge{white-space:normal}
 }
 button.th-cell{width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;text-transform:inherit}
 button.th-cell:focus-visible,[data-key]:focus-visible,[data-key] [tabindex]:focus-visible,.ux-open:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
