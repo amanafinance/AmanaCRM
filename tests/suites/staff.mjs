@@ -26,7 +26,11 @@ export default async function(){
   check('20 прав в 5 группах',pre.boxes===20&&pre.groups===5,pre);
   // кассир: оплаты и касса, без договоров, себестоимости, инвесторов, истории
   await O.p.fill('#stName','Кассир Тест');await O.p.fill('#stEmail','kassa@test.ru');await O.p.fill('#stPw','kassa12345');
-  await O.p.selectOption('#stPreset','cashier');await O.p.click('#stSave');
+  await O.p.click('#stNext');
+  await O.p.selectOption('#stPreset','cashier');await O.p.click('#stNext');
+  check('48. Перед сохранением указаны права кассира и отсутствующие разрешения',
+    await O.p.isVisible('#stReview')&&/Себестоимость/.test(await O.p.innerText('#stReview'))&&/Выгрузка/.test(await O.p.innerText('#stReview')));
+  await O.p.click('#stSave');
   await O.p.waitForFunction(()=>!document.getElementById('mStaff').classList.contains('on'),null,{timeout:20000});await wait(O.p,800);
   const lst=await O.p.textContent('#staffBody');
   check('сотрудник добавлен в список с набором «Кассир»',/Кассир Тест/.test(lst)&&/Кассир · 4 права/.test(lst),lst.slice(0,300));

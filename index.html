@@ -16,7 +16,11 @@
 // CRM работает только со своим сервером. Старый публичный адрес ведёт на основной сайт.
 const v=encodeURIComponent(typeof CRM_VERSION==='string'?CRM_VERSION:'');
 if(/\.github\.io$/.test(location.hostname)&&!window.__AMANA_PB)location.replace('https://crm-amana.ru/');
-else await import('./db-pb.js?v='+v);
+else try{await import('./db-pb.js?v='+v);}
+catch(error){
+  const area=document.getElementById('lerr');
+  if(area){area.textContent='Не удалось загрузить CRM. Проверьте соединение и обновите страницу.';area.style.display='block';}
+}
 </script>
 <style>
 :root{
@@ -1425,19 +1429,20 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <button class="nb" id="nav-kassa" onclick="goTo('kassa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h2"/></svg>Касса</button>
 <button class="nb" id="nav-investors" onclick="goTo('investors')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4"/><circle cx="17" cy="15" r="4.5"/><path d="M17 12.8v4.4M15.4 13.9h2.4a1.1 1.1 0 0 1 0 2.2h-1.6a1.1 1.1 0 0 0 0 2.2h2.4"/></svg>Инвесторы</button>
 <div class="sg">Система</div>
-<button class="nb" id="nav-journal" onclick="goTo('journal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>История действий</button>
-<button class="nb nb-group" id="nav-more" onclick="toggleMenuGroup('more',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>Ещё<svg class="nb-arrow" id="nb-arrow-more" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto;transition:transform .2s"><polyline points="9 18 15 12 9 6"/></svg></button>
+<button class="nb nb-group" id="nav-more" aria-haspopup="true" aria-expanded="false" aria-controls="nb-sub-more" onclick="toggleMenuGroup('more',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>Ещё<svg class="nb-arrow" id="nb-arrow-more" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto;transition:transform .2s"><polyline points="9 18 15 12 9 6"/></svg></button>
 <div class="nb-sub" id="nb-sub-more">
+<div class="more-title"><strong>Ещё</strong><button class="m-x" aria-label="Закрыть" onclick="closeAllSubMenus();document.getElementById('nav-more').focus()">×</button></div>
 <button class="nb nb-child" id="nav-finance2" onclick="goTo('finance')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="6"/><rect x="10.5" y="7" width="3" height="10"/><rect x="16" y="4" width="3" height="13"/></svg>Обзор</button>
 <button class="nb nb-child" id="nav-investors2" onclick="goTo('investors')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4"/><circle cx="17" cy="15" r="4.5"/><path d="M17 12.8v4.4M15.4 13.9h2.4a1.1 1.1 0 0 1 0 2.2h-1.6a1.1 1.1 0 0 0 0 2.2h2.4"/></svg>Инвесторы</button>
-<button class="nb nb-child" id="nav-journal2" onclick="goTo('journal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>История действий</button>
 <button class="nb nb-child" id="nav-settings2" onclick="goTo('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Справочники</button>
 <button class="nb nb-child" id="nav-security2" onclick="goTo('security')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Безопасность</button>
-<button class="nb nb-child" onclick="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeText2">Тёмная тема</span></button>
-<button class="nb nb-child" onclick="doLogout()" style="color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Выйти</button>
+<button class="nb nb-child" id="nav-journal2" onclick="goTo('journal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>История действий</button>
+<button class="nb nb-child more-theme" onclick="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeText2">Тёмная тема</span></button>
+<button class="nb nb-child more-exit" onclick="doLogout()" style="color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Выйти</button>
 </div>
 <button class="nb" id="nav-settings" onclick="goTo('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Справочники</button>
 <button class="nb" id="nav-security" onclick="goTo('security')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Безопасность</button>
+<button class="nb" id="nav-journal" onclick="goTo('journal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>История действий</button>
 <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeText">Светлая тема</span></button>
 </div><div class="sfoot"><span>Amana Finance · <span id="crmVer"></span></span><button class="logout-btn" onclick="doLogout()">Выйти</button></div></aside>
 <div class="nb-sub-overlay" id="nbSubOverlay" onclick="closeAllSubMenus()"></div>
@@ -1499,8 +1504,22 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="invContent"></div>
 </div>
 <div id="page-investor" class="page" style="display:none"><button class="bback" onclick="goBackTo('investors')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Инвесторы</button><div id="invPg"></div></div>
-<div id="page-journal" class="page" style="display:none"><div class="ph"><h1 class="pt" tabindex="-1">История действий</h1></div><div class="card" style="padding:0;overflow:hidden"><div id="jList"></div></div></div>
-<div id="page-security" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Безопасность</h1><div class="ps">Сотрудники, права и резервные копии базы</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+<div id="page-journal" class="page" style="display:none"><div class="ph"><h1 class="pt" tabindex="-1">История действий</h1></div>
+  <div id="journalSearchBar">
+    <form class="ux-actions" onsubmit="event.preventDefault();searchJournalText()">
+      <input class="inp" type="search" id="journalQuery" aria-label="Номер, клиент или описание" placeholder="Номер, клиент или описание" onsearch="searchJournalText()"/>
+      <button class="btn bgh">Найти</button>
+      <button type="button" class="btn bgh" onclick="openJournalFilters()">Фильтры</button>
+    </form>
+    <div id="journalChoices"></div>
+  </div>
+<div class="card" style="padding:0;overflow:hidden"><div id="jList"></div></div></div>
+<div id="page-security" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Безопасность</h1><div class="ps">Сотрудники, права и резервные копии базы</div></div>
+<div class="ux-actions security-links">
+  <button class="btn bgh bsm perm-staff" type="button" onclick="securityJump('staffCard')">Сотрудники</button>
+  <button class="btn bgh bsm perm-staff" type="button" onclick="securityJump('devices')">Устройства</button>
+  <button class="btn bgh bsm perm-bk" type="button" onclick="securityJump('bkCard')">Копия</button>
+</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
 <div class="card perm-staff" id="staffCard" style="display:none"><div class="ct">Сотрудники и права</div><div id="staffBody"></div></div>
 <div class="card perm-bk" id="bkCard"><div class="ct">Резервная копия</div><div id="bkBody"></div></div>
 </div></div>
@@ -1618,6 +1637,24 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
   </form>
 </div>
 
+
+<div class="mover" id="mJournal">
+  <form class="modal msm" onsubmit="event.preventDefault();applyJournalFilters()">
+    <div class="mtitle">Фильтры истории</div>
+    <label class="ux-label">Действие<select id="jfType" class="inp sel"></select></label>
+    <button class="btn bgh" type="button" id="jfRetry" onclick="loadJournalChoices()" hidden>Загрузить действия ещё раз</button>
+    <label class="ux-label">Описание, номер или клиент<input class="inp" id="jfText"/></label>
+    <label class="ux-label">Часть даты<input class="inp" id="jfShort" placeholder="Например, 05.12"/></label>
+    <div class="ux-dates">
+      <label class="ux-label">Дата от<input type="date" class="inp" id="jfStart"/></label>
+      <label class="ux-label">Дата до<input type="date" class="inp" id="jfEnd"/></label>
+    </div>
+    <div class="mft">
+      <button type="button" class="btn bgh" onclick="closeM('mJournal');clearJournalChoice()">Сбросить всё</button>
+      <button type="submit" class="btn bg" id="jfApply">Применить</button>
+    </div>
+  </form>
+</div>
 <div class="mover" id="mReminder"><div class="modal msm">
   <div class="mtitle">Напоминание в WhatsApp</div>
   <div id="remRecipient"></div>
@@ -1634,11 +1671,22 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="ux-panel" role="status" id="paymentSplit" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Способ оплаты</label><select class="inp sel" id="mpPt"></select></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpDate">Дата оплаты</label><input class="inp" type="date" id="mpDate"/><div class="ko-amt-hint" id="mpDateHint"></div></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mpNote">Комментарий к платежу</label><input class="inp" type="text" id="mpNote" maxlength="200" placeholder="Например: клиент внёс 28.10, записали позже"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mPay')">Отмена</button><button class="btn bg" onclick="confirmPay()">Проверить оплату</button></div></div></div>
 
 <div class="mover" id="mStaff"><div class="modal"><div class="mtitle" id="stTitle">Новый сотрудник</div>
-<div class="fg"><div class="fgp"><label class="lbl" for="stName">Имя</label><input class="inp" type="text" id="stName" autocomplete="off"/></div><div class="fgp"><label class="lbl" for="stEmail">Email *</label><input class="inp" type="email" id="stEmail" autocomplete="off"/></div><div class="fgp ff"><label class="lbl" for="stPw" id="stPwLbl">Пароль *</label><input class="inp" type="text" id="stPw" autocomplete="new-password"/></div></div>
-<div class="sdiv">Права</div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="stPreset">Готовый набор</label><select class="inp sel" id="stPreset" onchange="stPreset(this.value)"></select></div>
+<div class="ux-switch" id="staffSteps" aria-label="Шаги настройки сотрудника">
+  <button type="button" onclick="staffStep(1)" aria-controls="stLogin">1 · Вход</button>
+  <button type="button" onclick="staffStep(2)" aria-controls="stRights">2 · Права</button>
+  <button type="button" onclick="staffStep(3)" aria-controls="stReview">3 · Проверка</button>
+</div>
+<section id="stLogin">
+<div class="fg"><div class="fgp"><label class="lbl" for="stName">Имя</label><input class="inp" type="text" id="stName" autocomplete="off"/></div><div class="fgp"><label class="lbl" for="stEmail">Email *</label><input class="inp" type="email" id="stEmail" autocomplete="off"/></div><div class="fgp ff"><label class="lbl" for="stPw" id="stPwLbl">Пароль *</label><input class="inp" type="password" id="stPw" autocomplete="new-password"/></div></div>
+</section>
+<section id="stRights">
+<div class="fgp" style="margin-bottom:10px"><label class="lbl" for="stPreset">Готовый набор</label><select class="inp sel" id="stPreset" onchange="stPreset(this.value)"></select></div>
 <div id="stSelfNote" class="bk-t" style="display:none">Это ваш вход: себе нельзя отключить вход и убрать право «Сотрудники и права».</div>
-<div id="stPerms"></div><div id="stErr" class="st-err" aria-live="polite"></div>
-<div class="mft"><button class="btn bgh" onclick="requestDialogClose('mStaff')">Отмена</button><button class="btn bg" id="stSave" onclick="staffSave()">Сохранить</button></div></div></div>
+<div id="stDependency" role="status" class="ux-hint"></div>
+<div id="stPerms"></div></section>
+<section id="stReview" hidden></section>
+<div id="stErr" class="st-err" aria-live="polite"></div>
+<div class="mft"><button class="btn bgh" type="button" id="stBack" onclick="staffPrev()">Отмена</button><button type="button" class="btn bg" id="stNext" onclick="staffStep(currentStaffStep+1)">К правам</button><button class="btn bg" id="stSave" onclick="staffSave()">Сохранить</button></div></div></div>
 <div class="mover" id="mDisc"><div class="modal msm"><div class="mtitle">Скидка</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mdName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mdAmt" oninput="discountPreview()"/></div><div class="ux-panel" role="status" id="discountView" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Причина</label><input class="inp" type="text" id="mdReason"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mDisc')">Отмена</button><button class="btn by" onclick="confirmDisc()">Применить</button></div></div></div>
 
 <div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Текст</label><textarea class="inp" id="mcText" rows="3" placeholder="Обещал оплатить..."></textarea></div><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить комментарий</button><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
@@ -1754,6 +1802,9 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 
 <script src="./vendor/amana-ui/common.js?v=1"></script>
 <script src="./vendor/amana-ui/lists.js?v=1"></script>
+<script src="./vendor/amana-ui/directories.js?v=1"></script>
+<script src="./vendor/amana-ui/security.js?v=1"></script>
+<script src="./vendor/amana-ui/history.js?v=1"></script>
 <script src="./vendor/amana-ui/contract.js?v=1"></script>
 <script src="./vendor/amana-ui/deals.js?v=1"></script>
 <script src="./vendor/amana-ui/payments.js?v=1"></script>
@@ -1892,7 +1943,11 @@ function toggleLoginPassword(){
   button.setAttribute('aria-label',label);
   button.title=label;
 }
-function doLogin(){const em=document.getElementById('lemail').value.trim(),pw=document.getElementById('lpass').value,er=document.getElementById('lerr');er.style.display='none';if(!em||!pw){er.textContent='Заполните поля';er.style.display='block';return;}document.getElementById('loginFields').style.display='none';document.getElementById('loginLoading').style.display='block';if(!window.SIGN_IN){document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';er.textContent='Нет подключения к базе. Проверь интернет';er.style.display='block';return;}window.SIGN_IN(window.AUTH,em,pw).then(()=>enterApp()).catch(e=>{document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';const c=e&&e.code;er.textContent=(c==='auth/too-many-requests'?'Слишком много попыток, подожди немного':(c==='auth/network-request-failed'?'Нет интернета':'Неверный email или пароль'));er.style.display='block';});}
+function doLogin(){const em=document.getElementById('lemail').value.trim(),pw=document.getElementById('lpass').value,er=document.getElementById('lerr');er.style.display='none';if(!em||!pw){
+  if(!pw)markFieldError('lpass','Введите пароль, чтобы продолжить.');
+  if(!em)markFieldError('lemail','Введите почту для входа.');
+  return;
+}document.getElementById('loginFields').style.display='none';document.getElementById('loginLoading').style.display='block';if(!window.SIGN_IN){document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';er.textContent='Нет подключения к базе. Проверь интернет';er.style.display='block';return;}window.SIGN_IN(window.AUTH,em,pw).then(()=>enterApp()).catch(e=>{document.getElementById('loginFields').style.display='block';document.getElementById('loginLoading').style.display='none';const c=e&&e.code;er.textContent=(c==='auth/too-many-requests'?'Слишком много попыток, подожди немного':(c==='auth/network-request-failed'?'Нет интернета':'Неверный email или пароль'));er.style.display='block';});}
 function enterApp(){document.getElementById('loginWrap').style.display='none';document.getElementById('app').classList.add('on');initApp();}
 function doLogout(){if(settingsDrafts.size)return guardSettings(doLogout);if(window.SIGN_OUT)window.SIGN_OUT(window.AUTH).finally(()=>location.reload());else location.reload();}
 window.addEventListener('amanaWriteRecovered',e=>{
@@ -1935,7 +1990,7 @@ function goTo(p){
   // Закрываем все мобильные поповеры
   closeAllSubMenus();
   closeDrops();
-  if(p==='journal')loadJournal();
+  if(p==='journal'&&!resumeJournal())loadJournal();
   if(p==='dashboard')renderDash();
   if(p==='finance')renderFinance();
   if(p==='settings')renderSettings();
@@ -1957,10 +2012,16 @@ function goTo(p){
   }
   if(p==='person')renderPerson();
   syncBaseNav(p);
+  const more=field('nav-more'),child=field('nav-'+p+'2');
+  if(child&&['finance','journal','settings','security'].includes(p)){
+    more.classList.add('on');
+    child.classList.add('on');child.setAttribute('aria-current','page');
+  }
+  more.setAttribute('aria-expanded','false');
   if(p==='client'&&S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c)renderDetail(c);else document.getElementById('cDetail').innerHTML='<div class="empty">Договор не найден.</div>';}
   if(position){
     window.scrollTo(0,position.y);
-    const list=page?.querySelector('.tbl-wrap,#pplList');
+    const list=page?.querySelector('.tbl-wrap,#pplList,#jList');
     list?.scrollTo(position.left,position.top);
     if(!dialogStack.length)page?.querySelector('h1')?.focus({preventScroll:true});
   }
@@ -1971,6 +2032,7 @@ function toggleMenuGroup(name,event){
   const sub=document.getElementById('nb-sub-'+name);
   const grp=document.getElementById('nav-'+name);
   if(!sub||!grp)return;
+  grp.setAttribute('aria-expanded',String(!sub.classList.contains('show')));
   // На мобильном: класс show + overlay
   const isMobile=window.matchMedia('(max-width:768px)').matches;
   if(isMobile){
@@ -1994,6 +2056,7 @@ function toggleMenuGroup(name,event){
 }
 
 function closeAllSubMenus(){
+  field('nav-more')?.setAttribute('aria-expanded','false');
   document.querySelectorAll('.nb-sub.show').forEach(s=>s.classList.remove('show'));
   document.querySelectorAll('.nb-group.expanded').forEach(g=>g.classList.remove('expanded'));
   const ov=document.getElementById('nbSubOverlay');if(ov)ov.classList.remove('show');
@@ -2762,10 +2825,12 @@ function updateMobileFilterBadge(){
   if(bc){if(cfCnt>0){bc.textContent=cfCnt;bc.style.display='inline-flex';}else bc.style.display='none';}
 }
 
-async function populateJournalTypes(select){
-  const retry=document.getElementById('fdi_type_retry');
-  const apply=document.getElementById('fdo_apply');
-  const isCurrent=()=>select.isConnected && _fdPage==='journal' && _fdCol==='type';
+let journalTypeLoad=0;
+async function populateJournalTypes(select,apply=field('fdo_apply'),retry=field('fdi_type_retry')){
+  const token=String(++journalTypeLoad);
+  select.dataset.request=token;
+  const isCurrent=()=>select.isConnected&&select.dataset.request===token&&
+    (select.id==='jfType'?field('mJournal').classList.contains('on'):_fdPage==='journal'&&_fdCol==='type');
   select.disabled=true;
   apply.disabled=true;
   retry.hidden=true;
@@ -2813,7 +2878,7 @@ function toggleDrop(ev,col,pg,el){
     <select class="inp fdo-inp" id="fdi_v" disabled><option>Загружаем действия…</option></select>
     <button type="button" class="btn bgh bsm journal-type-retry" id="fdi_type_retry" hidden>Загрузить ещё раз</button>
   </div>`;
-  else if(col==='desc')body='<input class="fdo-inp" id="fdi_v" value="'+esc(v.desc||'')+'" placeholder="Описание..."/>';
+  else if(col==='desc')body='<input aria-label="Описание действия" class="fdo-inp" id="fdi_v" value="'+esc(v.desc||'')+'" placeholder="Описание..."/>';
   if(col.indexOf('x_')===0&&CL_XF[col.slice(2)]){const k=col.slice(2),d=CL_XF[k],f=S.CF[col]||{};
     document.getElementById('fdo_title').textContent=(CL_COLS[k]&&CL_COLS[k].n)||k;
     body=d.t==='sel'?'<select class="fdo-inp" id="fdi_v"><option value="">Все</option>'+d.opts.map(o=>'<option value="'+esc(o[0])+'"'+(f.q===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'
@@ -3166,12 +3231,14 @@ async function loadJournal(more=false){
 }
 function renderJournal(){
   const visible=_jd;
+  showJournalChoices();
   const thead='<thead><tr>'+thF('date','Дата','journal')+'<th><div class="th-cell"><span class="th-name">Время</span></div></th>'+thF('type','Действие','journal')+thF('desc','Описание','journal')+'</tr></thead>';
   const jf2=(col,l)=>'<button class="mobile-filter-btn'+(isF(col,'journal')?' on':'')+'" onclick="toggleDrop(event,\''+col+'\',\'journal\',this)">'+l+'</button>';
   const jFilters='<div class="j-filters">'+jf2('date','Дата')+jf2('type','Действие')+jf2('desc','Описание')+'</div>';
   let ld='',rows='',cards='',lc='';
-  visible.forEach(j=>{const d0=esc(j.dateStr||'');if(d0!==lc){cards+='<div class="kcard-day">'+d0+'</div>';lc=d0;}cards+='<div class="kcard"><div class="kcard-top"><span class="badge ba">'+esc(j.type||'')+'</span><span class="j-time">'+esc(j.time||'')+'</span></div><div class="kcard-desc">'+esc(j.description||'')+(j.user?'<div class="j-user">'+esc(j.user)+'</div>':'')+'</div></div>';});
-  visible.forEach(j=>{const d=esc(j.dateStr||'');if(d!==ld){rows+='<tr class="day-sep"><td colspan="4">'+d+'</td></tr>';ld=d;}rows+='<tr><td style="color:var(--t2);width:80px">'+d+'</td><td style="color:var(--t2);width:60px">'+esc(j.time||'')+'</td><td style="width:180px"><span class="badge ba">'+esc(j.type||'')+'</span></td><td style="font-size:var(--fs-xs)">'+esc(j.description||'')+(j.user?'<div class="j-user">'+esc(j.user)+'</div>':'')+'</td></tr>';});
+  const links=journalRecords(visible);
+  visible.forEach((j,i)=>{const d0=esc(j.dateStr||'');if(d0!==lc){cards+='<div class="kcard-day">'+d0+'</div>';lc=d0;}cards+='<div class="kcard"><div class="kcard-top"><span class="badge ba">'+esc(j.type||'')+'</span><span class="j-time">'+esc(j.time||'')+'</span></div><div class="kcard-desc">'+links[i]+'</div></div>';});
+  visible.forEach((j,i)=>{const d=esc(j.dateStr||'');if(d!==ld){rows+='<tr class="day-sep"><td colspan="4">'+d+'</td></tr>';ld=d;}rows+='<tr><td style="color:var(--t2);width:80px">'+d+'</td><td style="color:var(--t2);width:60px">'+esc(j.time||'')+'</td><td style="width:180px"><span class="badge ba">'+esc(j.type||'')+'</span></td><td style="font-size:var(--fs-xs)">'+links[i]+'</td></tr>';});
   const status=journalBusy?'<div class="empty" role="status">Ищем в истории…</div>':
     journalFailed?'<div class="j-error" role="alert">Не удалось загрузить историю.'+
       (_jd.length?' Ниже показаны ранее загруженные записи.':'')+
@@ -3182,7 +3249,8 @@ function renderJournal(){
   const table=visible.length?'<table class="tbl">'+thead+'<tbody>'+rows+'</tbody></table><div class="j-cards">'+cards+'</div>':'';
   document.getElementById('jList').innerHTML=jFilters+status+table+more;
 }
-async function logA(t,d){if(t==='Скачана резервная копия'&&window.DB.note)await window.DB.note(t);}
+// Все обычные записи истории создаёт сервер внутри транзакции.
+async function logA(t,d){if(backupEvents.includes(t)&&window.DB.note)await window.DB.note(t);}
 
 // ---------- COMMENT ----------
 function openComment(id){_cid=id;const c=S.clients.find(x=>x.id===id);document.getElementById('mcText').value=c?.comment||'';document.getElementById('mcDel').style.display=c?.comment?'inline-flex':'none';openM('mComment');}
@@ -3382,7 +3450,7 @@ function renderRecon(){
   if(bad&&pageOn('kassa')&&purchaseDebtLoaded.cash)field('kRecon').open=true;
   const row=w=>{
     const balance=R2(w.balance),booked=m[w.id]||0,delta=R2(balance-booked);
-    return `<div class="ux-panel">
+    return `<div class="ux-panel" data-wallet-check="${esc(w.id)}">
       <b>${esc(w.name)}</b>${uxRow('В базе',rubText(balance))}${uxRow('По операциям',rubText(booked))}
       ${delta?`<div class="cy">Расхождение ${rubText(delta)} · ${fmtD(new Date())}</div>
         <div class="ux-actions"><button class="btn bgh" data-show-wallet="${esc(w.id)}">Операции</button>
@@ -3845,24 +3913,8 @@ async function ensureCashWallet(){
 function renderSettings(){
   renderRecon();renderWaTpl();renderRenum();renderSellerSettings();
   labelFields(document.getElementById('page-settings'));
-  document.getElementById('partList').innerHTML=S.partners.map((p,i)=>{
-    const locked=p==='Сторонний';
-    return'<div class="sit'+(locked?' locked':'')+'"><div style="font-size:var(--fs-sm);font-weight:600">'+esc(p)+(locked?' <span style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-left:4px">(стандартный · номер вводится в договоре)</span>':'')+'</div>'+(locked?'':'<input class="inp part-ph" type="tel" placeholder="Телефон" value="'+esc(fmtPhone(S.partnerPhones[p]||''))+'" onchange="setPartPhone('+i+',this.value)"/><button class="btn bgh bsm" onclick="renamePart('+i+')">Переименовать</button><button class="btn br bsm" onclick="removePart('+i+')">Удалить</button>')+'</div>';
-  }).join('');
+  renderSupplierSettings();
   renderWalletSettings();
-}
-function renderWalletSettings(){
-  document.getElementById('walletList').innerHTML=activeWallets().map(w=>{
-    const locked=standardWallet(w);
-    const action=!can('v_kassa')||walletHasHistory(w.id)?'Закрыть':'Удалить';
-    return'<div class="sit'+(locked?' locked':'')+'"><div><div style="font-size:var(--fs-sm);font-weight:600">'+esc(w.name)+(locked?' <span style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-left:4px">(стандартный)</span>':'')+'</div><div style="font-size:var(--fs-xs);color:var(--t3)">'+(w.type==='cash'?'Наличные':'Карта / Счёт')+' · '+fmt(w.balance||0)+' ₽</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn bgh bsm" onclick="renameWallet(\''+w.id+'\')">Переименовать</button>'+(locked?'':'<button class="btn br bsm" onclick="removeWallet(\''+w.id+'\')">'+action+'</button>')+'</div></div>';
-  }).join('');
-  const archived=S.wallets.filter(w=>w.archived);
-  document.getElementById('walletArchive').hidden=!archived.length;
-  document.getElementById('walletArchiveTitle').textContent='Закрытые счета ('+archived.length+')';
-  document.getElementById('walletArchiveList').innerHTML=archived.map(w=>
-    '<div class="sit"><div>'+esc(w.name)+'</div><button class="btn bgh bsm" onclick="reopenWallet(\''+w.id+'\')">Открыть снова</button></div>'
-  ).join('');
 }
 function renderSellerSettings(){
   if(settingsDrafts.has('seller'))return;
@@ -3945,14 +3997,18 @@ const _stDevOpen={};
 function staffDevHtml(u){
   const ds=u.devices||[],mine=window.DB&&window.DB.deviceId,me=_staff&&u.id===_staff.me;
   if(!ds.length)return'<div class="st-last">Ещё не входил</div>';
-  const last=ds[0],item=d=>'<div class="st-dev-it"><div style="font-weight:600">'+esc(d.name||'Устройство')+(me&&d.key===mine?' <span class="st-tag">это устройство</span>':'')+'</div>'+
+  const last=ds[0],item=d=>'<div class="st-dev-it'+(me&&d.key===mine?' st-here':'')+'"><div style="font-weight:600">'+esc(d.name||'Устройство')+(me&&d.key===mine?' <span class="st-tag">это устройство</span>':'')+'</div>'+
     '<div>Последний вход: <b>'+stDT(d.last)+'</b> · <span class="nw">первый: '+stDT(d.first)+'</span> · <span class="nw">входов: '+(d.count||1)+'</span>'+(d.ip?' · <span class="nw">IP '+esc(d.ip)+'</span>':'')+'</div></div>';
   return'<div class="st-last">Последний вход: <b>'+stDT(last.last)+'</b> · '+esc(last.name||'')+'</div>'+
-    '<details class="st-dev"'+(_stDevOpen[u.id]?' open':'')+' ontoggle="_stDevOpen[\''+u.id+'\']=this.open"><summary>'+uiIcon('right')+' Устройства: '+ds.length+'</summary>'+ds.map(item).join('')+
+    '<details class="st-dev"'+(_stDevOpen[u.id]?' open':'')+' ontoggle="_stDevOpen[\''+u.id+'\']=this.open"><summary>'+uiIcon('right')+' Устройства: '+ds.length+'</summary><div class="ux-hint">Здесь показана история входов. Некоторые устройства уже могли выйти.</div>'+ds.map(item).join('')+
     '<button class="btn bgh bsm" style="margin-top:6px" onclick="staffLogoutAll(\''+u.id+'\')">Выйти на всех устройствах</button></details>';
 }
 function staffLogoutAll(id){const u=_staff&&_staff.list.find(x=>x.id===id);if(!u)return;const me=u.id===_staff.me;
-  showConfirm('Выйти на всех устройствах?',esc(u.name||u.email)+': вход на всех телефонах и компьютерах перестанет действовать, войти можно будет заново с паролем.'+(me?'<br><b>Это ваш вход — вас тоже попросит войти заново.</b>':''),async()=>{
+  const devices=(u.devices||[]).map(d=>uxRow(d.name||'Устройство',stDT(d.last)+(me&&d.key===window.DB.deviceId?' · это устройство':''))).join('');
+  showConfirm('Выйти на всех устройствах?', '<b>'+esc(u.name||u.email)+'</b>'+
+    '<p class="ux-hint">Все сеансы этой учётной записи завершатся. Для следующего входа на телефонах и компьютерах понадобится пароль.</p>'+
+    (me?'<div class="ux-warning">Вход на этом устройстве тоже завершится.</div>':'')+
+    (devices?'<p class="ux-hint">Последние входы</p><div class="sched-changes">'+devices+'</div>':''),async()=>{
     try{await window.DB.staff.save(id,{logoutAll:true});await logA('Выход на всех устройствах',u.email).catch(()=>{});toast('Готово: все входы сброшены','tok');if(me)setTimeout(()=>location.reload(),800);else renderStaff();}catch(e){toast('Ошибка: '+e.message,'ter');}});}
 const presetOf=perms=>{if(perms==='*')return PERM_PRESETS[0];const set=PERM_KEYS.filter(k=>perms.indexOf(','+k+',')>=0).sort().join();return PERM_PRESETS.find(p=>p[2]!=='*'&&p[2].slice().sort().join()===set)||null;};
 function openStaff(id){
@@ -3965,20 +4021,22 @@ function openStaff(id){
   document.getElementById('stPerms').innerHTML=PERM_GROUPS.map(g=>'<div class="st-g"><div class="st-gt">'+esc(g[0])+'</div>'+g[1].map(([k,l])=>'<label class="st-ck"><input type="checkbox" data-k="'+k+'" onchange="staffCk(this)"/><span>'+esc(l)+'</span></label>').join('')+'</div>').join('');
   const perms=u?u.perms:'';stSet(perms);
   document.getElementById('stSelfNote').style.display=self?'':'none';
-  document.getElementById('stErr').textContent='';openM('mStaff');
+  document.getElementById('stErr').textContent='';staffStep(1);openM('mStaff');
 }
 function stBoxes(){return[...document.querySelectorAll('#stPerms input[data-k]')];}
-function stSet(perms){const own=perms==='*';stBoxes().forEach(b=>{b.checked=own||perms.indexOf(','+b.dataset.k+',')>=0;b.disabled=own;});const pr=presetOf(perms);document.getElementById('stPreset').value=pr?pr[0]:'';}
-function stPreset(v){const p=PERM_PRESETS.find(x=>x[0]===v);if(!p){stBoxes().forEach(b=>{b.disabled=false;});return;}stSet(p[2]==='*'?'*':','+p[2].join(',')+',');}
+function stSet(perms){const own=perms==='*';stBoxes().forEach(b=>{b.checked=own||perms.indexOf(','+b.dataset.k+',')>=0;b.disabled=own;});const pr=presetOf(perms);document.getElementById('stPreset').value=pr?pr[0]:'';staffDependencies();}
+function stPreset(v){const p=PERM_PRESETS.find(x=>x[0]===v);if(!p){stBoxes().forEach(b=>{b.disabled=false;});field('stPreset').value='';staffDependencies();return;}stSet(p[2]==='*'?'*':','+p[2].join(',')+',');}
 function staffCk(box){
   const k=box.dataset.k,by=Object.fromEntries(stBoxes().map(b=>[b.dataset.k,b]));
   if(box.checked)(PERM_NEEDS[k]||[]).forEach(d=>{if(by[d])by[d].checked=true;});
   else Object.entries(PERM_NEEDS).forEach(([p,ds])=>{if(ds.includes(k)&&by[p])by[p].checked=false;});
   const cur=','+stBoxes().filter(b=>b.checked).map(b=>b.dataset.k).join(',')+',',pr=presetOf(cur);document.getElementById('stPreset').value=pr?pr[0]:'';
+  staffDependencies(box);
 }
 async function staffSave(){
   if(_saving)return;const u=_staffEdit,err=document.getElementById('stErr');err.textContent='';
-  const pv=document.getElementById('stPreset').value,perms=pv==='owner'?'*':stBoxes().filter(b=>b.checked).map(b=>b.dataset.k);
+  if(currentStaffStep!==3){staffStep(3);return;}
+  const perms=staffChosenRights();
   const data={name:document.getElementById('stName').value.trim(),perms};
   if(!u)data.email=document.getElementById('stEmail').value.trim();
   const pw=document.getElementById('stPw').value;if(pw)data.password=pw;
@@ -4029,31 +4087,6 @@ async function bkMake(pw){
   let text=JSON.stringify(B,null,1);if(pw)text=await bkEncrypt(text,pw);
   return{blob:new Blob([text],{type:'application/json'}),name:bkName(new Date(B.createdAt)),B,enc:!!pw};
 }
-function renderBackup(){
-  const el=document.getElementById('bkBody');if(!el||el.dataset.on)return;el.dataset.on='1';
-  el.innerHTML='<div class="bk-t">Вся база одним файлом: договоры, клиенты, платежи, касса, счета, инвесторы, закрытые месяцы, история действий и настройки. Храните файл не только на телефоне: например, на компьютере и в облаке. Этот же файл подойдёт для переезда CRM на другой сервер.</div>'+
-    '<div class="perm-backup"><div class="field-control"><label class="lbl" for="bkPw">Пароль для файла (необязательно)</label><input class="inp" type="password" id="bkPw" autocomplete="new-password" placeholder="Оставьте пустым без пароля"/></div>'+
-    '<div class="bk-t bk-s">Без пароля файл открывается сразу. Если укажете пароль — копия будет зашифрована; забытый пароль восстановить нельзя.</div>'+
-    '<div class="bk-row"><button class="btn bg" id="bkDl" onclick="bkSave()">Скачать копию</button></div><div id="bkSt" class="bk-st" aria-live="polite"></div><div class="bk-sep"></div></div>'+
-    '<div class="perm-restore"><div class="bk-t">Восстановление вернёт базу к моменту копии: всё, что внесли после, пропадёт. История действий остаётся как есть.</div>'+
-    '<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="bkPick(this)"/>'+
-    '<div class="bk-row"><button class="btn bgh" id="bkPickBtn" onclick="document.getElementById(\'bkFile\').click()">Восстановить из копии…</button></div><div id="bkRs" aria-live="polite"></div></div>';
-}
-async function bkSave(){
-  const btn=document.getElementById('bkDl'),st=document.getElementById('bkSt'),pw=document.getElementById('bkPw').value;
-  if(btn.disabled)return;btn.disabled=true;btn.textContent='Готовлю копию…';st.innerHTML='';
-  try{
-    _bkFile=await bkMake(pw);const B=_bkFile.B;
-    const coarse=matchMedia('(pointer:coarse)').matches;
-    st.innerHTML='<div class="bk-ok">Копия готова'+(_bkFile.enc?' (с паролем)':'')+': '+bkSummary(B)+'.</div>'+
-      (B.source==='device'?'<div class="bk-warn">Сервер не ответил — копия сделана из данных на этом устройстве. Данные можно просмотреть в файле. Для восстановления базы нужна полная копия с сервера.</div>':'')+
-      (B.partial?'<div class="bk-warn">Копия содержит только доступные вам данные. Для восстановления базы нужна копия со всеми разделами.</div>':'')+
-      '<div class="bk-row"><button class="btn bg" onclick="bkDeliver(_bkFile)">'+(coarse?'Сохранить файл':'Скачать ещё раз')+'</button><span class="bk-fn">'+esc(_bkFile.name)+'</span></div>';
-    if(!coarse)await bkDeliver(_bkFile);
-    if(B.source==='server')logA('Скачана резервная копия',bkSummary(B).replace(/<\/?b>/g,'')+(_bkFile.enc?' · с паролем':''));
-  }catch(e){console.error('Копия:',e);st.innerHTML='<div class="bk-err">Не получилось сделать копию: '+esc(e&&e.message||String(e))+'</div>';}
-  finally{btn.disabled=false;btn.textContent='Скачать копию';}
-}
 // Выбран файл копии: читаем, при необходимости спрашиваем пароль, проверяем и показываем, что внутри
 async function bkPick(inp){
   const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
@@ -4074,27 +4107,37 @@ async function bkOpenEnc(){
 }
 function bkShow(B){
   const rs=document.getElementById('bkRs'),err=window.DB.bkCheck(B);
-  if(err){rs.innerHTML='<div class="bk-err">'+esc(err)+'.</div>';return;}
+  if(err){
+    rs.innerHTML='<div class="bk-err">'+esc(err)+'.</div>';
+    if(B?.format==='amana-crm-backup'&&B.collections)rs.innerHTML+=backupComparison(B,null);
+    return;
+  }
   _bkB=B;
   rs.innerHTML='<div class="bk-box"><div class="bk-h">Копия от '+bkDT(B.createdAt)+'</div><div class="bk-t">'+bkSummary(B)+'</div>'+
+    '<div id="bkComparison">Сопоставляю с текущей базой…</div>'+
     (B.source==='device'?'<div class="bk-warn">Эта копия была сделана без связи с сервером, из данных устройства.</div>':'')+
     '<div class="bk-t"><b>Шаг 1.</b> Сохраните текущие данные — на случай, если понадобится вернуться к ним.</div>'+
     '<div class="bk-row"><button class="btn bg" id="bkPreBtn" disabled onclick="bkSavePre()">Готовлю текущие данные…</button></div>'+
     '<div class="bk-t"><b>Шаг 2.</b> Восстановить базу из копии от '+bkDT(B.createdAt)+'. Перед этим попросите всех закрыть CRM.</div>'+
     '<div class="bk-row"><button class="btn br" id="bkGo" disabled onclick="bkRestoreAsk()">Восстановить</button><button class="btn bgh" onclick="bkCancel()">Отмена</button></div><div id="bkGoSt"></div></div>';
   const pw=_bkPw||document.getElementById('bkPw').value;
-  bkMake(pw).then(f=>{if(_bkB!==B)return;const err=window.DB.bkCheck(f.B);if(err)throw new Error(err);_bkPre=f;const b=document.getElementById('bkPreBtn');if(b){b.disabled=false;b.textContent='Сохранить текущие данные'+(f.enc?' (с паролем)':'');}})
-    .catch(e=>{const b=document.getElementById('bkPreBtn');if(b)b.textContent='Не получилось: '+(e&&e.message||e);});
+  bkMake(pw).then(f=>{if(_bkB!==B)return;field('bkComparison').innerHTML=backupComparison(B,f.B);const err=window.DB.bkCheck(f.B);if(err)throw new Error(err);_bkPre=f;const b=document.getElementById('bkPreBtn');if(b){b.disabled=false;b.textContent='Сохранить текущие данные'+(f.enc?' (с паролем)':'');}})
+    .catch(()=>{if(_bkB!==B)return;
+      field('bkComparison').innerHTML=backupComparison(B,null);
+      field('bkPreBtn').textContent='Нет полной копии текущей базы. Проверьте соединение и откройте файл заново.';
+    });
 }
 async function bkSavePre(){
-  if(!_bkPre)return;const ok=await bkDeliver(_bkPre);if(!ok)return;
-  _bkPreSaved=true;const b=document.getElementById('bkPreBtn');if(b){b.textContent='Копия сохранена · сохранить ещё раз';b.classList.replace('bg','bgh');}
+  const previous=_bkPre;
+  if(!previous)return;
+  const ok=await bkDeliver(previous);if(!ok||previous!==_bkPre)return;
+  _bkPreSaved=true;const b=document.getElementById('bkPreBtn');if(b){b.textContent='Скачивание запрошено · запросить ещё раз';b.classList.replace('bg','bgh');}
   const g=document.getElementById('bkGo');if(g)g.disabled=false;
 }
 function bkCancel(){_bkB=null;_bkPre=null;_bkPw='';_bkPreSaved=false;document.getElementById('bkRs').innerHTML='';}
 function bkRestoreAsk(){
   if(!_bkB||!_bkPreSaved)return;const B=_bkB;
-  showConfirm('Восстановить из копии?','База вернётся к '+bkDT(B.createdAt)+': '+bkSummary(B)+'.<br>Всё, что внесли после этого момента, пропадёт. Остатки счетов и номера договоров тоже станут как в копии.<br>После восстановления CRM перезагрузится.',()=>bkDoRestore(B));
+  showConfirm('Восстановить из копии?',backupComparison(B,_bkPre?.B)+'Проверьте, что предыдущая копия есть на устройстве. После замены изменения с даты выбранной копии пропадут. Остатки счетов и номера договоров тоже станут как в копии.<br>После восстановления CRM перезагрузится.',()=>bkDoRestore(B));
 }
 async function bkDoRestore(B){
   if(_saving)return;_saving=true;
@@ -4210,9 +4253,6 @@ async function saveDealPartner(){
   selectDealPartner(name);
   toast('Поставщик добавлен','tok');
 }
-async function setPartPhone(i,v){const p=S.partners[i];if(!p||p==='Сторонний')return;v=v.replace(/[^\d+]/g,'');
-  try{const{setDoc,deleteField}=window.DB;await setDoc(partRef(),{phones:{[p]:v||deleteField()}},{merge:true});if(v)S.partnerPhones[p]=v;else delete S.partnerPhones[p];toast('Телефон сохранён','tok');}
-  catch(e){toast('Ошибка: '+e.message,'ter');}}
 // Переименовать поставщика: в списке, у телефона и во всех договорах с ним
 function renamePart(i){const old=S.partners[i];if(!old||old==='Сторонний')return;
   askText('Переименовать поставщика','Новое название',old,async v=>{
@@ -5698,10 +5738,31 @@ function closeM(id){
   leaveDialog(el);
   setTimeout(iosTouchFix,60);
 }
-// Непредвиденная ошибка в действии (кнопка «молчит») — показываем сообщение, а не обрываемся молча
-window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.message)||String(e.reason||'');if(/ResizeObserver|AbortError/.test(m))return;try{toast('Ошибка: '+m,'ter');}catch(_){}});
-window.addEventListener('error',e=>{const m=e.message||'';if(!m||/ResizeObserver|Script error/.test(m))return;try{toast('Ошибка: '+m,'ter');}catch(_){}});
+// Технические подробности не выводим на экран и не повторяем запись.
+function reportPageError(error){
+  if(/ResizeObserver|AbortError/.test(error?.name||error?.message||''))return;
+  let state;
+  try{state=window.DB?.writeState();}catch(e){}
+  if(state?.pending||state?.writing){
+    // Действующий запрос проверяет db-pb. Не запускаем ещё одну отправку.
+    if(!field('writeStatus')?.classList.contains('on'))toast('Проверяем сохранение. Не отправляйте изменение повторно.','ter');
+    return;
+  }
+  if(!window.AUTH?.currentUser){
+    const area=field('lerr');if(!area)return;
+    area.textContent='Не удалось загрузить CRM. Проверьте соединение и обновите страницу.';area.style.display='block';
+    return;
+  }
+  const msg=error?.rejected?'Сервер отклонил изменение. Проверьте данные в форме.':
+    'Не удалось обновить экран. Проверьте данные и историю действий перед повтором.';
+  toast(msg,'ter');
+}
+window.addEventListener('unhandledrejection',event=>reportPageError(event.reason));
+window.addEventListener('error',event=>{if(event.message&&!/ResizeObserver|Script error/.test(event.message))reportPageError(event.error);});
 function toast(m,c){
+  if(c==='ter'&&/\b(?:TypeError|ReferenceError|SyntaxError|ERR_[A-Z_]+|SQLITE_[A-Z_]+|undefined is not|Cannot read|Failed to fetch|not a function|unexpected token)\b/i.test(String(m))){
+    m='Не удалось завершить действие. Проверьте данные и историю перед повтором.';
+  }
   m=String(m).replace(/^Ошибка: (Нет интернета|Связь пропала|Недостаточно средств|Договор изменился|CRM переехала)/,'$1');
   const active=dialogStack.at(-1)?.layer;
   const modal=active?.querySelector('.modal,.confirm-box');
@@ -6905,7 +6966,7 @@ function markFieldError(target,message) {
   hint.id = 'field-error-' + (field.id || ++fieldErrorId);
   hint.setAttribute('role','alert');
   hint.textContent = message;
-  const wrapper=field.closest('label') || (field.parentElement.style.display==='flex'?field.parentElement:field);
+  const wrapper=field.closest('label,.login-password') || (field.parentElement.style.display==='flex'?field.parentElement:field);
   wrapper.after(hint);
   field.setAttribute('aria-invalid','true');
   field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),hint.id].filter(Boolean).join(' '));
@@ -6991,7 +7052,7 @@ const routeId = p => {
 function saveRoutePosition() {
   if (!renderedRoute) return;
   const page = document.querySelector('.page:not([style*="display: none"])');
-  const list = page?.querySelector('.tbl-wrap,#pplList');
+  const list = page?.querySelector('.tbl-wrap,#pplList,#jList');
   routeScroll.set(renderedRoute,{
     y:window.scrollY,top:list?.scrollTop || 0,left:list?.scrollLeft || 0,
     ...(renderedRoute==='#clients'?{clients:_clientsShown}:{}),

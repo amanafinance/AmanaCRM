@@ -86,7 +86,22 @@ function describe(changes, load, mode) {
   const detailRows = changes.slice(0,40).flatMap(s=>describeChange(s,load));
   const extra = changes.length-40;
   if(extra>0)detailRows.push({right:'',text:'Других обновлённых записей '+extra});
-  return {type:comment?'Комментарий к договору':title+' · '+verb.toLowerCase(),description,detailRows};
+  // Номер последнего удалённого договора может появиться снова.
+  // Храним привязку только для однозначных операций, без паспортов и телефонов.
+  const ids=new Set();
+  for(const s of changes){
+    const row=s.del?s.orig:s.data;
+    const id=s.c==='clients'?s.id:s.c==='payments'?row.clientId:
+      s.c==='kassaOps'&&row.refType==='client'?row.refId:'';
+    if(id&&/^[A-Za-z0-9_-]{1,100}$/.test(id))ids.add(id);
+  }
+  let link;
+  if(ids.size===1){
+    const id=Array.from(ids)[0],client=load('clients',id);
+    const d=client.del?client.orig:client.data;
+    if(d?.contractId)link={id,number:d.contractId,date:d.date||'',name:d.name||'',removed:!!client.del};
+  }
+  return {...(link?{deal:link}:{}),type:comment?'Комментарий к договору':title+' · '+verb.toLowerCase(),description,detailRows};
 }
 function redact(data,perms) {
   const out = {...data};
@@ -147,7 +162,7 @@ function search(e,app) {
     filters.push('data.type = {:type}');
   }
   const day=fold(q.day).slice(0,32);
-  const matching=data=>(!description||fold([data.description,...(data.details||[])].join(' ')).includes(description)) &&
+  const matching=data=>(!description||fold([data.description,data.deal?.name,data.deal?.number,data.deal?.id,...(data.details||[])].join(' ')).includes(description)) &&
     (!day||fold(data.dateStr).includes(day));
   let cursor=null;
   if(q.id){
@@ -164,7 +179,7 @@ function search(e,app) {
     for(const record of records){
       cursor={id:record.id,date:record.getInt('d')};
       const data=redact(JSON.parse(record.getString('data')||'{}'),perms);
-      if(matching(data))rows.push(data);
+      if(matching(data))rows.push({...data,entryId:record.id});
       if(rows.length===page)return e.json(200,{rows,next:cursor});
     }
     if(records.length<batch)return e.json(200,{rows,next:null});
