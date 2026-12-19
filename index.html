@@ -1555,7 +1555,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="ux-actions" id="waTags"></div>
 <div class="ux-panel"><strong>Пример сообщения</strong> <span class="badge ba">Без отправки</span>
 <p id="waExample" class="ux-hint"></p><div id="waProblem" class="cy" role="alert"></div>
-<div class="ux-hint">«Сумма» — остаток платежа. «Просрочено» — долг к взысканию с учётом отсрочек.</div></div>
+<div class="ux-hint">«Сумма» зависит от выбранного напоминания. «Остаток» показывает весь долг. «Просрочено» исключает действующие отсрочки.</div></div>
 <div style="display:flex;gap:8px;margin-top:8px"><button class="btn bg bsm" onclick="saveWaTpl()">Сохранить</button><button class="btn bgh bsm" onclick="resetWaTpl()">По умолчанию</button></div></div>
 </div></div>
 </main></div>
@@ -3021,6 +3021,7 @@ async function cancelPay(pid,cid,amt,pt){
   const deal=S.clients.find(c=>c.id===p.clientId);
   if(!deal||p.clientId!==cid)return;
   const after=calcStats(deal,paysOf(cid).filter(x=>x.id!==pid));
+  const version=JSON.stringify(paymentChecks(deal));
   const review='<b>'+esc(deal.name)+' · '+esc(deal.contractId)+'</b>'+
     uxRow('Дата',p.dateStr||fmtD(dTs(p.date)))+uxRow(pt==='discount'?'Скидка':'Сумма',rubText(p.amount))+
     (pt==='discount'?'':uxRow('Счёт',wName(p.wallet,p.payType)))+uxRow('Долг после отмены',rubText(after.balance));
@@ -3028,13 +3029,20 @@ async function cancelPay(pid,cid,amt,pt){
     const{db,doc,writeBatch}=window.DB;
     try{
       const c=S.clients.find(x=>x.id===cid);
+      if(!c||JSON.stringify(paymentChecks(c))!==version||!S.payments.some(row=>row.id===pid)){
+        toast('Договор изменился. Проверьте сумму отмены ещё раз.','ter');return;
+      }
       const bt=writeBatch(db);
       if(kOp){trashPut(bt,'kassaOps',kOp.id,kOp);bt.delete(doc(db,'kassaOps',kOp.id));if(kOp.wallet)bt.update(doc(db,'wallets',kOp.wallet),WINC(-(parseFloat(kOp.amount)||0)));}
       trashPut(bt,'payments',pid,p);bt.delete(doc(db,'payments',pid));
-      await bt.commit(kOp&&kOp.wallet?{wallets:{[kOp.wallet]:-(parseFloat(kOp.amount)||0)}}:undefined);
+      await bt.commit({wallets:kOp?.wallet?{[kOp.wallet]:-(parseFloat(kOp.amount)||0)}:{},
+        expect:reviewedPaymentTerms(deal)});
       await logA('Отмена платежа',(c&&c.name||'')+' — '+fmt(amt)+' ₽'+(kOp?' ('+(kOp.walletName||'')+')':' (без кассы)'));
-      toast('Платёж отменён','tok');
-    }catch(e){toast('Ошибка: '+e.message,'ter');console.error(e);}
+      toast(pt==='discount'?'Скидка отменена':'Платёж отменён','tok');
+    }catch(e){
+      if(e.code==='stale'||e.code==='not-found')return toast('Договор изменился. Проверьте сумму отмены ещё раз.','ter');
+      toast('Ошибка: '+e.message,'ter');console.error(e);
+    }
   });
 }
 
@@ -3174,7 +3182,7 @@ function waItem(c,month){
 }
 function waText(c,x){
   const tpl=x.days>0?S.wa.overdue:(x.days===0?S.wa.today:S.wa.soon);
-  const v={'имя':waFirstName(c.name),'фио':c.name||'','договор':c.contractId||'','сумма':fmt(x.left),'дата':x.due?fmtD(x.due):x.it.date,'дней':String(Math.max(0,x.days)),'остаток':fmt(x.s.balance),'просрочено':fmt(x.single?x.left:payableOverdue(c,x.s)),'товар':c.product||'товар'};
+  const v={'имя':waFirstName(c.name),'фио':c.name||'','договор':c.contractId||'','сумма':fmt(x.days>0&&!x.single?payableOverdue(c,x.s):x.left),'дата':x.due?fmtD(x.due):x.it.date,'дней':String(Math.max(0,x.days)),'остаток':fmt(x.s.balance),'просрочено':fmt(x.single?(x.days>0?x.left:0):payableOverdue(c,x.s)),'товар':c.product||'товар'};
   return formatReminder(tpl,v);
 }
 // До появления отдельного поля чаты открывались по первому действующему телефону.
@@ -3553,6 +3561,12 @@ function paymentTerms(c){
   for(let i=1;i<=c.months;i++)keys.push('размер'+i,'дата'+i);
   return keys.map(f=>({c:'clients',id:c.id,f,v:c[f]??null}));
 }
+function reviewedPaymentTerms(c){
+  // Добавление меняет paySeq. Снятие другой оплаты проверяем по самим записям.
+  const entries=paysOf(c.id).filter(p=>p.type==='payment'||p.type==='discount');
+  return [...paymentTerms(c),{c:'clients',id:c.id,f:'paySeq',v:c.paySeq??null},
+    ...entries.map(p=>({c:'payments',id:p.id,exists:true,f:'amount',v:p.amount}))];
+}
 function paymentChecks(c){
   const {totalPaid,totalDiscount}=getStats(c);
   return {deal:{id:c.id,seq:c.paySeq||0,paidCents:Math.round(totalPaid*100),discountCents:Math.round(totalDiscount*100)},expect:paymentTerms(c)};
@@ -3635,13 +3649,13 @@ async function savePay(a,pt,note,dv){note=(note||'').trim();
   finally{_saving=false;}
 }
 function openDisc(id){_cid=id;const c=S.clients.find(x=>x.id===id);const s=getStats(c);document.getElementById('mdName').innerHTML=esc(c?.name||'')+'<div style="font-size:var(--fs-xs);color:var(--t3);font-weight:400;margin-top:3px">Остаток долга: '+fmt(s.balance)+' ₽</div>';document.getElementById('mdAmt').value='';document.getElementById('mdAmt').max=s.balance;document.getElementById('mdReason').value='';discountPreview();openM('mDisc');}
-function confirmDisc(){const a=parseNum(document.getElementById('mdAmt').value);if(!a||a<=0){markFieldError('mdAmt','Введите сумму скидки больше нуля.');return;}const c=S.clients.find(x=>x.id===_cid);const s=getStats(c);if(a>s.balance){markFieldError('mdAmt','Скидка больше остатка долга ('+fmt(s.balance)+' ₽).');return;}const r=document.getElementById('mdReason').value;discountPreview();const version=JSON.stringify(paymentChecks(c));
+function confirmDisc(){const a=R2(parseNum(document.getElementById('mdAmt').value));if(!a||a<=0){markFieldError('mdAmt','Введите сумму скидки больше нуля.');return;}const c=S.clients.find(x=>x.id===_cid);const s=getStats(c);if(a>s.balance){markFieldError('mdAmt','Скидка больше остатка долга ('+fmt(s.balance)+' ₽).');return;}const r=document.getElementById('mdReason').value;discountPreview();const version=JSON.stringify(paymentChecks(c));
   showConfirm('Применить скидку?',field('discountView').innerHTML,()=>{
     const current=S.clients.find(x=>x.id===c.id);
     if(!current||JSON.stringify(paymentChecks(current))!==version){discountPreview();toast('Договор изменился. Проверьте скидку повторно.','ter');return;}
     saveDisc(a,r);
   },{label:'Скидка '+rubText(a)});}
-async function saveDisc(a,r){if(_saving)return;const{db,collection,addDoc}=window.DB,c=S.clients.find(x=>x.id===_cid);if(!c)return;_saving=true;try{const{doc,writeBatch}=window.DB,bt=writeBatch(db);bt.set(doc(collection(db,'payments')),{clientId:_cid,contractId:c.contractId,name:c.name,amount:a,type:'discount',typeLabel:'Скидка'+(r?' ('+r+')':''),payType:'—',date:new Date(),dateStr:fmtD(new Date())});await bt.commit({deal:{id:_cid,seq:c.paySeq||0}});await logA('Скидка','№'+c.contractId+' — '+fmt(a)+' ₽');closeM('mDisc');toast('Применена!','tok');}catch(e){toast('Ошибка: '+e.message,'ter');}finally{_saving=false;}}
+async function saveDisc(a,r){if(_saving)return;const{db,collection,addDoc}=window.DB,c=S.clients.find(x=>x.id===_cid);if(!c)return;_saving=true;try{const{doc,writeBatch}=window.DB,bt=writeBatch(db);bt.set(doc(collection(db,'payments')),{clientId:_cid,contractId:c.contractId,name:c.name,amount:a,type:'discount',typeLabel:'Скидка'+(r?' ('+r+')':''),payType:'—',date:new Date(),dateStr:fmtD(new Date())});await bt.commit(paymentChecks(c));await logA('Скидка','№'+c.contractId+' — '+fmt(a)+' ₽');closeM('mDisc');toast('Скидка применена','tok');}catch(e){if(e.code==='stale'){discountPreview();toast('Договор изменился. Проверьте скидку повторно.','ter');}else toast('Ошибка: '+e.message,'ter');}finally{_saving=false;}}
 // Закупки по договору: можно платить поставщику частями, пока не оплачена вся себестоимость
 // Сделка, к которой относится операция кассы (оплата, предоплата, закупка): по ссылке, а у старых записей — по «(№…)» в описании
 function kOpClient(o){if(o.refType==='client'&&o.refId&&S.clients.some(c=>c.id===o.refId))return o.refId;
@@ -4654,7 +4668,7 @@ function deferOf(c,m){const d=(c.defer||{})[m];return d&&d.date?d:null;}
 function openDefer(cid,m){
   const c=S.clients.find(x=>x.id===cid);if(!c)return;
   const st=getStats(c),it=st.schedule.find(x=>x.month===m);if(!it)return;
-  _df={cid,m};
+  _df={cid,m,version:JSON.stringify(paymentChecks(c))};
   const cur=deferOf(c,m);
   field('dfInfo').innerHTML='<b>'+esc(c.name)+' · '+esc(c.contractId)+'</b>'+
     uxRow('Платёж '+m+' из '+c.months,rubText(it.size))+uxRow('Уже внесено',rubText(it.paid))+
@@ -4668,11 +4682,15 @@ function openDefer(cid,m){
 }
 async function writeDefer(val){
   if(!can('deal_edit'))throw new Error('Нет права редактировать договор');
-  const c=S.clients.find(x=>x.id===_df.cid);if(!c)return;
+  const c=S.clients.find(x=>x.id===_df.cid);
+  const retry='Условия или оплата изменились. Откройте отсрочку заново и проверьте остаток.';
+  if(!c||JSON.stringify(paymentChecks(c))!==_df.version)throw new Error(retry);
   const d={...(c.defer||{})};
   if(val)d[_df.m]=val;else delete d[_df.m];
-  const{db,doc,updateDoc}=window.DB;
-  await updateDoc(doc(db,'clients',c.id),{defer:d});
+  const {db,doc,writeBatch}=window.DB,bt=writeBatch(db);
+  bt.update(doc(db,'clients',c.id),{defer:d});
+  try{await bt.commit({expect:reviewedPaymentTerms(c)});}
+  catch(e){if(e.code==='stale'||e.code==='not-found')throw new Error(retry);throw e;}
   return c;
 }
 async function saveDefer(){
@@ -4689,9 +4707,11 @@ async function saveDefer(){
 function removeDefer(){
   const c=S.clients.find(x=>x.id===_df.cid),p=c&&getStats(c).schedule.find(x=>x.month===_df.m);
   if(!p)return;
-  const left=R2(p.size-p.paid),late=parseD(p.date)<today()&&left>0;
+  const left=R2(p.size-p.paid),due=parseD(p.date),late=due&&due<today()&&left>0;
+  const alreadyLate=paymentDate(c,p)<today();
+  const status=left<=0?'Оплачено':due&&dayKey(due)===dayKey(today())?'Сегодня':'По графику';
   showConfirm('Снять отсрочку?',esc(c.name)+' · '+esc(c.contractId)+uxRow('Вернётся дата',p.date)+
-    (late?'<div class="ux-warning">К взысканию вернётся '+rubText(left)+'.</div>':uxRow('Статус',left<=0?'Оплачено':p.diff===0?'Сегодня':'По графику')),
+    (late?'<div class="ux-warning">'+(alreadyLate?'К взысканию останется ':'К взысканию вернётся ')+rubText(left)+'.</div>':uxRow('Статус',status)),
     commitDeferRemoval,{label:'Снять отсрочку'});
 }
 async function commitDeferRemoval(){
