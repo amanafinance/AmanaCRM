@@ -107,6 +107,19 @@ export default async function(){
     check('68. Перед снятием показаны исходная дата и 8000 к взысканию',text.includes(st.day)&&text.includes('8000₽'),text);
     await p.click('#cfCancel');
     check('68. Отказ сохранил отсрочку',(await onDeal()).control===dates[1]);
+    check('16. Перестановка полей отсрочки не меняет версию, изменение текста меняет',await p.evaluate(()=>{
+      const c=S.clients.find(x=>x.id==='c26'),d=c.defer[2],before=JSON.stringify(paymentChecks(c));
+      c.defer[2]=Object.fromEntries(Object.entries(d).reverse());
+      return JSON.stringify(paymentChecks(c))===before&&
+        JSON.stringify(paymentChecks({...c,defer:{2:{...d,note:'Новый срок'}}}))!==before;
+    }));
+    // Сервер получает те же значения в другом порядке.
+    await p.route('**/api/amana/commit',async route=>{
+      const json=route.request().postDataJSON();
+      const test=json.checks.expect.find(e=>e.f==='defer');
+      test.v[2]=Object.fromEntries(Object.entries(test.v[2]).reverse());
+      await route.continue({postData:JSON.stringify(json)});
+    },{times:1});
     await p.click('#dfDel');await p.click('#cfOk');await p.waitForFunction(()=>!field('mDefer').classList.contains('on'));
     st=await onDeal();
     check('68. Снятие вернуло ровно эту просрочку',st.due===20000&&!st.control&&st.partial===4000&&st.cash===26000,st);
@@ -114,6 +127,23 @@ export default async function(){
     const other=await device();
     try{
       await login(other.p);
+      // Одинаковый день, но на втором устройстве успели изменить договорённость.
+      await p.evaluate(()=>openDefer('c26',2));await p.fill('#dfDate',dates[1]);
+      await p.fill('#dfNote','До вечера');await p.evaluate(()=>saveDefer());
+      await other.p.waitForFunction(()=>S.clients.find(x=>x.id==='c26').defer?.[2]?.note==='До вечера');
+      await p.evaluate(()=>openDefer('c26',2));await p.click('#dfDel');
+      await p.route('**/api/amana/commit',async route=>{
+        await other.p.evaluate(async()=>{openDefer('c26',2);field('dfNote').value='Утром';await saveDefer();});
+        await route.continue();
+      },{times:1});
+      await p.click('#cfOk');
+      await p.waitForFunction(()=>field('mDefer').innerText.includes('Откройте отсрочку заново'));
+      await p.waitForFunction(()=>S.clients.find(x=>x.id==='c26').defer?.[2]?.note==='Утром');
+      check('68. Устаревшее снятие не стирает поправку комментария на втором устройстве',
+        await p.isVisible('#mDefer')&&(await onDeal()).control===dates[1]);
+      await p.evaluate(()=>{closeM('mDefer');openDefer('c26',2);});
+      await p.click('#dfDel');await p.click('#cfOk');await p.waitForFunction(()=>!field('mDefer').classList.contains('on'));
+      await other.p.waitForFunction(()=>!S.clients.find(x=>x.id==='c26').defer?.[2]);
       await p.evaluate(()=>openDefer('c26',2));await p.fill('#dfDate',dates[1]);
       await other.p.evaluate(()=>cancelPay('p26','c26',16000,'payment'));
       await p.route('**/api/amana/commit',async route=>{

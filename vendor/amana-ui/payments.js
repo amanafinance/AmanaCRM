@@ -1,3 +1,8 @@
+function orderedDefer(value){
+  if(!value||typeof value!=='object')return value;
+  if(Array.isArray(value))return value.map(orderedDefer);
+  return Object.fromEntries(Object.keys(value).sort().map(key=>[key,orderedDefer(value[key])]));
+}
 function paymentDate(deal,row){
   const shift=deferOf(deal,row.month);
   return shift?safeDateFromInput(shift.date):parseD(row.date);

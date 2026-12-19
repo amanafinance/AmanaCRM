@@ -3564,7 +3564,9 @@ function payableOverdue(c,stats){
 function paymentTerms(c){
   const keys=['price','date','months','prepay','archived','defer','contractId'];
   for(let i=1;i<=c.months;i++)keys.push('размер'+i,'дата'+i);
-  return keys.map(f=>({c:'clients',id:c.id,f,v:c[f]??null}));
+  // Ответ на запись и последующее обновление могут содержать те же поля
+  // отсрочки в другом порядке. Это не изменение условий на другом устройстве.
+  return keys.map(f=>({c:'clients',id:c.id,f,v:f==='defer'?orderedDefer(c[f]??null):c[f]??null}));
 }
 function reviewedPaymentTerms(c){
   // Добавление меняет paySeq. Снятие другой оплаты проверяем по самим записям.
