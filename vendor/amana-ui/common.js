@@ -26,9 +26,9 @@ function customerPhones(c){
   const p=pMaps().byId.get(c.clientPid);
   return [...(c.phones||[]),...(p?.phones||[])].filter(Boolean);
 }
-function verifyRanges(area){
+function verifyRanges(area,{focus=true}={}){
   if(!area)return true;
-  area.querySelectorAll('.bounds-issue').forEach(e=>e.remove());
+  area.querySelectorAll('.bounds-issue').forEach(e=>e.clearIssue());
   const ranges=area.id==='cashFilters'?[area]:[...area.querySelectorAll('.mf-dates,.mf-range,.fdo-row,.ux-dates')];
   if(area.id==='fdo_body'&&area.querySelector('#fdi_df'))ranges.push(area);
   for(const el of ranges){
@@ -46,10 +46,12 @@ function verifyRanges(area){
       a.dispatchEvent(new Event('input',{bubbles:true}));a.dispatchEvent(new Event('change',{bubbles:true}));a.focus();
     };
     function clear(){warn.remove();[a,b].forEach(i=>{i.removeAttribute('aria-invalid');i.removeEventListener('input',clear);});}
+    warn.clearIssue=clear;
     warn.append(swap);if(el===area)el.append(warn);else el.after(warn);
     [a,b].forEach(i=>{i.setAttribute('aria-invalid','true');i.addEventListener('input',clear);});
     const details=a.closest('details');if(details)details.open=true;
-    a.focus();warn.scrollIntoView({block:'nearest'});return false;
+    if(focus){a.focus();warn.scrollIntoView({block:'nearest'});}
+    return false;
   }
   return true;
 }

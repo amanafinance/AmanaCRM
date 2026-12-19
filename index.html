@@ -1461,7 +1461,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="quick-find" role="search"><label for="peopleFind">Поиск клиентов</label><input class="inp" id="peopleFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderPeople()"/></div><div class="card" style="padding:0;overflow:auto"><div id="pplList" tabindex="0" role="region" aria-label="Список клиентов"></div></div>
 </div>
 <div id="page-person" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div id="personBody"></div></div>
-<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1><div class="ps" id="remCount"></div></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button id="returnRemFilters" type="button" hidden class="btn bgh bsm" onclick="restorePaymentSearch()">Вернуть прежние условия</button><button class="btn bgh rem-filter-btn" onclick="openRemFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgePayments" class="rem-filter-count" hidden></span></button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderReminders()"/></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button id="returnRemFilters" type="button" hidden class="btn bgh bsm" onclick="restorePaymentSearch()">Вернуть прежние условия</button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, договор" autocomplete="off" oninput="renderReminders()"/><button class="btn bgh rem-filter-btn" type="button" aria-label="Фильтры платежей" onclick="openRemFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="rem-filter-label">Фильтры</span><span id="mfBadgePayments" class="rem-filter-count" hidden></span></button></div><div class="ps" id="remCount"></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
 
 <div id="page-kassa" class="page" style="display:none">
 <div class="ph"><div><h1 class="pt" tabindex="-1">Касса</h1><div class="ps" id="kassaDate"></div></div><div class="pa"><button class="btn bg" onclick="openKassaOp()">+ Операция</button></div></div>
@@ -2538,8 +2538,7 @@ function sizeDealList(){
   box.style.setProperty('--deal-list-height',height+'px');
 }
 window.addEventListener('resize',sizeDealList);
-function renderClientsPaged(){
-  const cf=S.CF;
+function matchingDeals(cf){
   let list=S.clients.filter(c=>S.tab==='archive'?c.archived:!c.archived).map(c=>{const s=getStats(c),st=effStatus(c,s),mi=getMonthlyInfo(c);return{...c,_st:st,_bal:s.balance,_over:s.overdue,_mi:mi,_s:s};});
   // Сортировка по номеру договора (новые сверху)
   list.sort((a,b)=>{
@@ -2553,8 +2552,10 @@ function renderClientsPaged(){
   if(S.tab==='over')list=list.filter(c=>c._over>0.004);
   else if(S.tab!=='all'&&S.tab!=='archive')list=list.filter(c=>c._st===S.tab);
   list=filterClientList(list,cf);
-  const search=document.getElementById("dealFind").value;
-  list=quickFindRows(list,search,c=>[c.contractId,c.oldContractId]);
+  return quickFindRows(list,field('dealFind').value,c=>[c.contractId,c.oldContractId]);
+}
+function renderClientsPaged(){
+  const list=matchingDeals(S.CF);
   const total=list.length;
   const visible=list.slice(0,_clientsShown);
   const hasMore=_clientsShown<total;
@@ -2620,7 +2621,8 @@ function openMobileFilter(){
     '</div>'+
     '<div class="mft"><button class="btn bgh" onclick="resetMobileFilter()">Сбросить</button><button class="btn bg" onclick="applyMobileFilter()">Применить</button></div>'+
   '</div>';
-  openFilterLayer(html);
+  const layer=openFilterLayer(html);
+  setupListFilters(layer,'clients');
 }
 function openFilterLayer(html){
   const mov=document.createElement('div');mov.className='mover on';mov.id='mfOver';mov.onclick=e=>{if(e.target===mov)closeMobileFilter();};
@@ -2628,9 +2630,8 @@ function openFilterLayer(html){
   return mov;
 }
 function closeMobileFilter(){const m=document.getElementById('mfOver');if(m)m.remove();}
-function applyMobileFilter(){
-  if(!verifyRanges(field('mfOver')))return;
-  const target=S.CF;
+function readDealFilters(){
+  const target={...S.CF};
   target.id=document.getElementById('mf_id').value.trim();
   target.date_q=document.getElementById('mf_dq').value.trim();
   target.date_from=document.getElementById('mf_df').value;
@@ -2652,18 +2653,21 @@ function applyMobileFilter(){
   target.over_to=document.getElementById('mf_oto').value;
   CL_MNUM.forEach(k=>{const f=document.getElementById('mf_x'+k+'_from'),t=document.getElementById('mf_x'+k+'_to');if(!f)return;if(f.value||t.value)target['x_'+k]={from:f.value,to:t.value};else delete target['x_'+k];});
   ['status','gname','comment'].forEach(k=>{const e=document.getElementById('mf_x'+k);if(!e)return;const q=e.value.trim();if(q)target['x_'+k]=Object.assign({},target['x_'+k]||{},{q});else if(target['x_'+k]){delete target['x_'+k].q;if(!target['x_'+k].from&&!target['x_'+k].to)delete target['x_'+k];}});
+  return target;
+}
+function applyMobileFilter(){
+  if(!verifyRanges(field('mfOver')))return;
+  S.CF=readDealFilters();
   closeMobileFilter();
-  setTimeout(()=>{renderClients();updateMobileFilterBadge();},50);
+  renderClients();
 }
 function resetMobileFilter(){
   S.CF={...CF_EMPTY};
   closeMobileFilter();
-  setTimeout(()=>{renderClients();updateMobileFilterBadge();},50);
+  renderClients();
 }
 function updateMobileFilterBadge(){
-  const keys=['id','date_q','date_from','date_to','name','phone','product','partner','addr','price_from','price_to','months_from','months_to','monthly_from','monthly_to','bal_from','bal_to','over_from','over_to'];
-  const xCnt=o=>Object.keys(o||{}).filter(k=>k.indexOf('x_')===0&&o[k]&&(o[k].q||o[k].from||o[k].to)).length;
-  const cfCnt=keys.filter(k=>S.CF&&S.CF[k]).length+xCnt(S.CF);
+  const cfCnt=dealFilterCount(S.CF);
   const bc=document.getElementById('mfBadgeClients');
   if(bc){if(cfCnt>0){bc.textContent=cfCnt;bc.style.display='inline-flex';}else bc.style.display='none';}
 }
@@ -4295,8 +4299,8 @@ const PPL_TXT={name:1,no:1,phone:1,addr:1,note:1};
 const PPL_MTXT=['name','no','phone','addr','note']; // текстовые фильтры в окне «Фильтры» на телефоне
 const pplColName=k=>k==='name'?'ФИО':PCOLS[k].n;
 function pplIsF(k){const f=S.PF[k];return!!f&&!!(f.q||f.from||f.to);}
-function pplPass(g){
-  for(const k in S.PF){const f=S.PF[k];if(!f)continue;const q=(f.q||'').trim().toLowerCase();
+function pplPass(g,filters=S.PF){
+  for(const k in filters){const f=filters[k];if(!f)continue;const q=(f.q||'').trim().toLowerCase();
     if(q){
       if(k==='name'&&!personKey(g.name).includes(q))return false;
       if(k==='no'){const n=noNum(q);if(n?noNum(g.no)!==n:!(g.no||'').toLowerCase().includes(q))return false;}
@@ -4330,7 +4334,7 @@ function resetPeopleFilters(){
   S.PF={};_pplSort={k:'no',dir:-1};closeMobileFilter();renderPeople();toast('Условия сброшены. Сначала новые клиенты.','tok');
 }
 function openPplFilter(){
-  const v=k=>esc((S.PF[k]||{}).q||''),r=(k,x)=>esc((S.PF[k]||{})[x]||'');
+  const v=k=>esc(S.PF[k]?.q||''),r=(k,x)=>esc(S.PF[k]?.[x]??'');
   const sortOpts=[['no',-1,'Сначала новые'],['no',1,'Сначала старые'],['name',1,'ФИО: А → Я'],['name',-1,'ФИО: Я → А'],['debt',-1,'Больше долг'],['over',-1,'Больше просрочка']];
   const cur=sortOpts.findIndex(o=>o[0]===_pplSort.k&&o[1]===_pplSort.dir);
   const html='<div class="modal mf-modal"><div class="m-head"><div class="mtitle">Фильтры</div><button type="button" class="m-x" aria-label="Закрыть" title="Закрыть" onclick="closeMobileFilter()">×</button></div><div class="mf-body">'+
@@ -4338,23 +4342,22 @@ function openPplFilter(){
     PPL_MTXT.filter(k=>k==='name'||PCOLS[k]).map(k=>'<div class="mf-sec"><label class="lbl">'+esc(pplColName(k))+'</label><input class="inp" id="pflt_'+k+'"'+(k==='phone'?' inputmode="tel"':'')+' value="'+v(k)+'"'+(k==='no'?' placeholder="например 5 или К-00005"':'')+'/></div>').join('')+
     Object.keys(PCOLS).filter(k=>PCOLS[k].num).map(k=>'<div class="mf-sec"><label class="lbl">'+esc(PCOLS[k].n)+' от–до</label><div class="mf-range"><input class="inp" id="pflt_'+k+'_from" type="number" inputmode="numeric" placeholder="от" value="'+r(k,'from')+'"/><input class="inp" id="pflt_'+k+'_to" type="number" inputmode="numeric" placeholder="до" value="'+r(k,'to')+'"/></div></div>').join('')+
     '</div><div class="mft"><button class="btn bgh" onclick="resetPeopleFilters()">Сбросить</button><button class="btn bg" onclick="applyPplFilter()">Применить</button></div></div>';
-  const mov=document.createElement('div');mov.className='mover on';mov.id='mfOver';mov.onclick=e=>{if(e.target===mov)closeMobileFilter();};
-  mov.innerHTML=html;document.body.appendChild(mov);enterDialog(mov);
-  window._pplSortOpts=sortOpts;
-  mov.querySelector('#pflt_sort').insertAdjacentHTML('afterend','<div class="ux-hint">При сбросе первыми будут новые клиенты.</div>');
-  const group=document.createElement('details');group.innerHTML='<summary class="lbl" style="padding:10px 0;cursor:pointer">Адрес, заметки и число сделок</summary>';
-  for(const key of ['addr','note','deals','active','done']){
-    const e=field('pflt_'+key)||field('pflt_'+key+'_from');
-    if(e){group.open=group.open||pplIsF(key);group.append(e.closest('.mf-sec'));}
-  }
-  mov.querySelector('.mf-body').append(group);
+  const layer=openFilterLayer(html);
+  layer._sortOptions=sortOpts;
+  setupListFilters(layer,'people');
+}
+function readPeopleFilters(){
+  const g=id=>field(id)?.value||'';
+  const filters={};
+  PPL_MTXT.forEach(k=>{const q=g('pflt_'+k).trim();if(q)filters[k]={q};});
+  Object.keys(PCOLS).filter(k=>PCOLS[k].num).forEach(k=>{const f=g('pflt_'+k+'_from'),t=g('pflt_'+k+'_to');if(f||t)filters[k]={from:f,to:t};});
+  return filters;
 }
 function applyPplFilter(){
-  if(!verifyRanges(field('mfOver')))return;
-  const g=id=>(document.getElementById(id)||{}).value||'';
-  S.PF={};PPL_MTXT.forEach(k=>{const q=g('pflt_'+k).trim();if(q)S.PF[k]={q};});
-  Object.keys(PCOLS).filter(k=>PCOLS[k].num).forEach(k=>{const f=g('pflt_'+k+'_from'),t=g('pflt_'+k+'_to');if(f||t)S.PF[k]={from:f,to:t};});
-  const i=parseInt(g('pflt_sort'),10),o=(window._pplSortOpts||[])[i];if(o)_pplSort={k:o[0],dir:o[1]};
+  const layer=field('mfOver');
+  if(!verifyRanges(layer))return;
+  S.PF=readPeopleFilters();
+  const i=parseInt(field('pflt_sort').value,10),o=layer._sortOptions[i];if(o)_pplSort={k:o[0],dir:o[1]};
   closeMobileFilter();renderPeople();
 }
 function pplBadge(g){
@@ -4364,19 +4367,25 @@ function pplBadge(g){
 function renderPeople(more){
   const el=document.getElementById('pplList');if(!el)return;
   if(!more&&newListSelection('pplList',[_pplTab,S.PF,_pplSort,field('peopleFind').value]))_pplShown=100;
-  let list=groupPeople();
-  const all=list.length;
-  list=list.filter(pplPass);
-  const search=document.getElementById("peopleFind").value;
-  list=quickFindRows(list,search,g=>[g.no,...g.deals.flatMap(({c})=>[c.contractId,c.oldContractId])]);
+  const {all,list}=matchingPeople(S.PF);
+  const search=field('peopleFind').value;
   const nf=Object.keys(S.PF).filter(pplIsF).length,bd=document.getElementById('pplFBadge');if(bd){bd.textContent=nf||'';bd.style.display=nf?'inline-block':'none';}
+  const k=_pplSort.k,dir=_pplSort.dir,val=k==='name'?(g=>g.name):PCOLS[k].s;
+  list.sort((a,b)=>{const x=val(a),y=val(b);return (typeof x==='string'?x.localeCompare(y,'ru'):(x-y))*dir;});
+  renderPeopleList(el,list,all,search,nf);
+}
+function matchingPeople(filters){
+  const groups=groupPeople();
+  let list=groups.filter(g=>pplPass(g,filters));
+  list=quickFindRows(list,field('peopleFind').value,g=>[g.no,...g.deals.flatMap(({c})=>[c.contractId,c.oldContractId])]);
   if(_pplTab==='debt')list=list.filter(g=>g.debt>0.004);
   else if(_pplTab==='over')list=list.filter(g=>g.over>0.004);
   else if(_pplTab==='clear')list=list.filter(g=>g.deals.length&&g.debt<=0.004);
   else if(_pplTab==='repeat')list=list.filter(g=>g.deals.length>1);
   else if(_pplTab==='guar')list=list.filter(g=>g.guar.length);
-  const k=_pplSort.k,dir=_pplSort.dir,val=k==='name'?(g=>g.name):PCOLS[k].s;
-  list.sort((a,b)=>{const x=val(a),y=val(b);return (typeof x==='string'?x.localeCompare(y,'ru'):(x-y))*dir;});
+  return {list,all:groups.length};
+}
+function renderPeopleList(el,list,all,search,nf){
   document.getElementById('pplCount').textContent=all+' '+invPlural(all,'клиент','клиента','клиентов')+(list.length!==all?' · показано '+list.length:'');
   const cols=pplCols();
   const arrow=c=>_pplSort.k===c?(' '+uiIcon(_pplSort.dir>0?'sortUp':'sortDown')):'';
@@ -4709,32 +4718,46 @@ function openRemFilter(){
     ).join('');
     return '<div class="mf-sec"><div class="lbl">'+label+'</div><div class="'+(type==='date'?'mf-dates':'mf-range')+'">'+fields+'</div></div>';
   }).join('');
+  const sorting='<div class="mf-sec"><label class="lbl" for="remSort">Сортировка</label>'+
+    '<select id="remSort" class="inp sel"><option value="">Сначала старые</option><option value="recent">Сначала новые</option><option value="big">Сначала крупные суммы</option><option value="small">Сначала небольшие суммы</option></select></div>';
   const layer=openFilterLayer(
-    '<form class="modal mf-modal"><div class="m-head"><div class="mtitle">Фильтры</div><button type="button" class="m-x" aria-label="Закрыть" onclick="closeMobileFilter()">×</button></div>'+
-    '<div class="mf-body">'+sections+'<p class="field-error" role="alert" hidden></p></div>'+
+    '<form class="modal mf-modal" novalidate><div class="m-head"><div class="mtitle">Фильтры платежей</div><button type="button" class="m-x" aria-label="Закрыть" onclick="closeMobileFilter()">×</button></div>'+
+    '<div class="mf-body">'+sections+sorting+'<p class="field-error" role="alert" hidden></p></div>'+
     '<div class="mft"><button type="button" class="btn bgh" data-reset>Сбросить</button><button type="submit" class="btn bg">Применить</button></div></form>'
   );
   const form=layer.querySelector('form'),error=form.querySelector('[role=alert]');
+  field('remSort').value=remFilters.sort||'';
+  const submitButton=form.querySelector('[type=submit]');
+  const tab=field('remTabs').querySelector('.ft.on')?.textContent?.split(' (')[0]||'Все';
   const apply=filters=>{remFilters=filters;closeMobileFilter();renderReminders();};
   form.querySelector('[data-reset]').onclick=()=>apply({});
   const output=document.createElement('div');
   output.className='ux-panel';output.setAttribute('aria-live','polite');
   form.querySelector('.mf-body').append(output);
   function readSelection(submit=false){
-    error.hidden=true;output.textContent='';
+    error.hidden=true;output.textContent='';submitButton.textContent='Применить';
+    submitButton.disabled=false;
     const selected={};
+    if(field('remSort').value)selected.sort=field('remSort').value;
+    if(!verifyRanges(form,{focus:submit})){submitButton.disabled=true;return;}
     for(const {key,label,type} of REM_FILTER_FIELDS){
       const start=form.elements.namedItem(key+'_from'),end=form.elements.namedItem(key+'_to');
       const read=input=>input.value===''?null:(type==='number'?input.valueAsNumber:input.value);
       const from=read(start),to=read(end);
-      if(!start.validity.valid||!end.validity.valid||from!==null&&to!==null&&from>to){
-        error.textContent='Проверьте диапазон «'+label+'». Верхняя граница должна быть не меньше нижней.';
-        error.hidden=false;if(submit&&!verifyRanges(form))return;if(submit)end.focus();return;
+      if(!start.validity.valid||!end.validity.valid){
+        const invalid=start.validity.valid?end:start;
+        error.textContent='Проверьте поле «'+label+'». '+(key==='days'?'Укажите целое число от 1.':key==='amount'?'Укажите сумму от нуля с точностью до копеек.':'Проверьте дату.');
+        error.hidden=false;submitButton.disabled=true;if(submit)invalid.focus();return;
       }
       if(from!==null||to!==null)selected[key]={from,to};
     }
     const rows=reminderRowsFor(selected,_remTab);
-    output.textContent='С учётом поиска и вкладки · '+rows.length+' '+invPlural(rows.length,'платёж','платежа','платежей')+' на '+rubText(rows.reduce((s,r)=>s+r.left,0));
+    const count=new Set(rows.map(paymentPersonKey)).size;
+    const people=count+' '+invPlural(count,'клиент','клиента','клиентов');
+    const invoices=rows.length+' '+invPlural(rows.length,'платёж','платежа','платежей');
+    output.innerHTML=uxRow(invoices,rubText(R2(rows.reduce((s,r)=>s+r.left,0))),'cg')+
+      '<div class="ux-hint">'+people+' · вкладка «'+esc(tab)+'»'+(field('remFind').value.trim()?' · с учётом поиска':'')+'</div>';
+    submitButton.textContent='Применить · '+rows.length;
     if(submit)apply(selected);
   }
   form.oninput=()=>readSelection();form.onsubmit=e=>{e.preventDefault();readSelection(true);};readSelection();
@@ -4778,8 +4801,9 @@ function renderReminders(more){
   const list=rows.filter(r=>reminderTabMatches(r,_remTab));
   const sum=R2(list.reduce((t,r)=>t+r.left,0));
   const people=new Set(list.map(paymentPersonKey)).size;
-  if(groupPayments)list.sort((a,b)=>a.c.name.localeCompare(b.c.name,'ru')||paymentPersonKey(a).localeCompare(paymentPersonKey(b)));
-  document.getElementById('remCount').textContent=list.length?people+' '+invPlural(people,'клиент','клиента','клиентов')+' · '+list.length+' '+invPlural(list.length,'платёж','платежа','платежей')+' на '+fmt(sum)+' ₽':'Нет платежей';
+  if(groupPayments&&widePaymentList.matches)list.sort((a,b)=>a.c.name.localeCompare(b.c.name,'ru')||paymentPersonKey(a).localeCompare(paymentPersonKey(b)));
+  const summary=people+' '+invPlural(people,'клиент','клиента','клиентов')+' · '+list.length+' '+invPlural(list.length,'платёж','платежа','платежей');
+  field('remCount').innerHTML=list.length?uxRow(summary,rubText(sum),_remTab==='overdue'?'cr':''):'Нет платежей';
   if(!list.length){
     updatePaymentSelection([]);
     const message=!S.clients.length?'Договоров пока нет. Добавьте договор в разделе «Сделки», чтобы увидеть график оплаты.':
@@ -4795,7 +4819,7 @@ function renderReminders(more){
     if(r.partial)b+='<div class="rem-mark rem-pt">оплачено '+fmt(r.paid)+' из '+fmt(r.size)+' ₽</div>';
     return b;
   };
-  const btnsM=r=>waBtn(r.c.id,r.month)+'<button class="btn bg bsm" onclick="event.stopPropagation();openPay(\''+r.c.id+'\','+r.month+')">+ Оплата</button>'+(can('deal_edit')?'<button class="btn bb bsm" onclick="event.stopPropagation();openDefer(\''+r.c.id+'\','+r.month+')">'+(r.df?'Отсрочка':'Отсрочить')+'</button>':'');
+  const btnsM=r=>'<button class="btn bg bsm" onclick="event.stopPropagation();openPay(\''+r.c.id+'\','+r.month+')">+ Оплата</button>'+(can('deal_edit')?'<button class="btn bb bsm" onclick="event.stopPropagation();openDefer(\''+r.c.id+'\','+r.month+')">'+(r.df?'Отсрочка':'Отсрочить')+'</button>':'');
   const btns=r=>waBtn(r.c.id,r.month,true)+' <button class="btn bg bsm" onclick="event.stopPropagation();openPay(\''+r.c.id+'\','+r.month+')">+ Оплата</button>'+(can('deal_edit')?' <button class="btn bb bsm" onclick="event.stopPropagation();openDefer(\''+r.c.id+'\','+r.month+')">'+(r.df?'Отсрочка':'Отсрочить')+'</button>':'');
   const view=list.slice(0,_remShown);
   updatePaymentSelection(view);
@@ -4806,15 +4830,8 @@ function renderReminders(more){
     '<td>'+due(r)+'</td>'+
     '<td style="font-size:var(--fs-xs);color:var(--t2);white-space:normal;max-width:200px">'+(r.c.comment?esc(r.c.comment):'<span style="color:var(--t3)">—</span>')+'</td>'+
     '<td style="text-align:right;white-space:nowrap">'+btns(r)+'</td></tr>').join('');
-  const cards=view.map(r=>'<div data-key="'+paymentKey(r)+'" class="mcard'+(r.partial?' rem-partial':'')+'" style="cursor:default"><div class="mcard-top" onclick="openC(\''+r.c.id+'\')"><div class="mcard-name">'+esc(r.c.name)+'</div><div class="mcard-id">№'+esc(r.c.contractId||'—')+'</div></div>'+
-    (()=>{const ph=(r.c.phones||[]).find(Boolean),t=ph&&waPhone(ph);return t?'<div class="rem-call"><span>'+esc(fmtPhone(ph))+'</span><a class="btn bgt bsm" href="tel:+'+t+'" onclick="event.stopPropagation()">Позвонить</a></div>':'';})()+
-    '<div class="mcard-row"><span class="mcard-label">Платёж '+r.month+' из '+(r.c.months||'—')+'</span><span class="mcard-val '+(r.over?'cr':'')+'">'+fmt(r.left)+' ₽</span></div>'+
-    paymentProgress(r)+
-    '<div class="mcard-row"><span class="mcard-label">Дата</span><span class="mcard-val">'+(r.df?fmtD(r.eff)+' <span class="inv-muted" style="text-decoration:line-through">'+esc(r.date)+'</span>':esc(r.date))+'</span></div>'+
-    '<div class="mcard-row"><span class="mcard-label">Статус</span><span style="text-align:right">'+due(r)+'</span></div>'+
-    (r.c.comment?'<div class="mcard-row stack"><span class="mcard-label">Комментарий</span><span class="mcard-val" style="font-weight:400">'+esc(r.c.comment)+'</span></div>':'')+
-    '<div class="rem-btns">'+btnsM(r)+'</div></div>').join('');
-  patchList(el,paymentListTools()+'<div class="rem-desk"><table class="tbl"><thead><tr><th class="plain">Дата оплаты</th><th class="plain">Клиент</th><th class="plain">Сделка</th><th class="plain num">К оплате</th><th class="plain">Срок</th><th class="plain">Комментарий</th><th aria-label="Действия"></th></tr></thead><tbody>'+rowsH+'</tbody></table></div>'+paymentInspector(due,btnsM)+'<div class="rem-mob">'+cards+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="rem"></div>':''));
+  const cards=view.map(r=>paymentMobileCard(r,due,btnsM)).join('');
+  patchList(el,paymentListTools()+'<div class="rem-desk"><table class="tbl"><thead><tr><th class="plain">Дата оплаты</th><th class="plain">Клиент</th><th class="plain">Сделка</th><th class="plain num">К оплате</th><th class="plain">Срок</th><th class="plain">Комментарий</th><th aria-label="Действия"></th></tr></thead><tbody>'+rowsH+'</tbody></table></div>'+paymentInspector(due,r=>btnsM(r)+waBtn(r.c.id,r.month))+'<div class="rem-mob">'+cards+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="rem"></div>':''));
   setupInfiniteScroll();
 }
 
