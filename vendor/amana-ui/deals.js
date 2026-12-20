@@ -16,8 +16,15 @@ function startDeal(c,clientKey){
   field('f_date').value=c?toInput(c.date):dayKey(new Date());
   for(const name of ['product','cost','price','prepay','payDay'])field('f_'+name).value=c?.[name]||'';
   field('f_months').value=c?.months||3;
+  const receipt=c&&S.payments.find(p=>p.clientId===c.id&&p.type==='prepay');
+  const operation=c&&S.kassaOps.find(o=>o.type==='prepay_in'&&o.refId===c.id);
+  const dateInput=field('f_prepayDate');
+  dealEditor.bookedDay=bookedPrepayDay(receipt,operation);
+  dateInput.max=prepayBusinessDay();
+  dateInput.defaultValue=dealEditor.bookedDay||dateInput.max;
+  dateInput.value=dateInput.defaultValue;
   fillDealPeople(c,clientKey);
-  const old=c&&walletByVal(c.prepayWallet||S.payments.find(p=>p.clientId===c.id&&p.type==='prepay')?.wallet);
+  const old=c&&walletByVal(c.prepayWallet||receipt?.wallet);
   updSels(old?.archived&&!R2(c?.prepay)?null:old?.id);
   if(c?.partner)field('f_partner').value=c.partner;
   const phone=field('f_partnerPhone');
@@ -84,6 +91,7 @@ async function dealGo(step){
     if(!(val('f_cost')>0))return markFieldError('f_cost','Укажите себестоимость.');
     if(!(val('f_price')>val('f_cost')))return markFieldError('f_price','Цена продажи должна быть больше себестоимости.');
     if(val('f_prepay')>=val('f_cost'))return markFieldError('f_prepay','Первый взнос должен быть меньше себестоимости.');
+    if(!validatePrepayDate(dealPrepayment()))return;
     if(val('f_prepay')>0&&!field('f_prepayPt').value)return markFieldError('f_prepayPt','Выберите счёт первого взноса.');
     if(!syncDealSchedule())return;
   }
@@ -229,7 +237,42 @@ function resetPlan(kind){
     (kind==='dates'?'Суммы останутся прежними.':kind==='size'?'Даты останутся прежними.':''),
     run,{label:'Заменить',cancel:'Оставить правки'});
 }
-// Берём дату уже проведённого платежа. Дата договора и дата правки её не заменяют.
+// Для денежных операций сервер проверяет календарный день по Москве.
+function prepayBusinessDay(d=new Date()){
+  return new Date(d.getTime()+3*3600000).toISOString().slice(0,10);
+}
+function bookedPrepayDay(payment,operation){
+  const value=dTs(payment?.date||operation?.date);
+  return value&&Number.isFinite(value.getTime())?prepayBusinessDay(value):toInput(payment?.dateStr||operation?.dateStr||'');
+}
+function prepayStamp(){
+  const day=field('f_prepayDate').value,now=new Date();
+  // У даты в прошлом нет времени ввода. Храним полдень, как для обычной оплаты.
+  const date=day===prepayBusinessDay(now)?now:new Date(day+'T12:00:00+03:00');
+  return {date,dateStr:fmtD(day)};
+}
+function validatePrepayDate(review){
+  const input=field('f_prepayDate'),day=input.value;
+  if(_cid&&(!review||review.booked!==dealEditor.bookedDay)){
+    toast('Первый взнос изменился. Откройте договор заново.','ter');return false;
+  }
+  if(review&&!review.changed)return true;
+  const wasClosed=review?.booked&&closedMk(safeDateFromInput(review.booked));
+  if(wasClosed){
+    markFieldError('f_prepay',mkLabel(wasClosed)+' уже закрыт у инвесторов. Изменить взнос нельзя.');
+    return false;
+  }
+  if(!(parseNum(field('f_prepay').value)>0))return true;
+  const error=text=>{markFieldError(input,text);return false;};
+  input.max=prepayBusinessDay();
+  if(!day||!/^\d{4}-\d{2}-\d{2}$/.test(day))return error('Укажите дату первого взноса.');
+  if(day>input.max)return error('Дата первого взноса не может быть в будущем.');
+  if(review?.dateChanged&&review.old&&!review.linked)return error('Нет связанного платежа или операции кассы. Проверьте историю взноса.');
+  const closed=closedMk(safeDateFromInput(day));
+  if(closed)return error(mkLabel(closed)+' уже закрыт у инвесторов. Изменить взнос нельзя.');
+  return true;
+}
+// Дата договора и дата правки не заменяют дату уже проведённого платежа.
 function dealPrepayment(){
   if(!_cid)return null;
   const c=S.clients.find(x=>x.id===_cid);
@@ -239,29 +282,41 @@ function dealPrepayment(){
   const old=R2(c.prepay),amount=R2(parseNum(field('f_prepay').value));
   const from=op?.wallet||c.prepayWallet||p?.wallet||'',to=field('f_prepayPt').value;
   const wallet=walletByVal(from)?.name||op?.walletName||p?.payType||'Счёт не указан';
-  const date=op?.dateStr||fmtD(dTs(op?.date))||p?.dateStr||fmtD(dTs(p?.date));
-  const changed=old!==amount||!!(amount&&from&&to&&from!==to);
+  const booked=bookedPrepayDay(p,op),date=fmtD(booked);
+  const selected=field('f_prepayDate').value;
+  const dateChanged=!!(old&&amount&&selected!==field('f_prepayDate').defaultValue);
+  const changed=old!==amount||!!(amount&&from&&to&&from!==to)||dateChanged;
   const change=R2(amount-old);
-  const key=JSON.stringify([_cid,old,from,date,op?.id,p?.id,amount,to]);
+  const key=JSON.stringify([_cid,old,from,date,op?.id,p?.id,amount,to,selected]);
   const oldInfo=old?[date||'Даты нет',wallet,rubText(old)].join(' · '):'Первого взноса не было';
   let message=uxRow('Уже учтено',oldInfo);
   if(changed){
-    if(amount)message+=uxRow('Станет',rubText(amount)+' · '+(walletByVal(to)?.name||'Счёт не выбран'));
+    if(amount)message+=uxRow('Станет',(fmtD(selected)||'Укажите дату')+' · '+rubText(amount)+' · '+(walletByVal(to)?.name||'Счёт не выбран'));
     else message+='<p>Запись о первом взносе будет удалена из платежей и кассы.</p>';
     if(op){
-      if(amount&&from===to)message+=uxRow('Изменение в кассе',(change>0?'+':'−')+rubText(Math.abs(change)),change<0?'cr':'cg');
+      if(amount&&from===to&&!change)message+='<p class="ux-hint">Остаток счёта не изменится. Поступление будет учтено за выбранную дату.</p>';
+      else if(amount&&from===to)message+=uxRow('Изменение в кассе',(change>0?'+':'−')+rubText(Math.abs(change)),change<0?'cr':'cg');
       else{
         message+=uxRow(wallet,'−'+rubText(old),'cr');
         if(amount)message+=uxRow(walletByVal(to)?.name||'Новый счёт','+'+rubText(amount),'cg');
       }
     }else if(amount)message+=uxRow('Приход в кассу','+'+rubText(amount),'cg');
-    if(amount)message+='<p class="ux-hint">'+(p&&date?'Дата взноса останется прежней.':'Новая запись получит сегодняшнюю дату.')+'</p>';
+    if(amount&&date&&!dateChanged)message+='<p class="ux-hint">Дата взноса останется прежней.</p>';
   }else if(old)message+='<p class="ux-hint">Дата, сумма и счёт первого взноса не изменятся.</p>';
-  return {amount,old,changed,key,message};
+  return {amount,old,changed,key,message,booked,dateChanged,linked:!!(p&&op)};
 }
 function dealSummary(){
   const {price,prepay,count,payDay,date}=scheduleInputs();
   const target=R2(price-prepay),sum=schedSum(),rows=field('schedBody').rows;
+  const review=dealPrepayment(),record=field('dealPrepay');
+  // Старый договор без записи платежа не должен показывать вымышленную дату.
+  const legacy=review?.old&&!review.booked&&!review.changed;
+  const hasDate=prepay>0&&!legacy;
+  const dateInput=field('f_prepayDate');
+  field('prepayDateGroup').hidden=!hasDate;
+  dateInput.disabled=!hasDate;
+  dateInput.required=hasDate;
+  if(!hasDate)clearFieldError(dateInput);
   const balance=price?rubText(target):'—';
   const first=rows[0],last=rows[rows.length-1];
   const due=r=>fmtD(r?.querySelector('.dt')?.value);
@@ -278,7 +333,6 @@ function dealSummary(){
     terms.innerHTML=uxRow('Остаток после взноса',balance,'cg')+
       '<div class="ux-hint">'+(same?count+' × '+rubText(parseNum(first.querySelector('.sz').value)):ready?'Суммы по месяцам различаются. Сверьте график.':_schedT?'Обновляем график…':'Проверьте сумму графика.')+'</div>';
   }
-  const review=dealPrepayment(),record=field('dealPrepay');
   record.hidden=!(review?.old||review?.changed);
   if(!record.hidden){
     record.className=review.changed?'ux-warning':'ux-feature';
@@ -287,6 +341,7 @@ function dealSummary(){
   field('dealReview').innerHTML='<h3>Проверка договора</h3><div class="ux-hint">'+esc(fmtD(date)||'Укажите дату')+' · '+count+' мес.</div>'+
     uxRow('Клиент',field('f_name').value||'Не выбран')+uxRow('Цена продажи',price?rubText(price):'—')+
     uxRow('Первый взнос',rubText(prepay))+
+    (prepay?uxRow('Дата первого взноса',legacy?'Не записана':fmtD(dateInput.value)||'Укажите дату'):'')+
     (prepay?uxRow('Счёт',field('f_prepayPt').selectedOptions[0]?.textContent||'Не выбран'):'')+
     uxRow('В рассрочку',balance,'cg')+plan+
     (price&&!ready?'<div class="ux-hint">'+(_schedT?'Обновляем график…':'Сумма или срок графика не совпадают с условиями.')+'</div>':'')+

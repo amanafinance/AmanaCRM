@@ -1587,7 +1587,12 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
   <label class="lbl" for="f_partner">Поставщик</label>
   <select class="inp sel" id="f_partner" onchange="partPhoneSync()"></select>
   <button type="button" class="btn bgh bsm perm-settings" id="dealPartAdd" onclick="openDealPartner()">+ Поставщик</button>
-</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Первый взнос, ₽</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Срок, мес. *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div></div>
+</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Первый взнос, ₽</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div>
+<div class="fgp" id="prepayDateGroup" hidden>
+  <label class="lbl" for="f_prepayDate">Дата первого взноса *</label>
+  <input class="inp" type="date" id="f_prepayDate" aria-describedby="prepayDateHint" autocomplete="off" disabled/>
+  <div class="ux-hint" id="prepayDateHint">Когда получили деньги. Можно раньше даты договора.</div>
+</div><div class="fgp"><label class="lbl">Срок, мес. *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div></div>
 <div class="ux-panel" id="dealTermsTotal"></div>
 <details id="dealOptions" class="deal-section">
   <summary>День платежа и счёт <span id="dealOptionsHint"></span></summary>
@@ -1834,7 +1839,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <script src="./vendor/amana-ui/security.js?v=1"></script>
 <script src="./vendor/amana-ui/history.js?v=1"></script>
 <script src="./vendor/amana-ui/contract.js?v=1"></script>
-<script src="./vendor/amana-ui/deals.js?v=1"></script>
+<script src="./vendor/amana-ui/deals.js?v=2"></script>
 <script src="./vendor/amana-ui/payments.js?v=1"></script>
 <script src="./vendor/amana-ui/people.js?v=1"></script>
 <script src="./vendor/amana-ui/cash.js?v=1"></script>
@@ -3483,10 +3488,12 @@ if(!(mo>=1&&mo<=120)){markFieldError('f_months','Срок договора — �
   }
 }
   const review=dealPrepayment();
+  if(!validatePrepayDate(review))return;
   if(review?.changed && review.key!==prepayApproval){
     return showConfirm(review.amount?'Изменить первый взнос?':'Убрать первый взнос?',review.message,
       ()=>saveClient(review.key),{label:review.amount?'Применить и сохранить':'Убрать и сохранить',danger:!review.amount});
   }
+  const stamp=parseNum(field('f_prepay').value)>0?prepayStamp():null;
   _saving=true;const btn=document.getElementById('mCBtn');btn.classList.add('saving');btn.textContent='...';try{const dv=document.getElementById('f_date').value,ptVal=document.getElementById('f_prepayPt').value,ptW=walletByVal(ptVal),pt=ptW?ptW.name:'',payDay=parseInt(document.getElementById('f_payDay').value)||0,data={date:dv?fmtD(safeDateFromInput(dv)):'',..._pp.data,product:document.getElementById('f_product').value,partner:document.getElementById('f_partner').value,partnerPhone:document.getElementById('f_partner').value==='Сторонний'?document.getElementById('f_partnerPhone').value.trim():'',cost,price,prepay:parseNum(document.getElementById('f_prepay').value),months:mo,payDay,prepayWallet:ptW?ptW.id:''};const lim=Math.max(12,mo,parseInt((S.clients.find(x=>x.id===_cid)||{}).months)||0);for(let m=0;m<lim;m++){if(m<mo&&rows[m]){data['размер'+(m+1)]=parseNum(rows[m].querySelector('.sz').value);const v=rows[m].querySelector('.dt').value;data['дата'+(m+1)]=v?fmtD(safeDateFromInput(v)):'';}else{data['размер'+(m+1)]=0;data['дата'+(m+1)]='';}}if(data.prepay>=cost){toast('Предоплата не может быть равна или больше себестоимости','ter');_saving=false;btn.classList.remove('saving');btn.textContent='Сохранить';return;}if(_cid){const old=S.clients.find(x=>x.id===_cid);
   const oldPrepay=R2(old&&old.prepay),newPrepay=R2(data.prepay);
   const pr=S.payments.find(x=>x.clientId===_cid&&x.type==='prepay');
@@ -3494,43 +3501,50 @@ if(!(mo>=1&&mo<=120)){markFieldError('f_months','Срок договора — �
   const oldW=prK?prK.wallet:((old&&old.prepayWallet)||null);
   const newW=ptW?ptW.id:null;
   // договор, платёж предоплаты, операция кассы и балансы — одной пачкой: либо всё, либо ничего
-  const bt=window.DB.writeBatch(db),prepayChanged=oldPrepay!==newPrepay||(newPrepay>0&&oldW&&newW&&oldW!==newW);
+  const bt=window.DB.writeBatch(db),prepayChanged=review?.changed;
+  const moved=review?.dateChanged?stamp:{};
   const npRef=doc(collection(db,'payments')),nkRef=doc(collection(db,'kassaOps')); // если предоплата появляется впервые — связываем платёж и операцию кассы
   let pe=null;
-  if(prepayChanged){
+  if(review?.dateChanged&&oldW===newW&&oldPrepay===newPrepay){
+    if(walletByVal(oldW)?.archived){toast(closedWalletEditMessage,'ter');return;}
+    // Исправляем день у обеих записей, не меняя ни остаток, ни реквизиты платежа.
+    bt.update(doc(db,'payments',pr.id),stamp);
+    bt.update(doc(db,'kassaOps',prK.id),stamp);
+  }else if(prepayChanged){
     if(walletByVal(oldW)?.archived){toast(closedWalletEditMessage,'ter');return;}
     if(newPrepay>0&&(!newW||ptW.archived)){markFieldError('f_prepayPt','Выберите открытый счёт предоплаты.');return;}
     pe={};if(prK&&oldW)pe[oldW]=-oldPrepay;if(newPrepay>0&&newW)pe[newW]=(pe[newW]||0)+newPrepay;
     const short=walletShort(pe);if(short){walletBlock('Предоплата уменьшится. '+short);return;}
-    if(pr&&newPrepay>0)bt.update(doc(db,'payments',pr.id),{amount:newPrepay,payType:pt,wallet:newW});
+    if(pr&&newPrepay>0)bt.update(doc(db,'payments',pr.id),{...moved,amount:newPrepay,payType:pt,wallet:newW});
     else if(pr&&newPrepay===0){trashPut(bt,'payments',pr.id,pr);bt.delete(doc(db,'payments',pr.id));}
-    else if(!pr&&newPrepay>0)bt.set(npRef,{clientId:_cid,contractId:old.contractId,name,amount:newPrepay,type:'prepay',typeLabel:'Предоплата',payType:pt,wallet:newW,kassaOpId:prK?prK.id:nkRef.id,date:new Date(),dateStr:fmtD(new Date())});
+    else if(!pr&&newPrepay>0)bt.set(npRef,{clientId:_cid,contractId:old.contractId,name,amount:newPrepay,type:'prepay',typeLabel:'Предоплата',payType:pt,wallet:newW,kassaOpId:prK?prK.id:nkRef.id,...stamp});
     if(prK&&newPrepay>0){
-      bt.update(doc(db,'kassaOps',prK.id),{amount:newPrepay,wallet:newW,walletName:ptW.name,desc:'Предоплата от '+name+' (№'+old.contractId+')'});
-      if(oldW===newW)bt.update(doc(db,'wallets',newW),WINC(newPrepay-oldPrepay));
+      bt.update(doc(db,'kassaOps',prK.id),{...moved,amount:newPrepay,wallet:newW,walletName:ptW.name,desc:'Предоплата от '+name+' (№'+old.contractId+')'});
+      if(oldW===newW){if(newPrepay!==oldPrepay)bt.update(doc(db,'wallets',newW),WINC(newPrepay-oldPrepay));}
       else{if(oldW)bt.update(doc(db,'wallets',oldW),WINC(-oldPrepay));bt.update(doc(db,'wallets',newW),WINC(newPrepay));}
     }else if(prK&&newPrepay===0){
       trashPut(bt,'kassaOps',prK.id,prK);bt.delete(doc(db,'kassaOps',prK.id));
       if(oldW)bt.update(doc(db,'wallets',oldW),WINC(-oldPrepay));
     }else if(!prK&&newPrepay>0){
-      bt.set(nkRef,{type:'prepay_in',amount:newPrepay,wallet:newW,walletName:ptW.name,desc:'Предоплата от '+name+' (№'+old.contractId+')',date:new Date(),dateStr:fmtD(new Date()),auto:true,refType:'client',refId:_cid,paymentId:pr?pr.id:npRef.id,clientName:name,contractId:old.contractId});
+      bt.set(nkRef,{type:'prepay_in',amount:newPrepay,wallet:newW,walletName:ptW.name,desc:'Предоплата от '+name+' (№'+old.contractId+')',...stamp,auto:true,refType:'client',refId:_cid,paymentId:pr?pr.id:npRef.id,clientName:name,contractId:old.contractId});
       bt.update(doc(db,'wallets',newW),WINC(newPrepay));
     }
   }
   bt.update(doc(db,'clients',_cid),data);await bt.commit(pe?{wallets:pe}:undefined);
+  if(moved.date)await logA('Изменение даты первого взноса','№'+old.contractId+' — '+fmtD(review.booked)+' → '+stamp.dateStr);
   if(prepayChanged){if(oldPrepay!==newPrepay)await logA('Изменение предоплаты','№'+(old&&old.contractId||'')+' — было '+fmt(oldPrepay)+' ₽, стало '+fmt(newPrepay)+' ₽');
-    else await logA('Изменение кассы предоплаты','№'+(old&&old.contractId||'')+' — '+fmt(newPrepay)+' ₽ в «'+pt+'»');}
+    else if(oldW!==newW)await logA('Изменение кассы предоплаты','№'+(old&&old.contractId||'')+' — '+fmt(newPrepay)+' ₽ в «'+pt+'»');}
   await logA('Изменение','№'+(old?.contractId||'')+' — '+name);toast('Обновлён!','tok');}else{if(data.prepay>0&&(!ptW||ptW.archived)){markFieldError('f_prepayPt','Выберите открытый счёт предоплаты.');return;}
   data.createdAt=new Date();data.createdBy=curUser();
   // Номер, договор, предоплата, операция кассы и баланс счёта пишутся одной транзакцией: либо всё, либо ничего
-  const ref=doc(collection(db,'clients')),now=new Date();
+  const ref=doc(collection(db,'clients'));
   const yy=dealYY(dv);
   try{await window.DB.counterTx('counter-'+yy,(bt,last)=>{const n=last+1;data.contractId=dealNo(yy,n);
   bt.set(ref,data);
   if(data.prepay>0){
     const pRef=doc(collection(db,'payments')),kRef=doc(collection(db,'kassaOps')),pp=R2(data.prepay);
-    bt.set(pRef,{clientId:ref.id,contractId:data.contractId,name,amount:pp,type:'prepay',typeLabel:'Предоплата',payType:pt,wallet:ptW.id,kassaOpId:kRef.id,date:now,dateStr:fmtD(now)});
-    bt.set(kRef,{type:'prepay_in',amount:pp,wallet:ptW.id,walletName:ptW.name,desc:'Предоплата от '+name+' (№'+data.contractId+')',date:now,dateStr:fmtD(now),auto:true,refType:'client',refId:ref.id,paymentId:pRef.id,clientName:name,contractId:data.contractId});
+    bt.set(pRef,{clientId:ref.id,contractId:data.contractId,name,amount:pp,type:'prepay',typeLabel:'Предоплата',payType:pt,wallet:ptW.id,kassaOpId:kRef.id,...stamp});
+    bt.set(kRef,{type:'prepay_in',amount:pp,wallet:ptW.id,walletName:ptW.name,desc:'Предоплата от '+name+' (№'+data.contractId+')',...stamp,auto:true,refType:'client',refId:ref.id,paymentId:pRef.id,clientName:name,contractId:data.contractId});
     bt.update(doc(db,'wallets',ptW.id),WINC(pp));
   }
   return n;});}catch(e){console.warn(e);throw e;}
