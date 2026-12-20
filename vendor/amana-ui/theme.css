@@ -514,9 +514,6 @@ body.light #dStats .portfolio-now>.sc:first-child .ss,body.light .report-caption
 .inv-return .report-switch .btn{flex:1}
 .inv-return .report-switch{margin:10px 0}
 .inv-return .ftabs{margin:8px 0}
-.inv-return .return-scroll{overflow:auto;max-width:100%;scrollbar-color:var(--t3) var(--bg3)}
-.inv-return .return-scroll:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-.inv-return .chx-inv{min-width:var(--chart-width,0)}
 #invContent .crow:focus-within>td{background:var(--bg3)}
 .inv-person,.month-open{color:inherit;text-decoration:none;overflow-wrap:anywhere}
 .month-open,#bankWalletToggle{appearance:none;display:block;cursor:pointer;background:transparent;color:inherit;font:inherit;border:0;text-align:left;padding:0}
@@ -641,7 +638,7 @@ body.light .mf-modal input[type=date]{color-scheme:light}
 #mcName{font-weight:700}
 .pay-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #mpShortcuts{display:flex;gap:6px;margin-block:8px 12px}
-#mpShortcuts .btn,#dfChoices button{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:6px}
+#mpShortcuts .btn{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:6px}
 #mpShortcuts .btn{min-height:44px;font-size:var(--fs-sm);border-radius:24px}
 .payment-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .payment-terms>*{min-width:0}
@@ -656,7 +653,6 @@ body.light .mf-modal input[type=date]{color-scheme:light}
 #dfInfo .ux-row{padding-block:7px}
 #dfInfo .cg{font-size:var(--fs-md)}
 #dfWarning{font-size:var(--fs-sm)}
-#dfChoices{margin-top:8px}
 #mContract .contract-file,#mContract .contract-recipient{padding:12px;margin-block:10px}
 #mContract .contract-file+.ux-warning{padding:10px;font-size:var(--fs-sm)}
 @media(max-width:768px){
@@ -703,4 +699,25 @@ body.light .mf-modal input[type=date]{color-scheme:light}
 }
 @media(max-width:379px){
   .cash-terms{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Графики с неподвижной осью Y и независимым горизонтальным просмотром. */
+.chx-plot,.dsh-plot{--plot-height:200px;grid-template-rows:auto;touch-action:auto}
+.dsh-plot{--plot-height:220px}
+.chx-inv .chx-plot{--plot-height:170px;grid-template-rows:auto}
+.chx-y,.dsh-y{height:var(--plot-height);margin-top:14px;min-width:4.7em}
+.period-strip{min-width:0}
+.period-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;position:relative}
+.period-scroll::-webkit-scrollbar{display:none}
+.period-scroll:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.period-track{padding:14px 0 4px}
+.period-track .chx-area,.period-track .dsh-area{height:var(--plot-height)}
+.period-track .dsh-area{margin-inline:var(--edge)}
+.period-track .dsh-x>span{flex:1 1 0;justify-content:center}
+.period-strip input[type=range]{display:block;width:100%;margin:0;height:32px;accent-color:var(--green);cursor:pointer;touch-action:pan-y;direction:ltr}
+.period-strip input[type=range][hidden]{display:none}
+@media(max-width:768px){
+  .dsh-plot{--plot-height:190px}
+  .chx-plot{--plot-height:170px}
+  .chx-inv .chx-plot{--plot-height:150px}
 }

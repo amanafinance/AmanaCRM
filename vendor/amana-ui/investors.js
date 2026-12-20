@@ -101,8 +101,7 @@ function invChartHtml(M,st,pool=false,opt={}){
   const withBase=shown.filter(m=>m.rent!=null);
   const avg=withBase.length?withBase.reduce((a,m)=>a+m.rent,0)/withBase.length:null;
   const total=invR(shown.reduce((a,m)=>a+m.total,0));
-  const chart=bars.length?`<div class="return-scroll" style="--chart-width:${bars.length*54+45}px" role="region" aria-label="Доходность по месяцам" tabindex="0">
-      ${chBars(bars,{tick:v=>dPct(v),labels:true,cls:'chx-inv'})}</div>
+  const chart=bars.length?`${chBars(bars,{tick:v=>dPct(v),labels:true,cls:'chx-inv',title:'Доходность по месяцам'})}
       <div class="ux-hint">Нажмите на столбец, чтобы открыть расчёт за месяц.</div>
       ${uxRow(estimate?'Предварительная прибыль':'Прибыль за закрытые месяцы',invMoney(total),total<0?'cr':'cg')}
       ${uxRow('В среднем за месяц',invRentFmt(avg))}`:
@@ -374,15 +373,12 @@ function openBlockingOperation(id){
 function monthReview(d,status){
   const total=invR(d.rows.reduce((sum,r)=>sum+r.total,0));
   const title=status.st==='closed'?'Начислено':status.canClose?'К начислению':'Предварительно';
-  const lines=d.rows.map(r=>uxRow(r.name,invMoney(r.total),r.total<0?'cr':'')).join('');
   return `<div class="ux-feature">
     ${uxRow('Прибыль по оплатам',invMoney(d.gross))}
     ${uxRow('Расходы',invMoney(-d.exp))}
     ${uxRow('Чистая прибыль',invMoney(d.net),d.net<0?'cr':'')}
     ${uxRow(title,invMoney(total),total<0?'cr':'cg')}
-  </div>
-  ${d.rows.length?`<div class="ux-panel"><strong>Распределение по участникам</strong>${lines}
-    <button class="btn bgh bsm" onclick="field('imMath').focus({preventScroll:true});field('imMath').scrollIntoView({block:'start'})">Посмотреть расчёт ${uiIcon('sortDown')}</button></div>`:''}`;
+  </div>`;
 }
 function monthDepositRows(r){
   const deps=(r.deps||[]).filter(x=>x.gross||x.exp||x.total||x.capEnd);

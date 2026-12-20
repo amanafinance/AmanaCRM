@@ -88,14 +88,7 @@ export default async function(){
       testChats.length===3&&new URL(testChats[1]).searchParams.get('text')==='Исправленный текст'&&testChats[2]==='https://wa.me/70001000008'&&
       !S.clients.find(c=>c.id==='c26').lastRemind&&!field('mReminder').classList.contains('on')&&formatReminder('Здравствуйте, {имя}.',{'фио':'','имя':''})==='Здравствуйте.'));
     await p.evaluate(()=>openDefer('c26',2));
-    for(const n of [1,7,14]){
-      const btn=p.locator('#dfChoices [data-days="'+n+'"]');
-      await btn.click();
-      check('16. Срок в днях от сегодня · '+n,await btn.getAttribute('aria-pressed')==='true'&&
-        await p.locator('#dfChoices [aria-pressed="true"]').count()===1&&await p.evaluate(days=>{
-          const date=today();date.setDate(date.getDate()+days);return field('dfDate').value===dayKey(date);
-        },n));
-    }
+    check('16. Дату вводят вручную без быстрых сроков',await p.isVisible('#dfDate')&&await p.locator('#dfChoices').count()===0);
     text=await compact('#dfInfo');
     check('16. Отсрочка выделяет фактический остаток частичного взноса',text.includes('12000₽')&&text.includes('4000₽')&&text.includes('8000₽')&&text.includes(st.day),text);
     await p.fill('#dfDate',dates[1]);await p.evaluate(()=>saveDefer());

@@ -56,23 +56,10 @@ function discountPreview(){
   });
   view.innerHTML=result+'<div class="ux-hint">Остатки меняются с конца графика. Деньги в кассе не изменятся.</div>';
 }
-function nextControlDate(button){
-  const d=today();
-  d.setDate(d.getDate()+Number(button.dataset.days));
-  return dayKey(d);
-}
-function deferByDays(button){
-  const input=field('dfDate');
-  input.value=nextControlDate(button);
-  input.dispatchEvent(new Event('input',{bubbles:true}));
-}
 function previewDefer(){
   const c=S.clients.find(x=>x.id===_df.cid),p=c&&getStats(c).schedule.find(x=>x.month===_df.m);
   if(!p)return;
   const input=field('dfDate'),warning=field('dfWarning'),prior=paymentDate(c,p);
-  for(const button of field('dfChoices').children){
-    button.setAttribute('aria-pressed',String(input.value===nextControlDate(button)));
-  }
   const sooner=input.value&&prior&&input.value<dayKey(prior);
   const date=input.value&&safeDateFromInput(input.value);
   warning.className=sooner?'ux-warning':'ux-hint';

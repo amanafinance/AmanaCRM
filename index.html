@@ -861,7 +861,6 @@ body.light .dsh-tip{box-shadow:0 8px 28px rgba(20,45,25,0.12)}
   .dsh-plot{grid-template-rows:190px auto;column-gap:6px}
   .dsh-y{min-width:34px;font-size:var(--fs-xs)}
   .dsh-x{font-size:var(--fs-xs)}
-  .dsh-x.many span:nth-child(even){visibility:hidden}
   .dsh-tip{min-width:140px;padding:9px 11px;font-size:var(--fs-xs)}.dsh-tip .v{font-size:var(--fs-lg)}
   .dsh-pr{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr);gap:8px;font-size:var(--fs-xs)}
   .dsh-pr .c-paid{display:none}
@@ -876,7 +875,7 @@ body.light .dsh-tip{box-shadow:0 8px 28px rgba(20,45,25,0.12)}
 .per-d{display:inline-flex;align-items:center;gap:6px}.per-d .inp{width:auto;padding:7px 10px;font-size:var(--fs-xs)}.per-d span{color:var(--t3)}
 @media(max-width:768px){.per,.per-sel{width:100%}.per-d{width:100%}.per-d .inp{flex:1;min-width:0}}
 .dsh-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dsh-ch .per-sel{min-width:0}
-.dsh-sub{font-size:var(--fs-xs);color:var(--t3);margin:-6px 0 14px}.dsh-x span.hid{visibility:hidden}
+.dsh-sub{font-size:var(--fs-xs);color:var(--t3);margin:-6px 0 14px}
 @media(max-width:768px){.dsh-ctl{width:100%}.dsh-ctl>.per-sel,.dsh-ctl>.per{width:100%}}
 .dsh-x span{min-width:0;width:0}.dsh-x span:first-child{justify-content:flex-start}.dsh-x span:last-child{justify-content:flex-end}.dsh-ch{overflow:hidden}
 .fin-tabs{margin:2px 0 16px;border-bottom:1px solid var(--line);padding-bottom:8px}
@@ -1124,7 +1123,6 @@ body.light .ba,body.light .brp{color:#496510}body.light .bd{color:#2a55ad}body.l
 .chx-vl{position:absolute;left:50%;transform:translateX(-50%);font-size:var(--fs-xs);font-weight:600;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
 .chx-x{grid-column:2;display:flex;margin-top:var(--sp-2)}
 .chx-x span{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
-.chx-x span.hid{visibility:hidden}
 /* цвета рядов — одни и те же на всех графиках */
 .b-plan{background:var(--t3)!important;opacity:.55}
 .b-fact{background:var(--green)!important}
@@ -1148,7 +1146,6 @@ body.light .ba,body.light .brp{color:#496510}body.light .bd{color:#2a55ad}body.l
   .chx-y{min-width:34px}
   .chx{--bw:8px}
   .chx-inv{--bw:24px}
-  .chx-x.many span:nth-child(even){visibility:hidden}
   .chx-col{gap:1px}
 }
 /* ===================================================================================
@@ -1382,7 +1379,8 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 @media(max-width:768px){.settings-jump .btn{min-height:44px}.confirm-box:has(.audit-choice) .btn,.confirm-box:has(.pay-review) .btn{min-height:44px}}
 
 </style>
-<link href="./vendor/amana-ui/theme.css?v=1" rel="stylesheet">
+<link href="./vendor/amana-ui/theme.css?v=2" rel="stylesheet">
+<link href="./vendor/amana-ui/design.css?v=1" rel="stylesheet">
 
 </head>
 <body>
@@ -1402,8 +1400,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
             <input class="inp" type="password" id="lpass" autocomplete="current-password" placeholder="Введите пароль"/>
             <button type="button" class="login-eye" id="show-password" aria-controls="lpass" aria-label="Показать пароль" title="Показать пароль" onclick="toggleLoginPassword()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
-                <circle cx="12" cy="12" r="2.5"/>
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
                 <path class="eye-slash" d="M3 3l18 18"/>
               </svg>
             </button>
@@ -1421,49 +1418,49 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="slogo">AMANA FINANCE</div><div class="sname">CRM</div>
 
 <div class="sg">Главная</div>
-<button class="nb on" id="nav-dashboard" onclick="goTo('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Главная</button>
-<button class="nb" id="nav-finance" onclick="goTo('finance')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="6"/><rect x="10.5" y="7" width="3" height="10"/><rect x="16" y="4" width="3" height="13"/></svg>Обзор</button>
+<button class="nb on" id="nav-dashboard" onclick="goTo('dashboard')"><span data-glyph="home"></span>Главная</button>
+<button class="nb" id="nav-finance" onclick="goTo('finance')"><span data-glyph="inv"></span>Обзор</button>
 <div class="sg">Работа</div>
-<button class="nb" id="nav-clients" onclick="goBase()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>База</button>
-<button class="nb" id="nav-kassa" onclick="goTo('kassa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h2"/></svg>Касса</button>
-<button class="nb" id="nav-investors" onclick="goTo('investors')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4"/><circle cx="17" cy="15" r="4.5"/><path d="M17 12.8v4.4M15.4 13.9h2.4a1.1 1.1 0 0 1 0 2.2h-1.6a1.1 1.1 0 0 0 0 2.2h2.4"/></svg>Инвесторы</button>
+<button class="nb" id="nav-clients" onclick="goBase()"><span data-glyph="base"></span>База</button>
+<button class="nb" id="nav-kassa" onclick="goTo('kassa')"><span data-glyph="cash"></span>Касса</button>
+<button class="nb" id="nav-investors" onclick="goTo('investors')"><span data-glyph="inv"></span>Инвесторы</button>
 <div class="sg">Система</div>
-<button class="nb nb-group" id="nav-more" aria-haspopup="true" aria-expanded="false" aria-controls="nb-sub-more" onclick="toggleMenuGroup('more',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>Ещё<svg class="nb-arrow" id="nb-arrow-more" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto;transition:transform .2s"><polyline points="9 18 15 12 9 6"/></svg></button>
+<button class="nb nb-group" id="nav-more" aria-haspopup="true" aria-expanded="false" aria-controls="nb-sub-more" onclick="toggleMenuGroup('more',event)"><span data-glyph="more"></span>Ещё<svg class="nb-arrow" id="nb-arrow-more" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto;transition:transform .2s"><path d="m9 6 6 6-6 6"/></svg></button>
 <div class="nb-sub" id="nb-sub-more">
-<div class="more-title"><strong>Ещё</strong><button class="m-x" aria-label="Закрыть" onclick="closeAllSubMenus();document.getElementById('nav-more').focus()">×</button></div>
-<button class="nb nb-child" id="nav-finance2" onclick="goTo('finance')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="11" width="3" height="6"/><rect x="10.5" y="7" width="3" height="10"/><rect x="16" y="4" width="3" height="13"/></svg>Обзор</button>
-<button class="nb nb-child" id="nav-investors2" onclick="goTo('investors')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4"/><circle cx="17" cy="15" r="4.5"/><path d="M17 12.8v4.4M15.4 13.9h2.4a1.1 1.1 0 0 1 0 2.2h-1.6a1.1 1.1 0 0 0 0 2.2h2.4"/></svg>Инвесторы</button>
-<button class="nb nb-child" id="nav-settings2" onclick="goTo('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Справочники</button>
-<button class="nb nb-child" id="nav-security2" onclick="goTo('security')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Безопасность</button>
-<button class="nb nb-child" id="nav-journal2" onclick="goTo('journal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>История действий</button>
+<div class="more-title"><strong>Ещё</strong><button class="m-x" aria-label="Закрыть" onclick="closeAllSubMenus();document.getElementById('nav-more').focus()"><span data-glyph="x"></span></button></div>
+<button class="nb nb-child" id="nav-finance2" onclick="goTo('finance')"><span data-glyph="inv"></span>Обзор</button>
+<button class="nb nb-child" id="nav-investors2" onclick="goTo('investors')"><span data-glyph="inv"></span>Инвесторы</button>
+<button class="nb nb-child" id="nav-settings2" onclick="goTo('settings')"><span data-glyph="doc"></span>Справочники</button>
+<button class="nb nb-child" id="nav-security2" onclick="goTo('security')"><span data-glyph="lock"></span>Безопасность</button>
+<button class="nb nb-child" id="nav-journal2" onclick="goTo('journal')"><span data-glyph="pin"></span>История действий</button>
 <button class="nb nb-child more-theme" onclick="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeText2">Тёмная тема</span></button>
 <button class="nb nb-child more-exit" onclick="doLogout()" style="color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Выйти</button>
 </div>
-<button class="nb" id="nav-settings" onclick="goTo('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Справочники</button>
-<button class="nb" id="nav-security" onclick="goTo('security')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Безопасность</button>
-<button class="nb" id="nav-journal" onclick="goTo('journal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>История действий</button>
+<button class="nb" id="nav-settings" onclick="goTo('settings')"><span data-glyph="view"></span>Справочники</button>
+<button class="nb" id="nav-security" onclick="goTo('security')"><span data-glyph="lock"></span>Безопасность</button>
+<button class="nb" id="nav-journal" onclick="goTo('journal')"><span data-glyph="pin"></span>История действий</button>
 <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeText">Светлая тема</span></button>
 </div><div class="sfoot"><span>Amana Finance · <span id="crmVer"></span></span><button class="logout-btn" onclick="doLogout()">Выйти</button></div></aside>
 <div class="nb-sub-overlay" id="nbSubOverlay" onclick="closeAllSubMenus()"></div>
 <main class="main">
-<div id="page-dashboard" class="page"><div class="ph"><div><h1 class="pt" tabindex="-1">Главная</h1><div class="ps" id="dashDate"></div></div><div class="pa"><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div id="dStats"><div class="loading"><div class="spin"></div></div></div></div>
+<div id="page-dashboard" class="page"><div class="ph"><div><h1 class="pt" tabindex="-1">Главная</h1><div class="ps" id="dashDate"></div></div><div class="pa"><button class="btn bgh xl-btn" onclick="exportExcel()"><span data-glyph="download"></span>Excel</button><button class="btn bg" onclick="openNew()"><span data-glyph="plus"></span>Новый договор</button></div></div><div id="dStats"><div class="loading"><div class="spin"></div></div></div></div>
 <div id="page-finance" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Обзор</h1><div id="finRange" class="ps fin-per-l">Доходы и расходы за выбранный период</div></div></div><div id="finBody"><div class="loading"><div class="spin"></div></div></div></div>
-<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()">Excel</button><button class="btn bg" onclick="openNew()">+ Новый договор</button></div></div><div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div id="dealScrollHint" class="scroll-help" hidden>Таблицу можно прокручивать по горизонтали мышью или стрелками клавиатуры.</div><div id="dealTable" class="tbl-wrap" role="region" aria-label="Список сделок"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
-<div id="page-client" class="page" style="display:none"><button class="bback" onclick="goBackTo(S.prevPage||'clients')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Назад</button><div id="cDetail"></div></div>
+<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><span data-glyph="view"></span>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()"><span data-glyph="download"></span>Excel</button><button class="btn bg" onclick="openNew()"><span data-glyph="plus"></span>Новый договор</button></div></div><div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><span data-glyph="filter"></span>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><span data-glyph="view"></span>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div id="dealScrollHint" class="scroll-help" hidden>Таблицу можно прокручивать по горизонтали мышью или стрелками клавиатуры.</div><div id="dealTable" class="tbl-wrap" role="region" aria-label="Список сделок"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-client" class="page" style="display:none"><button class="bback" onclick="goBackTo(S.prevPage||'clients')"><span data-glyph="back"></span>Назад</button><div id="cDetail"></div></div>
 
 
 <div id="page-people" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div>
-<div class="ph"><div><h1 class="pt" tabindex="-1">Клиенты</h1><div class="ps" id="pplCount"></div></div><div class="pa" style="position:relative"><button class="btn bgh vw-btn-pc" onclick="openView('pcols')">Колонки</button><button class="btn bg" onclick="openPersonForm(null,'',()=>renderPeople())">+ Клиент</button></div></div>
+<div class="ph"><div><h1 class="pt" tabindex="-1">Клиенты</h1><div class="ps" id="pplCount"></div></div><div class="pa" style="position:relative"><button class="btn bgh vw-btn-pc" onclick="openView('pcols')"><span data-glyph="view"></span>Колонки</button><button class="btn bg" onclick="openPersonForm(null,'',()=>renderPeople())"><span data-glyph="plus"></span>Клиент</button></div></div>
 <div class="ftabs" id="pplTabs"><button class="ft on" onclick="setPplTab('all',this)">Все</button><button class="ft" onclick="setPplTab('debt',this)">С долгом</button><button class="ft" onclick="setPplTab('over',this)">С просрочкой</button><button class="ft" onclick="setPplTab('clear',this)">Без долга</button><button class="ft" onclick="setPplTab('repeat',this)">Повторные</button><button class="ft" onclick="setPplTab('guar',this)">Поручители</button></div>
-<button class="mobile-filter-btn" onclick="openPplFilter()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Фильтры<span class="mf-badge" id="pplFBadge"></span></button>
-<button class="mobile-filter-btn" onclick="openView('pcols')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>Вид карточки</button>
+<button class="mobile-filter-btn" onclick="openPplFilter()"><span data-glyph="filter"></span>Фильтры<span class="mf-badge" id="pplFBadge"></span></button>
+<button class="mobile-filter-btn" onclick="openView('pcols')"><span data-glyph="view"></span>Вид карточки</button>
 <div class="quick-find" role="search"><label for="peopleFind">Поиск клиентов</label><input class="inp" id="peopleFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderPeople()"/></div><div class="card" style="padding:0;overflow:auto"><div id="pplList" tabindex="0" role="region" aria-label="Список клиентов"></div></div>
 </div>
 <div id="page-person" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div id="personBody"></div></div>
-<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button id="returnRemFilters" type="button" hidden class="btn bgh bsm" onclick="restorePaymentSearch()">Вернуть прежние условия</button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, договор" autocomplete="off" oninput="renderReminders()"/><button class="btn bgh rem-filter-btn" type="button" aria-label="Фильтры платежей" onclick="openRemFilter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="rem-filter-label">Фильтры</span><span id="mfBadgePayments" class="rem-filter-count" hidden></span></button></div><div class="ps" id="remCount"></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button id="returnRemFilters" type="button" hidden class="btn bgh bsm" onclick="restorePaymentSearch()">Вернуть прежние условия</button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, договор" autocomplete="off" oninput="renderReminders()"/><button class="btn bgh rem-filter-btn" type="button" aria-label="Фильтры платежей" onclick="openRemFilter()"><span data-glyph="filter"></span><span class="rem-filter-label">Фильтры</span><span id="mfBadgePayments" class="rem-filter-count" hidden></span></button></div><div class="ps" id="remCount"></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
 
 <div id="page-kassa" class="page" style="display:none">
-<div class="ph"><div><h1 class="pt" tabindex="-1">Касса</h1><div class="ps" id="kassaDate"></div></div><div class="pa"><button class="btn bg" onclick="openKassaOp()">+ Операция</button></div></div>
+<div class="ph"><div><h1 class="pt" tabindex="-1">Касса</h1><div class="ps" id="kassaDate"></div></div><div class="pa"><button class="btn bg" onclick="openKassaOp()"><span data-glyph="plus"></span>Операция</button></div></div>
 <div id="kWallets" class="sg4"></div>
 <details class="card k-recon" id="kPurchaseDebts" hidden>
   <summary class="ct">
@@ -1496,13 +1493,13 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="card" style="padding:0;overflow:hidden"><div id="kList"></div></div>
 </div>
 <div id="page-investors" class="page" style="display:none">
-<div class="ph"><div><h1 class="pt" tabindex="-1">Инвесторы</h1><div class="ps" id="invCount"></div></div><div class="pa"><button class="btn bg" onclick="openInvForm()">+ Участник</button></div></div>
+<div class="ph"><div><h1 class="pt" tabindex="-1">Инвесторы</h1><div class="ps" id="invCount"></div></div><div class="pa"><button class="btn bg" onclick="openInvForm()"><span data-glyph="plus"></span>Участник</button></div></div>
 <div id="invStats"></div>
 <div id="invAlerts"></div>
 <div class="ftabs" id="invTabs"><button class="ft on" onclick="setInvTab('list',this)">Участники</button><button class="ft" onclick="setInvTab('months',this)">Показатели</button><button class="ft" onclick="setInvTab('ops',this)">Журнал</button></div>
 <div id="invContent"></div>
 </div>
-<div id="page-investor" class="page" style="display:none"><button class="bback" onclick="goBackTo('investors')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Инвесторы</button><div id="invPg"></div></div>
+<div id="page-investor" class="page" style="display:none"><button class="bback" onclick="goBackTo('investors')"><span data-glyph="back"></span>Инвесторы</button><div id="invPg"></div></div>
 <div id="page-journal" class="page" style="display:none"><div class="ph"><h1 class="pt" tabindex="-1">История действий</h1></div>
   <div id="journalSearchBar">
     <form class="ux-actions" onsubmit="event.preventDefault();searchJournalText()">
@@ -1733,11 +1730,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="mtitle">Отсрочка платежа</div>
 <div class="inv-hint" id="dfInfo"></div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfDate">Новая дата контроля *</label><input class="inp" type="date" id="dfDate" aria-describedby="dfWarning"/>
-<div class="ux-switch" id="dfChoices" role="group" aria-label="Срок от сегодняшнего дня">
-  <button type="button" data-days="1" onclick="deferByDays(this)">Завтра</button>
-  <button type="button" data-days="7" onclick="deferByDays(this)">Через 7 дней</button>
-  <button type="button" data-days="14" onclick="deferByDays(this)">Через 14 дней</button>
-</div></div>
+</div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfNote">Комментарий</label><input class="inp" type="text" id="dfNote" placeholder="Например: обещал после зарплаты"/></div>
 <div id="dfWarning" class="ux-hint" role="status"></div>
 <div class="mft"><button class="btn br bsm" id="dfDel" style="margin-right:auto;display:none" onclick="removeDefer()">Снять отсрочку</button><button class="btn bgh" onclick="requestDialogClose('mDefer')">Отмена</button><button class="btn bg" id="dfSubmit" onclick="saveDefer()">Дать отсрочку</button></div>
@@ -1831,8 +1824,8 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="fdOverlay"><div class="fdo-title" id="fdo_title"></div><div id="fdo_body"></div><div class="fdo-btns"><button class="fdo-reset" id="fdo_reset">Сбросить</button><button class="fdo-apply" id="fdo_apply">Применить</button></div></div>
 <div id="confirmLayer"></div>
 
-<script src="./vendor/amana-ui/investors.js?v=1"></script>
-<script src="./vendor/amana-ui/reports.js?v=1"></script>
+<script src="./vendor/amana-ui/investors.js?v=2"></script>
+<script src="./vendor/amana-ui/reports.js?v=2"></script>
 <script src="./vendor/amana-ui/common.js?v=1"></script>
 <script src="./vendor/amana-ui/lists.js?v=1"></script>
 <script src="./vendor/amana-ui/directories.js?v=1"></script>
@@ -1840,7 +1833,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <script src="./vendor/amana-ui/history.js?v=1"></script>
 <script src="./vendor/amana-ui/contract.js?v=1"></script>
 <script src="./vendor/amana-ui/deals.js?v=2"></script>
-<script src="./vendor/amana-ui/payments.js?v=1"></script>
+<script src="./vendor/amana-ui/payments.js?v=2"></script>
 <script src="./vendor/amana-ui/people.js?v=1"></script>
 <script src="./vendor/amana-ui/cash.js?v=1"></script>
 <script>
@@ -2119,30 +2112,125 @@ function renderDashIfVisible(){
 const dTs=x=>x?(x.toDate?x.toDate():(x instanceof Date?x:new Date(x))):null;
 const dPct=x=>x===null||x===undefined||!isFinite(x)?'—':String(Math.round(x*1000)/10).replace('.',',')+'%';
 const dMoney=n=>fmt(Math.round(parseFloat(n)||0))+' ₽'; // в плитках — до рубля; копейки — в таблице ОПИУ
+// Контуры из утверждённого макета. Цвет берём у кнопки, размер — у места использования.
+const crmGlyphs={
+  home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  base:'M4 21v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 7M18 15q4 1 3 6',
+  cash:'M4 4h16v16H4q-2 0-2-2V6q0-2 2-2M3 9h17M6 16h4',
+  inv:'M20 8v12M14 13v7M8 16v4M3 11l6-6 4 4 7-7',
+  more:'M5 12h.2M12 12h.2M19 12h.2',
+  doc:'M6 3h8l5 5v13H5V3h1m8 0v5h5M9 12h6M9 16h4',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+  pin:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  calendar:'M3 6h18v15H3zM3 11h18M8 3v5M16 3v5',
+  view:'M4 5h16M4 12h13M4 19h8',
+  filter:'M3 5h18l-7 8v6l-4 1v-7Z',
+  chat:'M4 17a9 9 0 1 1 3 3l-5 1Z',
+  call:'M5 3h4l2 5-3 2q2 5 6 6l2-3 5 2v4Q20 23 14 20T4 10Q1 4 5 3',
+  x:'M6 6l12 12M18 6L6 18',
+  search:'M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
+  plus:'M12 5v14M5 12h14',
+  download:'M12 3v13M7 11l5 5 5-5M4 17v4h16v-4',
+  back:'m15 6-6 6 6 6',
+  right:'m9 6 6 6-6 6',
+  down:'m6 9 6 6 6-6',
+  up:'m6 15 6-6 6 6',
+  edit:'M15 5l4 4M4 20l4-1L20 7l-4-4L4 15Z',
+  ok:'m4 12 5 5L20 6',
+};
+function crmIcon(name,size=17,cls=''){
+  return `<svg aria-hidden="true" class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name==='more'?3.5:1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${crmGlyphs[name]}"/></svg>`;
+}
 function uiIcon(name){
-  const paths={
-    right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',
-    sortUp:'M5 15l7-7 7 7',sortDown:'M5 9l7 7 7-7'
-  };
-  return '<svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+  return crmIcon(({left:'back',sortUp:'up',sortDown:'down'})[name]||name,16,'ui-icon');
+}
+for(const slot of document.querySelectorAll('[data-glyph]')){
+  const name=slot.dataset.glyph;
+  slot.outerHTML=crmIcon(name,slot.closest('.nb')?19:slot.closest('.xl-btn')?16:18);
 }
 function dDelta(cur,prev,inverse){if(!prev||Math.abs(prev)<0.01)return'';const d=(cur-prev)/Math.abs(prev);if(!isFinite(d)||Math.abs(d)<0.0005)return'';const good=inverse?d<0:d>0;return'<span class="dsh-d '+(good?'up':'dn')+'" title="к прошлому месяцу">'+uiIcon(d>0?'sortUp':'sortDown')+' '+dPct(Math.abs(d))+'</span>';}
 function dCard(label,value,sub,cls,onclick){return'<div class="sc'+(onclick?' dsh-click':'')+'"'+(onclick?' onclick="'+onclick+'"':'')+'><div class="sl">'+label+'</div><div class="sv'+(cls?' '+cls:'')+'">'+value+'</div>'+(sub?'<div class="ss">'+sub+'</div>':'')+'</div>';}
 // ---------- Графики: один вид везде — ось слева, тонкая сетка, легенда под графиком, подсказка по наведению или нажатию ----------
 function chTicks(mn,mx,n){n=n||4;if(mx===mn)mx=mn+1;const raw=(mx-mn)/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);
   const lo=Math.floor(mn/step-1e-9)*step,hi=Math.ceil(mx/step-1e-9)*step,ticks=[];for(let v=hi;v>=lo-step/2;v-=step)ticks.push(Math.abs(v)<step*1e-6?0:v);return{lo,hi,step,ticks};}
+// Шкала сумм остаётся на месте. Ползунок и прокрутка пальцем управляют одной областью.
+function periodStrip(points,content,title){
+  const labels=points.map(p=>p.label);
+  const width=points.length*points.reduce((max,p)=>{
+    const longest=Math.max(p.label.length,...(p.bars||[]).map(b=>String(b.lbl||'').length));
+    return Math.max(max,64,longest*8+12);
+  },0);
+  const key=[title,labels.length,labels[0],labels.at(-1)].join('/');
+  return `<div class="period-strip" data-window="${esc(key)}">
+    <div class="period-scroll return-scroll" role="region" aria-label="${esc(title)}" tabindex="0">
+      <div class="period-track" style="min-width:${width}px;--edge:${points.length>1?50/points.length:0}%">${content}</div>
+    </div>
+    <input type="range" min="0" value="0" hidden aria-label="Прокрутить график. ${esc(title)}">
+  </div>`;
+}
+const timelinePositions=new Map();
+function bindPeriodStrip(root){
+  const strip=root.querySelector('.period-strip');
+  if(!strip)return;
+  const scroll=strip.firstElementChild,slider=strip.lastElementChild;
+  const ticks=scroll.querySelectorAll('.chx-x span,.dsh-x span');
+  const key=strip.dataset.window;
+  let positioned;
+  const read=()=>{
+    if(!scroll.clientWidth)return;
+    const left=Math.max(0,Math.min(+slider.max,Math.round(scroll.scrollLeft)));
+    slider.value=left;
+    if(!slider.hidden)timelinePositions.set(key,left);
+    if(timelinePositions.size>32)timelinePositions.delete(timelinePositions.keys().next().value);
+    const first=Math.max(0,Math.floor(left/scroll.scrollWidth*ticks.length));
+    const last=Math.min(ticks.length-1,Math.ceil((left+scroll.clientWidth)/scroll.scrollWidth*ticks.length)-1);
+    if(ticks[first]&&ticks[last])slider.setAttribute('aria-valuetext',ticks[first].textContent+' — '+ticks[last].textContent);
+  };
+  const measure=()=>{
+    if(!scroll.clientWidth)return;
+    const max=Math.max(0,scroll.scrollWidth-scroll.clientWidth);
+    slider.hidden=max<=1;
+    scroll.tabIndex=slider.hidden?-1:0;
+    slider.max=max;
+    scroll.scrollLeft=timelinePositions.get(key)??max;
+    positioned=scroll.scrollLeft;
+    read();
+  };
+  slider.oninput=()=>{scroll.scrollLeft=+slider.value;read();};
+  slider.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    scroll.scrollLeft+=(e.key==='ArrowRight'?1:-1)*scroll.scrollWidth/ticks.length;
+    read();
+  };
+  scroll.onscroll=()=>{
+    read();
+    const area=scroll.querySelector('#dshArea');
+    if(area&&scroll.scrollLeft!==positioned&&!area.matches(':focus-visible')){area.classList.remove('act');field('dshTip').hidden=true;}
+    positioned=undefined;
+    window.chxHide?.();
+  };
+  measure();
+  // Отслеживаем изменение ширины при повороте телефона и открытии раздела.
+  const observer=new ResizeObserver(()=>{
+    if(!strip.isConnected){observer.disconnect();return;}
+    measure();
+  });
+  observer.observe(scroll);
+}
 function chLegend(items){return'<div class="chx-leg">'+items.map(([cls,l])=>'<span><i class="'+cls+'"></i>'+l+'</span>').join('')+'</div>';}
 // Столбики по периодам. cols: [{label, tip:[заголовок, строки…], onclick, bars:[{v, cls, lbl}]}]; отрицательные — вниз от нуля
 function chBars(cols,o){o=o||{};
   const all=cols.flatMap(c=>c.bars.map(b=>b.v||0)),head=o.labels?1.18:1;
-  const T=chTicks(Math.min(0,...all)*head,Math.max(0,...all)*head,o.n||4),Y=v=>(T.hi-v)/(T.hi-T.lo)*100,base=Y(0),tk=o.tick||dNum,n=cols.length,every=Math.max(1,Math.ceil(n/12));
+  const T=chTicks(Math.min(0,...all)*head,Math.max(0,...all)*head,o.n||4),Y=v=>(T.hi-v)/(T.hi-T.lo)*100,base=Y(0),tk=o.tick||dNum;
   const bar=b=>{const v=b.v||0,h=Math.abs(Y(v)-base),pos=v<0?'top:'+base.toFixed(2)+'%':'bottom:'+(100-base).toFixed(2)+'%';
     return'<span class="chx-bw"><i class="chx-b '+b.cls+(v<0?' neg':'')+'" style="'+pos+';height:'+(v?Math.max(0.8,h):0).toFixed(2)+'%"></i>'+
       (b.lbl!==undefined?'<b class="chx-vl" style="'+(v<0?'top:calc('+(base+h).toFixed(2)+'% + 4px)':'bottom:calc('+(100-base+h).toFixed(2)+'% + 4px)')+'">'+b.lbl+'</b>':'')+'</span>';};
   return'<div class="chx'+(o.cls?' '+o.cls:'')+'"><div class="chx-plot"><div class="chx-y" aria-hidden="true">'+T.ticks.map(v=>'<span style="top:'+Y(v).toFixed(2)+'%">'+tk(v)+'</span>').join('')+'</div>'+
-    '<div class="chx-area">'+T.ticks.map(v=>'<div class="chx-grid'+(v===0?' zero':'')+'" style="top:'+Y(v).toFixed(2)+'%"></div>').join('')+
+    periodStrip(cols,'<div class="chx-area">'+T.ticks.map(v=>'<div class="chx-grid'+(v===0?' zero':'')+'" style="top:'+Y(v).toFixed(2)+'%"></div>').join('')+
     '<div class="chx-cols">'+cols.map(c=>'<div class="chx-col'+(c.cur?' cur':'')+'" tabindex="0" role="button" aria-label="'+esc(c.tip.join(', '))+'" data-tip="'+esc(c.tip.join('\n'))+'"'+(c.onclick?' onclick="'+c.onclick+'"':'')+'>'+c.bars.map(bar).join('')+'</div>').join('')+'</div></div>'+
-    '<div class="chx-x'+(n>6?' many':'')+'">'+cols.map((c,i)=>'<span'+(i%every&&i!==n-1?' class="hid"':'')+'>'+c.label+'</span>').join('')+'</div></div>'+(o.legend?chLegend(o.legend):'')+'</div>';
+    '<div class="chx-x">'+cols.map(c=>'<span>'+esc(c.label)+'</span>').join('')+'</div>',o.title||'План и факт поступлений')+
+    '</div>'+(o.legend?chLegend(o.legend):'')+'</div>';
 }
 function dBar(x,cls){return'<div class="dsh-bar'+(cls?' '+cls:'')+'"><i style="width:'+Math.round(Math.max(0,Math.min(1,x||0))*100)+'%"></i></div>';}
 function dKv(k,v){return'<div class="dsh-kv"><span>'+k+'</span><b>'+v+'</b></div>';}
@@ -2384,15 +2472,14 @@ function dshChart(ctx){
     (n>1?'<path d="'+path(vals)+'L100,'+base+'L0,'+base+'Z" fill="url(#'+id+')"/>':'')+
     (plan&&n>1?'<path d="'+path(plan)+'" fill="none" stroke="var(--green)" stroke-opacity=".6" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>':'')+
     (n>1?'<path class="ln" d="'+path(vals)+'" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>':'')+'</svg>';
-  const mob=window.innerWidth<=768,every=Math.max(1,Math.ceil(n/(mob?4:12)));
   S.dsh.pts={us,vals,X,Y,key,typ};
   let h='<div class="card dsh-ch"><div class="dsh-ch-h"><div class="dsh-ch-t">Динамика</div><div class="dsh-ctl"><select class="inp sel per-sel" aria-label="Показатель" onchange="setDsh(\'metric\',this.value)">'+
     ms.map(m=>'<option value="'+m[0]+'"'+(m[0]===key?' selected':'')+'>'+m[1]+'</option>').join('')+'</select>'+perHtml('perChart','renderDash')+'</div></div>';
   h+='<div class="dsh-sub">'+esc(M[1])+' · '+esc(P.label)+' · '+(g==='d'?'по дням':g==='y'?'по годам':'по месяцам')+'</div>';
   h+='<div class="dsh-plot"><div class="dsh-y">'+ticks.map(v=>'<span style="top:'+Y(v)+'%">'+tk(v)+'</span>').join('')+'</div>'+
-    '<div class="dsh-area" id="dshArea">'+ticks.map(v=>'<div class="dsh-grid'+(Math.abs(v)<step/2&&lo<0?' zero':'')+'" style="top:'+Y(v)+'%"></div>').join('')+svg+
+    periodStrip(us,'<div class="dsh-area" id="dshArea">'+ticks.map(v=>'<div class="dsh-grid'+(Math.abs(v)<step/2&&lo<0?' zero':'')+'" style="top:'+Y(v)+'%"></div>').join('')+svg+
     '<div class="dsh-cur" id="dshCur"></div><div class="dsh-dot" id="dshDot"></div><div class="dsh-tip" id="dshTip"></div></div>'+
-    '<div class="dsh-x'+(n/every>6?' many':'')+'">'+us.map((u,i)=>'<span'+(i%every&&(mob||i!==n-1)?' class="hid"':'')+'>'+u.label+'</span>').join('')+'</div></div>';
+    '<div class="dsh-x">'+us.map(u=>'<span>'+esc(u.label)+'</span>').join('')+'</div>','Динамика')+'</div>';
   if(plan)h+='<div class="dsh-leg"><span><i></i>Пришло</span><span><i class="dash"></i>По графику</span></div>';
   return h+'</div>';
 }
@@ -2411,9 +2498,11 @@ function dshPoint(i){
   else if(P.key==='rate')t+='<div>Пришло '+dMoney(m.planPaid)+' из '+dMoney(m.planDue)+'</div>';
   else if(P.key==='flow')t+='<div>Пришло: '+dMoney(m.kIn)+'</div><div>Ушло: '+dMoney(m.kOut)+'</div>';
   tip.innerHTML=t;
-  const side=x>55?'right':'left';
-  tip.style[side==='left'?'right':'left']='';
-  tip.style[side]='clamp(0px, '+(x>55?100-x:x)+'% + 12px, 100% - var(--tip-width))';
+  const viewport=a.closest('.period-scroll');
+  const start=viewport.scrollLeft-a.offsetLeft,span=viewport.clientWidth;
+  const at=x*a.clientWidth/100,w=tip.offsetWidth;
+  const preferred=at-start>span/2?at-w-12:at+12;
+  tip.style.left=Math.max(start,Math.min(preferred,start+span-w))+'px';
 }
 document.addEventListener('pointerdown',e=>{const a=document.getElementById('dshArea');if(a&&a.classList.contains('act')&&!a.contains(e.target)){a.classList.remove('act');}});
 function dshBind(){
@@ -2422,9 +2511,10 @@ function dshBind(){
   // по умолчанию — последний прошедший день/месяц периода
   let def=n-1;while(def>0&&P.us[def].fut)def--;
   const act=e=>{a.classList.add('act');pick(e);};
+  a.onpointercancel=()=>{a.classList.remove('act');field('dshTip').hidden=true;};
   a.onpointermove=e=>{if(e.pointerType!=='touch'||a.classList.contains('act'))act(e);};a.onpointerdown=act;
   a.onpointerleave=e=>{if(e.pointerType!=='touch'&&!a.matches(':focus-visible')){a.classList.remove('act');dshPoint(def);}};
-  bindChartKeys(a,P);dshPoint(def);
+  bindChartKeys(a,P);bindPeriodStrip(field('dStats'));dshPoint(def);
 }
 // Портфель по поставщикам
 function dshPartners(ctx){
@@ -2625,7 +2715,7 @@ function closeDrops(){
 function openMobileFilter(){
   const v=S.CF;
   const html='<div class="modal mf-modal">'+
-    '<div class="m-head"><div class="mtitle">Фильтры</div><button type="button" class="m-x" aria-label="Закрыть" title="Закрыть" onclick="closeMobileFilter()">×</button></div>'+
+    '<div class="m-head"><div class="mtitle">Фильтры</div><button type="button" class="m-x" aria-label="Закрыть" title="Закрыть" onclick="closeMobileFilter()">'+crmIcon('x',18)+'</button></div>'+
     '<div class="mf-body">'+
       '<div class="mf-sec"><label class="lbl">№ договора</label><input class="inp" id="mf_id" value="'+esc(v.id||'')+'"/></div>'+
       '<div class="mf-sec"><label class="lbl">Дата</label><input class="inp" id="mf_dq" value="'+esc(v.date_q||'')+'" placeholder="напр. 07.04"/><div class="mf-dates"><label><span>с</span><input class="inp" id="mf_df" type="date" value="'+esc(v.date_from||'')+'"/></label><label><span>по</span><input class="inp" id="mf_dt" type="date" value="'+esc(v.date_to||'')+'"/></label></div></div>'+
@@ -3232,10 +3322,10 @@ function openWA(cid,month){
   if(!x){toast('Неоплаченных платежей нет','ter');return;}
   reviewReminder(c,x,ph,month);
 }
-const WA_ICO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+const WA_ICO=crmIcon('chat');
 // Просто открыть чат WhatsApp с клиентом — без готового текста (кнопка в сделке)
 function openChat(cid){const c=S.clients.find(x=>x.id===cid);if(!c)return;const ph=whatsAppChatNumber(dealWhatsApp(c));if(!ph){toast('В карточке клиента не указан номер WhatsApp','ter');return;}window.open('https://wa.me/'+ph,'_blank');}
-const TEL_ICO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+const TEL_ICO=crmIcon('call');
 function waBtn(cid,month,compact){return'<button class="btn bwa bsm" onclick="event.stopPropagation();openWA(\''+cid+'\''+(month?','+month:'')+')" title="Проверить напоминание в WhatsApp">'+WA_ICO+(compact?'':'WhatsApp')+'</button>';}
 const settingsDrafts=new Set();
 let savingSettings=false;
@@ -4376,7 +4466,7 @@ function openPplFilter(){
   const v=k=>esc(S.PF[k]?.q||''),r=(k,x)=>esc(S.PF[k]?.[x]??'');
   const sortOpts=[['no',-1,'Сначала новые'],['no',1,'Сначала старые'],['name',1,'ФИО: А → Я'],['name',-1,'ФИО: Я → А'],['debt',-1,'Больше долг'],['over',-1,'Больше просрочка']];
   const cur=sortOpts.findIndex(o=>o[0]===_pplSort.k&&o[1]===_pplSort.dir);
-  const html='<div class="modal mf-modal"><div class="m-head"><div class="mtitle">Фильтры</div><button type="button" class="m-x" aria-label="Закрыть" title="Закрыть" onclick="closeMobileFilter()">×</button></div><div class="mf-body">'+
+  const html='<div class="modal mf-modal"><div class="m-head"><div class="mtitle">Фильтры</div><button type="button" class="m-x" aria-label="Закрыть" title="Закрыть" onclick="closeMobileFilter()">'+crmIcon('x',18)+'</button></div><div class="mf-body">'+
     '<div class="mf-sec"><label class="lbl">Сортировка</label><select class="inp" id="pflt_sort">'+sortOpts.map((o,i)=>'<option value="'+i+'"'+(i===cur?' selected':'')+'>'+o[2]+'</option>').join('')+(cur<0?'<option value="-1" selected>'+esc(pplColName(_pplSort.k))+(' '+uiIcon(_pplSort.dir>0?'sortUp':'sortDown'))+'</option>':'')+'</select></div>'+
     PPL_MTXT.filter(k=>k==='name'||PCOLS[k]).map(k=>'<div class="mf-sec"><label class="lbl">'+esc(pplColName(k))+'</label><input class="inp" id="pflt_'+k+'"'+(k==='phone'?' inputmode="tel"':'')+' value="'+v(k)+'"'+(k==='no'?' placeholder="например 5 или К-00005"':'')+'/></div>').join('')+
     Object.keys(PCOLS).filter(k=>PCOLS[k].num).map(k=>'<div class="mf-sec"><label class="lbl">'+esc(PCOLS[k].n)+' от–до</label><div class="mf-range"><input class="inp" id="pflt_'+k+'_from" type="number" inputmode="numeric" placeholder="от" value="'+r(k,'from')+'"/><input class="inp" id="pflt_'+k+'_to" type="number" inputmode="numeric" placeholder="до" value="'+r(k,'to')+'"/></div></div>').join('')+
@@ -4699,10 +4789,10 @@ function openDefer(cid,m){
   const st=getStats(c),it=st.schedule.find(x=>x.month===m);if(!it)return;
   _df={cid,m,version:JSON.stringify(paymentChecks(c))};
   const cur=deferOf(c,m);
-  field('dfInfo').innerHTML='<b>'+esc(c.name)+' · '+esc(c.contractId)+'</b>'+
+  field('dfInfo').innerHTML='<div class="defer-party"><b>'+esc(c.name)+'</b><span>'+esc(c.contractId)+(c.product?' · '+esc(c.product):'')+'</span></div><div class="defer-terms">'+
     uxRow('Платёж '+m+' из '+c.months,rubText(it.size))+uxRow('Уже внесено',rubText(it.paid))+
     uxRow('Осталось',rubText(R2(it.size-it.paid)),'cg')+uxRow('По договору',it.date)+
-    (cur?uxRow('Согласовано',fmtD(safeDateFromInput(cur.date))):'');
+    (cur?uxRow('Согласовано',fmtD(safeDateFromInput(cur.date))):'')+'</div>';
   field('dfDate').oninput=previewDefer;
   field('dfDate').min=dayKey(today());
   field('dfSubmit').textContent=cur?'Сохранить':'Дать отсрочку';
@@ -4772,7 +4862,7 @@ function openRemFilter(){
   const sorting='<div class="mf-sec"><label class="lbl" for="remSort">Сортировка</label>'+
     '<select id="remSort" class="inp sel"><option value="">Сначала старые</option><option value="recent">Сначала новые</option><option value="big">Сначала крупные суммы</option><option value="small">Сначала небольшие суммы</option></select></div>';
   const layer=openFilterLayer(
-    '<form class="modal mf-modal" novalidate><div class="m-head"><div class="mtitle">Фильтры платежей</div><button type="button" class="m-x" aria-label="Закрыть" onclick="closeMobileFilter()">×</button></div>'+
+    '<form class="modal mf-modal" novalidate><div class="m-head"><div class="mtitle">Фильтры платежей</div><button type="button" class="m-x" aria-label="Закрыть" onclick="closeMobileFilter()">'+crmIcon('x',18)+'</button></div>'+
     '<div class="mf-body">'+sections+sorting+'<p class="field-error" role="alert" hidden></p></div>'+
     '<div class="mft"><button type="button" class="btn bgh" data-reset>Сбросить</button><button type="submit" class="btn bg">Применить</button></div></form>'
   );
@@ -5071,7 +5161,7 @@ function renderKassa(){
     const walletCell=o.walletTo?esc(wName(o.wallet,o.walletName))+' → '+esc(wName(o.walletTo,o.walletToName)):esc(wName(o.wallet,o.walletName));
     const bal=balanceAfter[o.id];
     const balCell=bal?'<span class="amt" style="font-size:var(--fs-xs)">'+fmt(bal.wallet)+' ₽</span><div style="font-size:var(--fs-xs);color:var(--t3)">общий: '+fmt(bal.total)+' ₽</div>':'';
-    const editIco='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+    const editIco=crmIcon('edit');
     const delBtn=(!m.auto&&!o.auto)?'<td style="white-space:nowrap"><button class="ib ig" style="width:22px;height:22px;margin-right:4px" onclick="openKassaEdit(\''+o.id+'\')" title="Изменить">'+editIco+'</button><button class="ib ir" style="width:22px;height:22px" onclick="delKassaOp(\''+o.id+'\')" title="Удалить"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>':'<td></td>';
     rows+='<tr><td style="color:var(--t2)">'+esc(d)+'</td><td><span class="badge '+m.color+'">'+m.name+'</span></td><td><span class="amt '+cl+'">'+sign+fmt(o.amount)+' ₽</span></td><td style="font-size:var(--fs-xs);color:var(--t2)">'+walletCell+'</td><td>'+balCell+'</td><td class="k-dsc" style="font-size:var(--fs-xs)"><div class="ut">'+kDescHtml(o,o.auto||m.auto,'')+'</div></td>'+delBtn+'</tr>';
     // Мобильная карточка
@@ -5993,6 +6083,7 @@ function renderInvestors(){
   if(S.invTab==='months')el.innerHTML=invMonthsHtml(M);
   else if(S.invTab==='ops')renderWithInvLog(el,invOpsHtml(M,null));
   else el.innerHTML=invListHtml(M);
+  bindPeriodStrip(el);
 }
 function invListHtml(M){
   if(!S.inv.length)return'<div class="card"><div class="inv-empty">Участников пока нет.<br>Добавьте учредителя и инвесторов, затем внесите их вклады — с первого вклада начнётся учёт пула.<br><button class="btn bg" onclick="openInvForm(null,\'founder\')">+ Добавить учредителя</button></div></div>';
@@ -6389,6 +6480,7 @@ function renderInvDetail(){
   h+='<div class="ct" style="margin-top:18px">Операции</div>'+invOpsHtml(M,id);
   h+='<div class="card" style="margin-top:14px"><div class="ct">Анкета</div><div class="ig2" style="margin-bottom:0"><div class="ii"><div class="il">Телефон</div><div class="iv">'+(i.phone?invEsc(fmtPhone(i.phone)):'—')+'</div></div><div class="ii"><div class="il">Добавлен</div><div class="iv">'+(fmtD(invD(i.createdAt))||'—')+'</div></div><div class="ii" style="grid-column:1/-1"><div class="il">Заметка</div><div class="iv" style="white-space:pre-wrap">'+(i.note?invEsc(i.note):'—')+'</div></div></div></div>';
   renderWithInvLog(el,h);
+  bindPeriodStrip(el);
 }
 function openDepEdit(depId){
   const M=invModel(),t=M.tranches[depId];if(!t)return;
@@ -6795,7 +6887,7 @@ function wrapDialogTitle(layer) {
   close.className = 'm-x';
   close.setAttribute('aria-label','Закрыть');
   close.title = 'Закрыть';
-  close.textContent = '×';
+  close.innerHTML = crmIcon('x',18);
   close.onclick = () => requestDialogClose(layer.id);
   head.append(close);
 }

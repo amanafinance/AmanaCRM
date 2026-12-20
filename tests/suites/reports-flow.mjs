@@ -60,6 +60,49 @@ export default async function(){
     check('55. График доступен по стрелкам, объявляет план и отклонение',chart[0]==='2'&&/по графику.+отклонение/.test(chart[1])&&chart[2]==='24'&&await plot.getAttribute('aria-valuenow')==='24',chart);
     await plot.press('Escape');
     check('55. Escape убирает подсказку',await p.locator('#dshTip').isHidden());
+    // Ползунок и прокрутка должны показывать один диапазон, в том числе в точке 0.
+    const checkTimeline=async(selector,width)=>{
+      await p.setViewportSize({width,height:810});
+      await p.waitForFunction(sel=>!document.querySelector(sel+' .period-strip input').hidden,selector,{timeout:3500});
+      const result=await p.evaluate(async sel=>{
+        const el=document.querySelector(sel),track=el.querySelector('.period-scroll'),range=el.querySelector('.period-strip input');
+        const axis=el.querySelector('.chx-y,.dsh-y'),start=axis.getBoundingClientRect().left;
+        const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        function move(n){range.value=n;range.dispatchEvent(new Event('input',{bubbles:true}));}
+        move(0);await frame();
+        const labels=[...track.querySelectorAll('.chx-x span,.dsh-x span')].map(e=>{
+          const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect();
+        });
+        const left=track.scrollLeft;
+        const distinct=labels.every((l,i)=>l.width>0&&(!i||labels[i-1].right+2<l.left));
+        track.scrollLeft=track.scrollWidth/2;await frame();
+        const synced=Math.abs(track.scrollLeft-Number(range.value))<2;
+        move(range.max);await frame();
+        return {left,distinct,synced,n:labels.length,max:Number(range.max),fixed:start===axis.getBoundingClientRect().left,
+          right:Math.abs(track.scrollWidth-track.clientWidth-track.scrollLeft)<2,fit:document.documentElement.scrollWidth<=innerWidth+1};
+      },selector);
+      check(selector+' · '+width+' px, 24 месяца без наложений и отката ползунка',result.n===24&&result.max>0&&result.left===0&&
+        result.fixed&&result.distinct&&result.synced&&result.right&&result.fit,result);
+    };
+    for(const width of [1366,390,320])await checkTimeline('#dStats',width);
+    await p.evaluate(()=>{S.perFin={v:'l24'};S.finTab='sum';goTo('finance');});
+    for(const width of [320,390,1366])await checkTimeline('#finBody',width);
+    check('После обновления отчёта первый месяц остаётся на месте',await p.evaluate(()=>{
+      const track=()=>field('finBody').querySelector('.period-scroll');
+      track().scrollLeft=0;track().dispatchEvent(new Event('scroll'));renderFinance();
+      return track().scrollLeft===0;
+    }));
+    await p.setViewportSize({width:390,height:844});
+    await p.evaluate(()=>{
+      const sample=document.createElement('div');sample.id='examplePool';
+      const months=Array.from({length:24},(_,i)=>({mk:mkShift('2026-12',i-23),closed:true,base:10000,total:125,rent:0.0125}));
+      sample.innerHTML=invChartHtml(invModel(),{months},true,{all:true});
+      field('finBody').append(sample);bindPeriodStrip(sample);
+    });
+    await checkTimeline('#examplePool',390);
+    await p.setViewportSize({width:1366,height:858});
+    await p.evaluate(()=>{S.perFin={v:'m0'};renderFinance();});
+    check('Короткий период без лишнего ползунка',await p.locator('#finBody .period-strip input').isHidden());
     const calc=await p.evaluate(()=>{
       S.perFin={v:'all'};S.finTab='sum';goTo('finance');
       const box=document.querySelector('.report-received');

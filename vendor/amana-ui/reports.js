@@ -163,7 +163,12 @@ function bindChartKeys(a,P){
     const dest={Home:0,End:P.us.length-1,ArrowRight:i+1,ArrowUp:i+1,ArrowLeft:i-1,ArrowDown:i-1}[e.key];
     if(dest===undefined)return;
     e.preventDefault();a.classList.add('act');
-    dshPoint(Math.max(0,Math.min(P.us.length-1,dest)));
+    const index=Math.max(0,Math.min(P.us.length-1,dest));
+    const viewport=a.closest('.period-scroll');
+    const x=P.X(index)*a.clientWidth/100+a.offsetLeft;
+    if(x<viewport.scrollLeft+12)viewport.scrollLeft=x-12;
+    if(x>viewport.scrollLeft+viewport.clientWidth-12)viewport.scrollLeft=x-viewport.clientWidth+12;
+    dshPoint(index);
   };
 }
 
@@ -484,6 +489,7 @@ function renderFinance(){
     <div class="dsh-tabs fin-tabs" role="navigation" aria-label="Разделы обзора">
     ${tabs.map(([k,l])=>`<button class="dsh-tab${k===tab?' on':''}" aria-current="${k===tab?'page':'false'}" onclick="setFinanceTab('${k}')">${l}</button>`).join('')}</div>${part}`;
   el.querySelector('.fin-tabs').scrollLeft=tabLeft;
+  bindPeriodStrip(el);
   if(remember)el.querySelectorAll('details.report-fold').forEach((d,i)=>d.open=!!expanded[i]);
   const tw=el.querySelector('.fin-tw');
   if(tw){

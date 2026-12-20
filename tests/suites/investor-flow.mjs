@@ -28,7 +28,7 @@ export default async function(){
     await p.evaluate(()=>{goTo('investors');setInvTab('list',field('invTabs').querySelector('button'));});
     await p.click('#invStats button');
     const review=await p.locator('#imBody').textContent();
-    check('45. В начале видны итог и распределение',review.includes(initial.total)&&initial.portions.every(x=>review.includes(x)));
+    check('45. Итог и подробный расчёт без повторной сводки',review.includes(initial.total)&&!review.includes('Распределение по участникам')&&initial.portions.every(x=>review.includes(x)));
     await p.click('#imBtn');
     check('45. Перед записью указан конкретный месяц и сумма',await p.evaluate(({caption,total})=>
       document.querySelector('.confirm-title').textContent.includes(caption.toLowerCase())&&document.querySelector('.confirm-msg').textContent.includes(total),initial));
