@@ -97,7 +97,16 @@ function writeStatus(message,actions=false){
  if(modal){if(footer)footer.before(el);else modal.appendChild(el);}else document.body.appendChild(el);el.classList.toggle('in-form',!!modal);
  el.querySelector('span').textContent=message;el.querySelector('div').hidden=!actions;el.classList.toggle('on',!!message);
 }
-function responseError(e){const st=e&&e.status,d=e&&e.response||{},code=d.code||(d.data&&d.data.code);if(st===401){authLost();return Object.assign(new Error('Вход больше не действует — войдите заново.'),{code:'unauthenticated'});}return Object.assign(new Error(d.message&&d.message.includes('__amana_write_v1')?'Сервер применяет обновление. Подождите минуту и обновите страницу.':st===429?'Слишком много запросов. Подождите немного.':d.message||('Ошибка сервера '+st)),{code:ERR_CODE[code]||code||'unknown'});}
+function responseError(e,rejected=false){
+ const st=e?.status,d=e?.response||{},code=d.code||d.data?.code;
+ if(st===401){authLost();return Object.assign(new Error('Вход больше не действует — войдите заново.'),{code:'unauthenticated'});}
+ const detail=typeof d.message==='string'?d.message:'';
+ const friendly=/[А-Яа-яЁё]/.test(detail)&&!/(?:SQLITE|TypeError|ReferenceError|\n\s+at\s|<html|Exception)/i.test(detail);
+ const message=detail.includes('__amana_write_v1')?'Сервер применяет обновление. Подождите минуту и обновите страницу.':
+   st===429?'Слишком много запросов. Подождите немного.':friendly?detail:
+   rejected?'Сервер отклонил изменение. Проверьте данные и повторите.':'Не удалось загрузить данные. Повторите загрузку.';
+ return Object.assign(new Error(message),{code:ERR_CODE[code]||code||'unknown',rejected});
+}
 async function sendOnce(path,options,ms){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await pb.send(path,{...options,signal:controller.signal,requestKey:null});}finally{clearTimeout(timer);}}
 const actionLabels={
   mPay:'оплату',mDisc:'скидку',mComment:'комментарий',mClient:'договор',
@@ -109,7 +118,7 @@ function unknownWrite(p){
   const action=actionLabels[p?.formId] || 'операцию';
   return 'Не удалось подтвердить '+action+'. Проверьте результат перед повтором.';
 }
-function pendingError(p){return Object.assign(new Error(unknownWrite(p)),{code:'pending'});}
+function pendingError(p,sent=false){return Object.assign(new Error(unknownWrite(p)),{code:'pending',requestId:sent?p.id:null});}
 function applyRecovered(p,result,notify){
  if(result&&result.docs)applyServerDocs(result.docs);const active=pendingRead();if(!active||active.id!==p.id)return;pendingClear(p.id);netDown=false;netBadge();writeStatus('');
  if(notify){window.dispatchEvent(new CustomEvent('amanaWriteRecovered',{detail:{formId:p.formId,requestId:p.id}}));if(typeof window.toast==='function')window.toast('Сохранение подтверждено.','tok');}
@@ -117,7 +126,7 @@ function applyRecovered(p,result,notify){
 async function inspectPending(p,cancel,notify){
  const data=await sendOnce('/api/amana/requests/'+encodeURIComponent(p.id)+(cancel?'/cancel':''),{method:cancel?'POST':'GET'},10000);const active=pendingRead();if(!active||active.id!==p.id)return data;netDown=false;netBadge();
  if(data.state==='saved'){applyRecovered(p,data.result,notify);return{state:'saved',result:data.result};}
- if(data.state==='cancelled'){pendingClear(p.id);writeStatus('');if(notify&&typeof window.toast==='function')window.toast('Операция не была сохранена и отменена. Данные в форме можно исправить и отправить заново.','tok');return{state:'cancelled'};}
+ if(data.state==='cancelled'){pendingClear(p.id);writeStatus('');window.dispatchEvent(new CustomEvent('amanaWriteCancelled',{detail:{requestId:p.id}}));if(notify&&typeof window.toast==='function')window.toast('Операция не была сохранена и отменена. Данные в форме можно исправить и отправить заново.','tok');return{state:'cancelled'};}
  writeStatus(unknownWrite(p),true);return{state:'unknown'};
 }
 async function recoverPending(cancel=false,notify=true){
@@ -142,11 +151,11 @@ async function writeRequest(path,body,ms,method='POST'){
    applyRecovered(p,result,false);return result;
   }catch(e){
    const st=e&&e.status;
-   if(st>=400&&st<500&&st!==408){pendingClear(p.id);writeStatus('');throw responseError(e);}
+   if(st>=400&&st<500&&st!==408){pendingClear(p.id);writeStatus('');throw responseError(e,true);}
    // Запрос мог дойти: не посылаем его снова, даже когда сеть вернётся.
    writeStatus('Ответ потерялся. Проверяем, сохранилось ли изменение…');
    let queried=false;try{const checked=await inspectPending(p,false,false);queried=true;if(checked.state==='saved')return checked.result;if(checked.state==='cancelled')throw Object.assign(new Error('Операция отменена и не сохранена'),{code:'cancelled'});}catch(x){if(x.code==='cancelled')throw x;}
-   netDown=!queried;netBadge();writeStatus(unknownWrite(p),true);throw pendingError(p);
+   netDown=!queried;netBadge();writeStatus(unknownWrite(p),true);throw pendingError(p,true);
   }finally{writing=false;unfreeze();}
  };
  const key=pendingKey();

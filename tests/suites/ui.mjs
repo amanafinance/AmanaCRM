@@ -52,6 +52,7 @@ export default async function(){
   await p.evaluate(()=>closeM('mClient'));
   await p.evaluate(()=>goTo('settings'));
   check('добавленный из сделки поставщик есть в справочниках в одном экземпляре',await supplierCards('Новый поставщик из сделки')===1);
+  await p.click('.settings-jump button:nth-child(2)');
   const card=p.locator('#partList .sit').filter({hasText:'Новый поставщик из сделки'});
   await card.getByRole('button',{name:'Удалить'}).click();
   await p.click('#cfOk');

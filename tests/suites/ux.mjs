@@ -64,6 +64,7 @@ export default async function(){
   check('фокус внутри окна и фон недоступен',await p.evaluate(()=>document.getElementById('app').inert && !!document.activeElement.closest('#mClient')));
   await p.keyboard.press('Shift+Tab');
   check('при Tab фокус остаётся в форме',await p.evaluate(()=>!!document.activeElement.closest('#mClient')));
+  await p.click('#dealMode');
   await p.fill('#f_product','Черновой товар');
   await p.click('#mCBtn');
   check('ошибка нового договора привязана к полю',await p.locator('#f_name').getAttribute('aria-invalid')==='true' && await p.isVisible('#field-error-f_name'));
@@ -235,6 +236,12 @@ export default async function(){
     document.getElementById('koAmt').value='1200';
     await saveKassaOp();
   });
+  check('74. До подтверждения показаны старая и новая суммы, запись прежняя',await p.evaluate(()=>
+    [1000,1200].every(n=>field('confirmLayer').innerText.includes(rubText(n)))&&S.kassaOps.find(o=>o.id==='manual1').amount===1000));
+  await p.click('#cfCancel');
+  check('74. Назад сохраняет введённую правку без списания',await p.evaluate(()=>parseNum(field('koAmt').value)===1200&&S.kassaOps.find(o=>o.id==='manual1').amount===1000));
+  await p.click('#koCommit');await p.click('#cfOk');
+  await p.waitForFunction(()=>!_saving&&S.kassaOps.find(o=>o.id==='manual1').amount===1200);
   await p.evaluate(()=>{S.JF={desc:'сумма 1000'};return loadJournal();});
   check('история показывает сумму до и после и название счёта',await p.evaluate(()=>_jd.some(j=>
     j.details?.some(d=>d.replace(/\u00a0/g,'').includes('1000 ₽ → 1200 ₽')) && j.details?.some(d=>d.includes('Наличные')))));

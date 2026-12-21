@@ -27,6 +27,16 @@ function deferredDates(value) {
   return Object.keys(value || {}).sort().filter(k => value[k] && value[k].date).map(k => [k, value[k].date]);
 }
 
+// Правка и снятие отсрочки защищают также текст договорённости и дату
+// её записи. Порядок свойств в JSON может меняться при чтении из базы.
+function sameDefer(a,b) {
+  if(a===b)return true;
+  if(Array.isArray(a))return Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>sameDefer(v,b[i]));
+  if(!isPlain(a)||!isPlain(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&sameDefer(a[k],b[k]));
+}
+
 function Fail(code, message, status) { this.code = code; this.message = message; this.status = status || 409; }
 
 // Значение поля после применения особой операции
@@ -125,9 +135,12 @@ function commit(e, app) {
         if (x.exists !== undefined && s.exists !== !!x.exists) throw new Fail(x.exists ? 'missing' : 'exists', x.exists ? 'Запись не найдена' : 'exists');
         if (x.f !== undefined) {
           const cur = s.exists ? s.data[x.f] : undefined;
-          const matches = x.c === 'clients' && x.f === 'defer' && checks.deal && checks.deal.id === x.id
-            ? same(deferredDates(cur), deferredDates(x.v))
-            : same(cur === undefined ? null : cur, x.v === undefined ? null : x.v);
+          let matches;
+          if(x.c==='clients'&&x.f==='defer'){
+            matches=checks.deal&&checks.deal.id===x.id
+              ?same(deferredDates(cur),deferredDates(x.v))
+              :sameDefer(cur??null,x.v??null);
+          }else matches=same(cur===undefined?null:cur,x.v===undefined?null:x.v);
           if (!matches) throw new Fail('stale', 'Данные изменились на другом устройстве. Повторите.');
         }
       });

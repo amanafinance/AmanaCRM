@@ -1,7 +1,7 @@
 // Пять сценариев из аудита. Отдельная временная база с известным остатком и одной отсрочкой.
 import {device,login,reseed,check,noErrors,PB_URL,pbAdmin} from '../lib.mjs';
 
-async function fixture(){
+export async function auditFixture({contact=false}={}){
   await reseed({empty:true});
   const docs=[],add=(c,id,data)=>docs.push({c,id,data});
   const day=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d;};
@@ -12,11 +12,12 @@ async function fixture(){
     const id='c'+i,contractId='26-00'+i,name='Клиент '+i;
     const c={name,contractId,product:'Товар '+i,partner:'Поставщик '+i,phones:[],guarantors:[],date:date(-85),
       createdAt:stamp(-85),price:sizes.reduce((a,b)=>a+b),months:sizes.length,prepay:0,cost,defer};
+    if(contact&&i===26)Object.assign(c,{name:'Анна Соколова',phones:['80001000006'],whatsapp:'80001000008',comment:'Позвонить в 18 часов'});
     sizes.forEach((v,j)=>{c['размер'+(j+1)]=v;c['дата'+(j+1)]=date(days[j]);});
     add('clients',id,c);
     if(!paid)return;
     const fields={contractId,amount:paid,wallet:'w1',date:stamp(-25),dateStr:date(-25)};
-    add('payments','p'+i,{...fields,clientId:id,name,type:'payment',payType:wallet.name,kassaOpId:'k'+i});
+    add('payments','p'+i,{...fields,clientId:id,name:c.name,type:'payment',payType:wallet.name,kassaOpId:'k'+i});
     add('kassaOps','k'+i,{...fields,type:'payment_in',walletName:wallet.name,auto:true,refType:'client',refId:id,paymentId:'p'+i});
   }
   deal(26,30000,[12000,12000,12000,12000],[-55,-25,-10,20],16000);
@@ -28,7 +29,7 @@ async function fixture(){
   if(!res.ok)throw Error('Не создана тестовая база');
 }
 export default async function(){
-  await fixture();
+  await auditFixture();
   const {p,ctx,errs}=await device({mobile:true,vp:{width:320,height:740}});
   const other=await device();
   try{
@@ -92,7 +93,7 @@ export default async function(){
     await p.evaluate(()=>closeM('mPay'));
     await p.evaluate(()=>goTo('settings'));
     check('09. На телефоне доступны быстрые переходы',await p.locator('.settings-jump button:visible').count()===4&&await fits());
-    await p.fill('#sellerNameSetting','Учебный продавец');await p.fill('#waSoon','Тестовое сообщение');
+    await p.fill('#sellerNameSetting','Учебный продавец');await p.click('.settings-jump button:last-child');await p.fill('#waSoon','Тестовое сообщение');
     await p.evaluate(()=>goTo('dashboard'));await p.click('#cfCancel');
     check('09. Остаться сохраняет оба черновика',await p.evaluate(()=>pageOn('settings')&&settingsDrafts.size===2&&field('waSoon').value==='Тестовое сообщение'));
     await ctx.setOffline(true);

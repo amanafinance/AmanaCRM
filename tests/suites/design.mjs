@@ -86,11 +86,11 @@ export default async function(){
   check('окно: заголовок и крестик в закреплённой шапке, заголовок не мельче 20 px',md.head==='sticky'&&md.xInHead&&md.title>=20&&Math.abs(md.headTop)<=1,md);
   check('окно: «Отмена / Сохранить» закреплены внизу и видны без прокрутки до конца',md.foot==='sticky'&&md.saveVisible&&Math.abs(md.footBottom)<=1,md);
 
-  const cd=await p.evaluate(async()=>{openC('c0');await new Promise(r=>setTimeout(r,250));const a=document.querySelector('#cDetail .cd-acts');
+  const cd=await p.evaluate(async()=>{openC('c0');await new Promise(r=>setTimeout(r,250));const a=document.querySelector('#cDetail .cd-head');
     const vis=[...a.querySelectorAll('.btn')].filter(b=>b.offsetParent);
     const more=a.querySelector('details.cd-more');more.open=true;const mi=[...more.querySelectorAll('.cd-mi')].filter(x=>x.offsetParent).map(x=>x.textContent.trim());
     const call=a.querySelector('.cd-call'),wa=a.querySelector('.cd-wa'),sum=more.querySelector('summary');
-    const r={main:vis.filter(b=>b.classList.contains('bg')).length,call:!!call&&/tel:/.test(call.getAttribute('href')||''),wa:!!wa&&/openChat/.test(wa.getAttribute('onclick')),
+    const r={main:vis.filter(b=>b.matches('.deal-overview .bg.cd-pay')).length,call:!!call&&/tel:/.test(call.getAttribute('href')||''),wa:!!wa&&/openChat/.test(wa.getAttribute('onclick')),
       sameRow:!!call&&!!wa&&Math.abs(call.getBoundingClientRect().top-wa.getBoundingClientRect().top)<2,h:[call,wa,sum].map(x=>x?Math.round(x.getBoundingClientRect().height):0),mi,
       del:mi.includes('Удалить'),hasMoney:clientHasMoney('c0'),loose:vis.filter(b=>/^(Скидка|Комментарий|Изменить|В архив)$/.test(b.textContent.trim())).length};more.open=false;return r;});
   check('карточка сделки: «+ Оплата», рядом «Позвонить» и WhatsApp (просто чат), остальное — в «Ещё»',cd.main===1&&cd.call&&cd.wa&&cd.sameRow&&cd.loose===0&&['Скидка','Комментарий','Изменить','В архив'].every(x=>cd.mi.includes(x)),cd);
@@ -113,7 +113,7 @@ export default async function(){
     const r={cards:!!document.querySelector('#imBody .im-cards').offsetParent,table:!!document.querySelector('#imBody .tbl-wrap').offsetParent,n:document.querySelectorAll('#imBody .im-card').length,rows:document.querySelectorAll('#imBody tbody tr:not(.inv-subrow)').length};closeM('mInvMonth');return r;});
   check('окно месяца инвесторов на телефоне — карточки участников вместо таблицы',im.cards&&!im.table&&im.n===im.rows&&im.n>0,im);
 
-  const fin=await p.evaluate(async()=>{S.finTab='opiu';goTo('finance');await new Promise(r=>setTimeout(r,250));const l=document.querySelector('.fin-t tbody .fin-l');return{w:Math.round(l.getBoundingClientRect().width),sticky:getComputedStyle(l).position,shadow:getComputedStyle(l).boxShadow!=='none'};});
+  const fin=await p.evaluate(async()=>{S.finTab='opiu';goTo('finance');setReportView('all');await new Promise(r=>setTimeout(r,250));const l=document.querySelector('.fin-t tbody .fin-l');return{w:Math.round(l.getBoundingClientRect().width),sticky:getComputedStyle(l).position,shadow:getComputedStyle(l).boxShadow!=='none'};});
   check('ОПИУ на телефоне: колонка названий узкая, закреплена, с тенью у края',fin.w<=140&&fin.sticky==='sticky'&&fin.shadow,fin);
   // UI-аудит: числа и телефоны не рвутся, поручители столбиком, пустая выбранная колонка видна, «Счёт» вместо «Кошелёк»
   const ua=await p.evaluate(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const r={};
@@ -132,21 +132,21 @@ export default async function(){
   check('UI-аудит: шапка договора — номер, дата, статус отдельной строкой, телефоны — кнопки не меньше 44 px',ua.meta&&ua.tel.length>0&&ua.tel.every(h=>h>=44),ua);
   noErrors('дизайн, телефон: экраны',errs);await ctx.close();
 
-  // --- компьютер: таблица в окне месяца, кнопки 36 px, иконка для экрана «Домой»
+  // --- компьютер: таблица в окне месяца, кнопки 44 px, иконка для экрана «Домой»
   const D=await device();await login(D.p);
   const pc=await D.p.evaluate(async()=>{goTo('investors');openInvMonth(invModel().months[0]);await new Promise(r=>setTimeout(r,200));
     const r={table:!!document.querySelector('#imBody .tbl-wrap').offsetParent,cards:!!document.querySelector('#imBody .im-cards').offsetParent};closeM('mInvMonth');goTo('dashboard');
     r.btn=Math.round(document.querySelector('#page-dashboard .pa .btn').getBoundingClientRect().height);
     const i=document.querySelector('link[rel="apple-touch-icon"]');r.icon=i&&i.getAttribute('href');r.theme=!!document.querySelector('meta[name="theme-color"]');return r;});
   check('окно месяца инвесторов на компьютере — таблица',pc.table&&!pc.cards,pc);
-  check('кнопки на компьютере — 36 px',pc.btn===36,pc);
+  check('кнопки на компьютере по макету аудита — 44 px',pc.btn===44,pc);
   const ic=await fetch(new URL(pc.icon||'x',URL_CRM)).then(r=>({ok:r.ok,type:r.headers.get('content-type')})).catch(e=>({ok:false,e:String(e)}));
   check('есть иконка для экрана «Домой» (PNG 180×180) и цвет верхней полосы',ic.ok&&ic.type==='image/png'&&pc.theme,{pc,ic});
   const tc=await D.p.evaluate(()=>{applyTheme('light');const l=document.querySelector('meta[name="theme-color"]').content;applyTheme('dark');return[l,document.querySelector('meta[name="theme-color"]').content];});
   check('цвет верхней полосы меняется вместе с темой',tc[0]!==tc[1],tc);
 
   const reportScroll=await D.p.evaluate(async()=>{
-    S.perFin.v='l24';S.finTab='opiu';goTo('finance');
+    S.perFin.v='l24';S.finTab='opiu';goTo('finance');setReportView('all');
     const table=()=>document.querySelector('.fin-tw');
     const settle=async()=>{await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);};
     const initial=table().scrollLeft;

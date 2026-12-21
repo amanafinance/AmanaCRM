@@ -53,12 +53,13 @@ export default async function(){
  check('расход без описания не нарушает общий расчёт прибыли',unnamed.length===1&&unnamed[0].amount===-1&&!!unnamed[0].ref,unnamed);
  await D.p.evaluate(()=>{openC('c3');});
  check('в карточке и интерфейсе нет оформления возврата',await D.p.evaluate(()=>!document.querySelector('#cDetail').textContent.includes('Возврат товара / денег')&&typeof window.openReturn==='undefined'&&!window.DB.returnDeal));
- await D.p.evaluate(()=>{goTo('security');document.getElementById('bkPw').value='';});
- const [plainDownload]=await Promise.all([D.p.waitForEvent('download'),D.p.click('#bkDl')]);
+ await D.p.evaluate(()=>{goTo('security');field('page-security').querySelector('.security-links .perm-bk').click();document.getElementById('bkPw').value='';});
+ await D.p.click('#bkDl');
+ const [plainDownload]=await Promise.all([D.p.waitForEvent('download'),D.p.click('#bkDownload')]);
  const plainManual=JSON.parse(fs.readFileSync(await plainDownload.path(),'utf8'));
  check('ручная выгрузка без пароля создаёт обычную копию',plainManual.format==='amana-crm-backup'&&plainManual.counts.clients===200);
  check('копия без пароля подходит для восстановления',await D.p.evaluate(b=>window.DB.bkCheck(b)==='',plainManual));
- await D.p.evaluate(()=>goTo('settings'));
+ await D.p.evaluate(()=>{goTo('settings');jumpDirectory('walletList');});
  check('в настройках нет почтовой рассылки',await D.p.evaluate(()=>!document.getElementById('mailSettingsCard')&&!window.DB.mail&&typeof window.renderMailSettings==='undefined'));
 
  const walletId='closingwallet',name='Тестовый счёт для закрытия';

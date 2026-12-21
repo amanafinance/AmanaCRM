@@ -17,13 +17,18 @@ export default async function(){
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'amana-bk-'));
   const {p,errs,ctx}=await device();await login(p);await autoConfirm(p);
   const B=await device();await login(B.p); // второе устройство: данные уже в его памяти
-  await p.evaluate(()=>goTo('security'));await wait(p,300);
+  await p.evaluate(()=>{goTo('security');field('page-security').querySelector('.security-links .perm-bk').click();});await wait(p,300);
   check('в настройках есть карточка «Резервная копия»',await p.isVisible('#bkCard #bkDl'));
   const before=await snap(p);await p.fill('#bkPw','');
   const adminHeaders={'Content-Type':'application/json',Authorization:await pbAdmin()};
 
-  // 1. Скачать копию (компьютер — файл скачивается сразу)
-  const [dl]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDl')]);
+  // 1. Браузер получает файл только на втором шаге.
+  await p.click('#bkDl');
+  await p.waitForSelector('#bkDownload');
+  await p.waitForFunction(()=>!field('bkDl').disabled);
+  const notices=await p.evaluate(async()=>{const {db,collection,getDocs}=window.DB;const j=await getDocs(collection(db,'journal'));return j.docs.map(x=>x.data().type);});
+  check('подготовка не записывает скачивание',notices.includes('Подготовлена резервная копия')&&!notices.includes('Запрошено скачивание копии'));
+  const [dl]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDownload')]);
   const file=path.join(tmp,dl.suggestedFilename());await dl.saveAs(file);
   const txt=fs.readFileSync(file,'utf8'),J=JSON.parse(txt),C=J.collections;
   check('пустой пароль позволяет скачать файл без шифрования',J.format==='amana-crm-backup');
@@ -60,6 +65,9 @@ export default async function(){
   // 4. Восстановление: дата и состав копии, сначала сохранить текущие данные, потом восстановить
   await p.setInputFiles('#bkFile',file);await p.waitForSelector('#bkPreBtn:not([disabled])',{timeout:60000});
   const rs=await p.textContent('#bkRs');
+  const compare=await p.locator('#bkComparison tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells,x=>x.textContent)));
+  check('81. До подтверждения видны расхождения по клиентам и сделкам',
+    compare[1].join('/')==='Клиенты/151/150'&&compare[2].join('/')==='Сделки/199/200',compare);
   check('перед восстановлением видно дату копии и её состав',/Копия от \d\d\.\d\d\.\d{4} \d\d:\d\d/.test(rs)&&/200\sдоговоров/.test(rs),rs.slice(0,200));
   check('кнопка «Восстановить» недоступна, пока не сохранены текущие данные',await p.isDisabled('#bkGo'));
   const [pre]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkPreBtn')]);
@@ -67,13 +75,13 @@ export default async function(){
   check('текущие данные сохранены в отдельный файл (с изменениями после копии)',preJ.format==='amana-crm-backup'&&!preJ.collections.clients.c5&&preJ.collections.settings.pcounter.lastId===999);
   check('после сохранения кнопка «Восстановить» доступна',!(await p.isDisabled('#bkGo')));
   await Promise.all([p.waitForEvent('framenavigated',{timeout:180000}),p.click('#bkGo')]);
-  await ready(p);await p.evaluate(()=>goTo('security'));
+  await ready(p);await p.evaluate(()=>{goTo('security');field('page-security').querySelector('.security-links .perm-bk').click();});
   const after=await snap(p);
   check('после восстановления: столько же договоров, платежей, операций кассы, счетов, клиентов',JSON.stringify(after.n)===JSON.stringify(before.n),{before:before.n,after:after.n});
   check('удалённый договор вернулся, лишний клиент исчез',JSON.stringify(after.c5)===JSON.stringify(before.c5)&&!after.extra,{c5:!!after.c5,extra:after.extra});
   check('остатки счетов, суммы платежей и счётчик номеров — как в копии',JSON.stringify(after.wallets)===JSON.stringify(before.wallets)&&JSON.stringify(after.p3)===JSON.stringify(before.p3)&&after.pcounter===150,{w:after.wallets,pc:after.pcounter});
   const jr=await p.evaluate(async()=>{const{db,collection,getDocs}=window.DB;const s=await getDocs(collection(db,'journal'));return s.docs.map(d=>d.data().type);});
-  check('в истории действий есть запись о восстановлении, старые записи на месте',jr.includes('Восстановление из резервной копии')&&jr.includes('Скачана резервная копия'),jr.slice(-5));
+  check('в истории действий есть запись о восстановлении, старые записи на месте',jr.includes('Восстановление из резервной копии')&&jr.includes('Подготовлена резервная копия')&&jr.includes('Запрошено скачивание копии'),jr.slice(-5));
   // второе устройство при открытии получает восстановленную базу, а не свою старую память
   await login(B.p,{again:true});
   const b2=await snap(B.p);
@@ -83,7 +91,11 @@ export default async function(){
 
   // 5. Копия с паролем: в файле ничего не читается; неверный пароль не открывает, верный — открывает
   await p.fill('#bkPw','секрет-123');
-  const [dl2]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDl')]);
+  await p.fill('#bkPwAgain','ошибка');
+  await p.click('#bkDl');
+  check('пароли должны совпасть',await p.isVisible('#field-error-bkPwAgain')&&!await p.isVisible('#bkDownload'));
+  await p.fill('#bkPwAgain','секрет-123');await p.click('#bkDl');
+  const [dl2]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDownload')]);
   const enc=fs.readFileSync(await dl2.path(),'utf8'),E=JSON.parse(enc);
   check('файл с паролем зашифрован (имён и сумм в нём не видно)',E.format==='amana-crm-backup-encrypted'&&E.kdf.iterations>=100000&&!enc.includes('Клиент')&&!enc.includes('clients'),Object.keys(E));
   const encFile=path.join(tmp,'enc.json');fs.writeFileSync(encFile,enc);await p.fill('#bkPw','');
@@ -99,7 +111,8 @@ export default async function(){
 
   // 6. Нет интернета (или сервер лежит): копия делается из данных на устройстве, с предупреждением
   await p.fill('#bkPw','backup-test-123');await ctx.setOffline(true);
-  const [dl3]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDl')]);
+  await p.fill('#bkPwAgain','backup-test-123');await p.click('#bkDl');
+  const [dl3]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDownload')]);
   const off=decrypt(fs.readFileSync(await dl3.path(),'utf8'),'backup-test-123');
   check('без интернета копия всё равно скачивается — из памяти устройства',off.source==='device'&&Object.keys(off.collections.clients).length===before.n.c&&Object.keys(off.collections.payments).length===before.n.p,off.counts);
   check('без интернета показано предупреждение',/из данных на этом устройстве/.test(await p.textContent('#bkSt')));
@@ -108,10 +121,10 @@ export default async function(){
 
   // 7. Телефон: файл сохраняется по кнопке «Сохранить файл»; карточка не шире экрана
   const M=await device({mobile:true,vp:{width:390,height:844}});await login(M.p);
-  await M.p.evaluate(()=>goTo('security'));await wait(M.p,300);
+  await M.p.evaluate(()=>{goTo('security');field('page-security').querySelector('.security-links .perm-bk').click();});await wait(M.p,300);
   const ov=await M.p.evaluate(()=>{const r=document.getElementById('bkCard').getBoundingClientRect();return{w:r.width,right:r.right,vw:innerWidth,sw:document.documentElement.scrollWidth};});
   check('телефон: карточка копии помещается в экран',ov.right<=ov.vw+0.5&&ov.sw<=ov.vw,ov);
-  await M.p.fill('#bkPw','backup-test-123');await M.p.click('#bkDl');await M.p.waitForSelector('#bkSt button:has-text("Сохранить файл")',{timeout:60000});
+  await M.p.fill('#bkPw','backup-test-123');await M.p.fill('#bkPwAgain','backup-test-123');await M.p.click('#bkDl');await M.p.waitForSelector('#bkSt button:has-text("Сохранить файл")',{timeout:60000});
   const [dl4]=await Promise.all([M.p.waitForEvent('download',{timeout:60000}),M.p.click('#bkSt button:has-text("Сохранить файл")')]);
   check('телефон: «Сохранить файл» отдаёт файл копии',/^amana-backup-/.test(dl4.suggestedFilename()));
   noErrors('копия на телефоне',M.errs);

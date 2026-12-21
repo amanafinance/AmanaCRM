@@ -20,8 +20,10 @@ function note(e, app) {
   const body = e.requestInfo().body || {};
   const perms = e.auth.collection().name === '_superusers' ? '*' : e.auth.getString('perms');
   if (perms !== '*' && !perms.includes(',backup,')) throw new ForbiddenError('Нет права на копию');
-  if (body.type !== 'Скачана резервная копия') throw new BadRequestError('Неизвестное действие');
-  const result=require(`${__hooks}/amana_requests.js`).run(app,e,body,'note',tx=>{audit(tx,e,body.type);return{ok:true};});
+  // Старый браузер сообщал о скачивании уже на этапе подготовки.
+  const event = body.type === 'Скачана резервная копия' ? 'Подготовлена резервная копия' : body.type;
+  if (!['Подготовлена резервная копия','Запрошено скачивание копии'].includes(event)) throw new BadRequestError('Неизвестное действие');
+  const result=require(`${__hooks}/amana_requests.js`).run(app,e,body,'note',tx=>{audit(tx,e,event);return{ok:true};});
   return e.json(200, result);
 }
 

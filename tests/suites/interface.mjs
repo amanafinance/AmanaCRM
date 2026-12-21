@@ -5,7 +5,7 @@ export default async function(){
   // --- телефон
   const M=await device({vp:{width:390,height:844},mobile:true});await login(M.p);
   await M.p.evaluate(()=>openC('c0'));await wait(M.p,300);
-  const card=await M.p.evaluate(()=>{const g=document.querySelector('.cd-grid'),side=document.querySelector('.cd-side'),main=document.querySelector('.cd-main');
+  const card=await M.p.evaluate(()=>{const g=document.querySelector('.cd-grid'),side=document.querySelector('.deal-overview'),main=document.querySelector('.cd-main');
     const link=document.querySelector('#cDetail .plink');return{oneCol:getComputedStyle(g).gridTemplateColumns.split(' ').length===1,sideTop:side.getBoundingClientRect().top<main.getBoundingClientRect().top,
       schedFirst:main.firstElementChild&&main.firstElementChild.querySelector('[id^="schedb_"]')!==null,schedOpen:document.getElementById('schedb_c0').classList.contains('on'),linkColor:getComputedStyle(link).color};});
   check('карточка сделки на телефоне в одну колонку, остаток сверху',card.oneCol&&card.sideTop,card);
@@ -45,11 +45,11 @@ export default async function(){
   const ov=await p.evaluate(()=>{const ctx=finCtx(),n=new Date(),y=n.getFullYear();
     S.perFin={v:'custom',from:dayKey(new Date(y,n.getMonth()-2,1)),to:dayKey(new Date(y,n.getMonth()-1,0))};S.finTab='opiu';goTo('finance');
     const head=[...document.querySelectorAll('.fin-t thead th')].map(t=>t.textContent);S.finTab='sum';renderFinance();
-    const exp=finDerive(finFact(mkShift(monthKey(n),-2),ctx)).received,card=document.querySelector('#finBody .dsh-g4 .sc:nth-child(2) .sv').textContent;
-    S.perFin={v:'custom',from:dayKey(new Date(y,n.getMonth()-2,1)),to:dayKey(new Date(y,n.getMonth()-2,10))};renderFinance();const half=document.querySelector('#finBody .dsh-g4 .sc:nth-child(2) .sv').textContent;
-    S.perFin={v:'all'};S.finTab='opiu';renderFinance();const allCols=document.querySelectorAll('.fin-t thead th').length;
+    const exp=finDerive(finFact(mkShift(monthKey(n),-2),ctx)).received,card=document.querySelector('#finBody .report-received .sv').textContent;
+    S.perFin={v:'custom',from:dayKey(new Date(y,n.getMonth()-2,1)),to:dayKey(new Date(y,n.getMonth()-2,10))};renderFinance();const half=document.querySelector('#finBody .report-received .sv').textContent;
+    S.perFin={v:'all'};S.finTab='opiu';renderFinance();setReportView('all');const allCols=document.querySelectorAll('.fin-t thead th').length;
     const tabs={};for(const t of ['sum','opiu','money','deals']){S.finTab=t;renderFinance();const tx=document.getElementById('finBody').innerText;tabs[t]=/NaN|undefined|Infinity/.test(tx)?'bad':tx.length;}
-    S.perFin={v:'y0'};S.finTab='sum';renderFinance();return{tabs,ntabs:document.querySelectorAll('.fin-tabs .dsh-tab').length,head,ok:card===dMoney(exp),half,allCols,title:document.querySelector('#page-finance .pt').textContent};});
+    S.perFin={v:'y0'};S.finTab='sum';renderFinance();return{tabs,ntabs:document.querySelectorAll('.fin-tabs .dsh-tab').length,head,ok:card===rubText(exp),half,allCols,title:document.querySelector('#page-finance .pt').textContent};});
   check('«Обзор»: свой период считается так же, как ОПИУ за месяц',ov.ok&&ov.title==='Обзор',ov);
   check('«Обзор»: часть месяца и всё время',ov.half!==undefined&&ov.allCols>=14,ov);
   check('«Обзор»: 4 вкладки, каждая открывается без ошибок',ov.ntabs===4&&Object.values(ov.tabs).every(v=>v!=='bad'&&v>50),ov);
@@ -61,16 +61,16 @@ export default async function(){
   await p.keyboard.press('Enter');await wait(p,300);
   const pf=await p.evaluate(()=>({from:S.perFin.from,to:S.perFin.to,label:document.querySelector('.fin-per-l').textContent}));
   check('«Свой период»: дату можно ввести с клавиатуры — поле не сбрасывается на каждой цифре',steps.every(x=>x.focus&&x.from===pf0)&&/^20\d\d-\d\d-\d\d$/.test(pf.from)&&pf.from===steps[steps.length-1].v&&pf.from!==pf0,{steps:steps.slice(-3),pf});
-  const pk=await p.evaluate(async()=>{const [a,b]=document.querySelectorAll('#finBody .per-d input');b.value='2025-12-31';b.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,200));
-    const after=S.perFin.to;const a2=document.querySelector('#finBody .per-d input');a2.value='0002-01-01';a2.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,200));return{after,from:S.perFin.from};});
-  check('«Свой период»: выбор в календаре применяется сразу, год вроде 0002 не принимается',pk.after==='2025-12-31'&&/^20/.test(pk.from),pk);
+  const pk=await p.evaluate(async()=>{const [a,b]=document.querySelectorAll('#finBody .per-d input');b.value='2025-12-31';b.dispatchEvent(new Event('change',{bubbles:true}));const waiting=S.perFin.to;b.form.requestSubmit();await new Promise(r=>setTimeout(r,200));
+    const after=S.perFin.to;const a2=document.querySelector('#finBody .per-d input');a2.value='0002-01-01';a2.dispatchEvent(new Event('change',{bubbles:true}));a2.form.requestSubmit();await new Promise(r=>setTimeout(r,200));return{waiting,after,from:S.perFin.from};});
+  check('«Свой период»: выбор применяется после подтверждения, год вроде 0002 не принимается',pk.waiting===pf.to&&pk.after==='2025-12-31'&&/^20/.test(pk.from),pk);
   // «За всё время»: прогноз — до последнего платежа всех договоров; в заголовке настоящая дата
   const fa=await p.evaluate(async()=>{S.finTab='sum';S.perFin={v:'all'};goTo('finance');await new Promise(r=>setTimeout(r,300));
     const rem=remRows().filter(r=>!r.over),left=Math.round(rem.reduce((a,r)=>a+r.left,0)),last=rem.reduce((a,r)=>r.eff>a?r.eff:a,new Date(0));
     const lastM=new Date(last.getFullYear(),last.getMonth()+1,0);
-    const t=document.getElementById('finFcTitle').textContent,card=[...document.querySelectorAll('#finBody .sc')].find(x=>/Поступления/.test(x.textContent));
-    const exp=card?Number((card.textContent.match(/ещё ожидается ([\d\s\u00a0]+)/)||[])[1].replace(/\D/g,'')):-1;
-    S.perFin={v:'m0'};renderFinance();await new Promise(r=>setTimeout(r,200));const t0=document.getElementById('finFcTitle').textContent;
+    const t=document.querySelector('.report-received .ux-row:nth-of-type(4) span')?.textContent||'';
+    const exp=Number(document.querySelector('.report-received .ux-row b').textContent.replace(/[^0-9,]+/g,'').replace(',','.'));
+    S.perFin={v:'m0'};renderFinance();await new Promise(r=>setTimeout(r,200));const t0=document.querySelector('.report-received .ux-row:nth-of-type(4) span')?.textContent||'';
     const n=new Date(),eom=fmtD(new Date(n.getFullYear(),n.getMonth()+1,0));
     return{t,left,exp,want:fmtD(lastM),t0,eom};});
   check('«За всё время»: прогноз до конца всех договоров — ожидается весь оставшийся график, в заголовке дата последнего месяца',fa.t.includes('всех договоров')&&fa.t.includes(fa.want)&&Math.abs(fa.exp-fa.left)<=1,fa);
