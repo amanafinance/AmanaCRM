@@ -193,7 +193,7 @@ body.light{--audit-accent:#395810}
 /* Sheets and editors */
 body .mover .modal{background:var(--card);border-color:var(--brd)}
 body .modal>.m-head{padding-block:11px;margin-bottom:16px;border-color:var(--brd)}
-body .modal .m-head .mtitle,body .confirm-title{font:750 18px/1.26 var(--fb);letter-spacing:-.03em}
+body .modal .m-head .mtitle,body .confirm-title{font:750 20px/1.26 var(--fb);letter-spacing:-.03em}
 body .m-head .m-x{width:44px;height:44px;border-radius:50%;background:var(--bg3);border:1px solid var(--brd);color:var(--text);font-size:21px;font-weight:400}
 body .mover :is(.lbl,.ux-label),#app .field-control .lbl{font:650 13px/1.45 var(--fb);color:var(--t2);margin-bottom:6px;letter-spacing:0}
 body .mover .fgp{min-width:0}

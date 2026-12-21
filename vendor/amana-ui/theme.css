@@ -716,6 +716,7 @@ body.light .mf-modal input[type=date]{color-scheme:light}
 .period-track .dsh-x>span{flex:1 1 0;justify-content:center}
 .period-strip input[type=range]{display:block;width:100%;margin:0;height:32px;accent-color:var(--green);cursor:pointer;touch-action:pan-y;direction:ltr}
 .period-strip input[type=range][hidden]{display:none}
+@media(max-width:768px){.period-strip input[type=range]{height:44px}}
 @media(max-width:768px){
   .dsh-plot{--plot-height:190px}
   .chx-plot{--plot-height:170px}
