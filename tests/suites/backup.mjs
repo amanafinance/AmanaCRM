@@ -30,6 +30,14 @@ export default async function(){
   check('подготовка не записывает скачивание',notices.includes('Подготовлена резервная копия')&&!notices.includes('Запрошено скачивание копии'));
   const [dl]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDownload')]);
   const file=path.join(tmp,dl.suggestedFilename());await dl.saveAs(file);
+  // Событие download может прийти до завершения записи в журнал.
+  await p.waitForFunction(async()=>{
+    const {db,collection,getDocs,writeState}=window.DB;
+    const {writing,pending}=writeState();
+    if(writing||pending)return false;
+    const journal=await getDocs(collection(db,'journal'));
+    return journal.docs.some(x=>x.data().type==='Запрошено скачивание копии');
+  },null,{timeout:20000,polling:150});
   const txt=fs.readFileSync(file,'utf8'),J=JSON.parse(txt),C=J.collections;
   check('пустой пароль позволяет скачать файл без шифрования',J.format==='amana-crm-backup');
   check('имя файла с датой и временем',/^amana-backup-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()),dl.suggestedFilename());
@@ -95,6 +103,7 @@ export default async function(){
   await p.click('#bkDl');
   check('пароли должны совпасть',await p.isVisible('#field-error-bkPwAgain')&&!await p.isVisible('#bkDownload'));
   await p.fill('#bkPwAgain','секрет-123');await p.click('#bkDl');
+  await p.waitForFunction(()=>!!field('bkDownload')&&!field('bkDl').disabled);
   const [dl2]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#bkDownload')]);
   const enc=fs.readFileSync(await dl2.path(),'utf8'),E=JSON.parse(enc);
   check('файл с паролем зашифрован (имён и сумм в нём не видно)',E.format==='amana-crm-backup-encrypted'&&E.kdf.iterations>=100000&&!enc.includes('Клиент')&&!enc.includes('clients'),Object.keys(E));

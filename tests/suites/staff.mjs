@@ -72,6 +72,14 @@ export default async function(){
   await K.p.evaluate(()=>goTo('security'));await wait(K.p,300);
   check('кассиру не видны «Безопасность» и «Справочники»',!(await vis(K.p,'#staffCard'))&&!(await vis(K.p,'#walletList'))&&!(await vis(K.p,'#nav-settings'))&&!(await vis(K.p,'#nav-security')));
 
+  const auditor=await O.p.evaluate(async()=>(await window.DB.staff.save(null,{name:'Тест сверки',email:'checks@test.ru',password:'checks12345',perms:['v_kassa','settings','kassa_ops']})).id);
+  const D=await device();await loginAs(D.p,'checks@test.ru','checks12345');
+  const denied=await D.p.evaluate(async()=>{
+    try{await window.DB.reconcile('w2',walletCalc().w2);return false;}
+    catch(e){return /Нет права на сверку/.test(e.message);}
+  });
+  check('Даже с правами на справочники и операции сотрудник не может исправить остаток через API',denied);
+  await D.ctx.close();await O.p.evaluate(id=>window.DB.staff.remove(id),auditor);
   const manager = await O.p.evaluate(async()=>{
     const u=await window.DB.staff.save(null,{name:'Менеджер',email:'manager@test.ru',password:'manager12345',perms:['pay','deal_edit','v_cost']});
     return u.id;

@@ -12,12 +12,22 @@ export default async function(){
   check('график платежей первым и по умолчанию свёрнут',card.schedFirst&&!card.schedOpen,card);
   check('ссылки ФИО не стандартного синего цвета',card.linkColor!=='rgb(0, 0, 238)',card.linkColor);
   await M.p.evaluate(()=>goBase('reminders'));await wait(M.p,300);
-  check('в контроле платежей на телефоне есть номер и «Позвонить»',await M.p.evaluate(()=>{const a=document.querySelector('.rem-mob .rem-call a');return!!a&&/^tel:\+7\d{10}$/.test(a.getAttribute('href'));}));
+  check('на телефоне «Позвонить» без номера, ссылка содержит номер',await M.p.evaluate(()=>{const a=document.querySelector('.rem-mob .rem-call a');return!!a&&a.textContent.trim()==='Позвонить'&&/^tel:\+7\d{10}$/.test(a.getAttribute('href'));}));
   await M.p.evaluate(()=>openNew());await wait(M.p,200);
-  const x=await M.p.$('#mClient .m-x');check('в окне есть крестик «Закрыть»',!!x);
-  if(x){await x.click();await wait(M.p,200);check('крестик закрывает окно',!(await M.p.evaluate(()=>document.getElementById('mClient').classList.contains('on'))));}
+  const x=await M.p.$('#mClient .m-x');check('в полноэкранной форме есть кнопка возврата',!!x&&await M.p.isVisible('#mClient .form-back'));
+  if(x){await x.click();await wait(M.p,200);check('возврат закрывает форму',!(await M.p.evaluate(()=>document.getElementById('mClient').classList.contains('on'))));}
   check('в нижнем меню нет отдельного «Поиска» — поиск через фильтры',await M.p.evaluate(()=>!document.querySelector('.sidebar .gs-nb')&&!document.getElementById('mSearch')&&!document.getElementById('pplQ')&&!document.getElementById('clQ')));
   check('дашборд и окно договора на телефоне не шире экрана',await M.p.evaluate(async()=>{goTo('dashboard');await new Promise(r=>setTimeout(r,200));const a=innerWidth===390&&document.documentElement.scrollWidth<=390;openNew();await new Promise(r=>setTimeout(r,200));const b=document.querySelector('#mClient .modal').getBoundingClientRect().right<=390;closeM('mClient');return a&&b;}));
+  check('Формы на телефоне занимают весь экран, кнопки закреплены снизу',await M.p.evaluate(()=>{
+    const forms=[['mClient',openNew],['mPerson',openPersonForm],['mPay',()=>openPay('c0')],['mKassa',openKassaOp],['mInvForm',openInvForm],['mContract',()=>openContract('c0')]];
+    return forms.every(([id,open])=>{
+      open();const box=field(id).querySelector('.modal'),foot=box.querySelector('.mft');
+      const ok=box.offsetWidth===innerWidth&&box.offsetHeight===innerHeight&&box.scrollWidth<=innerWidth&&
+        Math.abs(foot.getBoundingClientRect().bottom-innerHeight)<=1;
+      if(id==='mContract')closeContract();else closeM(id);
+      return ok;
+    });
+  }));
   noErrors('интерфейс, телефон',M.errs);await M.ctx.close();
 
   // --- компьютер

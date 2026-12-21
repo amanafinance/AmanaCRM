@@ -81,7 +81,7 @@ function renderWalletSettings(){
       '<div class="ux-hint">'+(w.type==='cash'?'Наличные':'Карта / Счёт')+(visible?' · '+rubText(balance):'')+'</div>'+
       '<div class="ux-hint">'+note+'</div></div><div class="ux-actions">'+
       (transfer&&!standard?'<button type="button" class="btn bgh bsm" onclick="walletShortcut(this,true)">Перевести остаток</button>':'')+
-      (blocked&&!standard?'<button type="button" class="btn bgh bsm" onclick="walletShortcut(this,false)">Сверка</button>':'')+
+      (blocked&&!standard&&pageAllowed('security')&&can('v_kassa')?'<button type="button" class="btn bgh bsm" onclick="walletShortcut(this,false)">Сверка</button>':'')+
       '<button class="btn bgh bsm" onclick="renameWallet(this.closest(\'.sit\').dataset.wallet)">Переименовать</button>'+
       (standard?'':'<button class="btn br bsm" '+(blocked?'disabled ':'')+'onclick="removeWallet(this.closest(\'.sit\').dataset.wallet)">'+action+'</button>')+
       '</div></div>';
@@ -106,8 +106,8 @@ function walletShortcut(button,transfer){
     return;
   }
   const go=()=>{
-    goTo('kassa');
-    const card=field('kRecon');card.closest('.audit-check').open=true;card.open=true;
+    openCashChecks();
+    const card=field('kRecon');card.open=true;
     const row=[...card.querySelectorAll('[data-wallet-check]')].find(x=>x.dataset.walletCheck===id);
     const inner=row?.closest('details');
     if(inner)inner.open=true;

@@ -344,7 +344,7 @@ function paymentMobileCard(r,due,buttons){
   const c=r.c,phone=(c.phones||[]).find(Boolean),tel=phone&&whatsAppChatNumber(phone);
   const title='Платёж '+r.month+' из '+(c.months||'—');
   const date=r.df?'<s>'+esc(r.date)+'</s>':esc(r.date);
-  const call=tel?'<a class="btn bsm bgh" href="tel:+'+tel+'"><span>'+TEL_ICO+' Позвонить</span><span class="payment-phone">'+esc(fmtPhone(phone))+'</span></a>':'<span class="ux-hint">Нет телефона</span>';
+  const call=tel?'<a class="btn bsm bgh" href="tel:+'+tel+'"><span>'+TEL_ICO+' Позвонить</span></a>':'<span class="ux-hint">Нет телефона</span>';
   return `<div data-key="${esc(paymentKey(r))}" class="mcard pay-mobile${r.partial?' rem-partial':''}">
     <div class="mcard-top" data-id="${esc(c.id)}" onclick="openC(this.dataset.id)">
       <div class="mcard-name">${esc(c.name)}</div><div class="mcard-id">№${esc(c.contractId||'—')}</div>

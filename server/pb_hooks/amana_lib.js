@@ -193,7 +193,7 @@ function commit(e, app) {
         if (!has(perms, 'v_cost')) Object.keys(cache).forEach((k) => { const x = cache[k]; if (x.c === 'clients' && x.dirty && !x.del && x.existed && x.orig.cost !== undefined) x.data = Object.assign({}, x.data, { cost: x.orig.cost }); });
       }
 
-      if (req.mode === 'reconcile' && !has(perms,'settings')) throw new Fail('denied','Нет права на сверку',403);
+      if (req.mode === 'reconcile' && perms !== '*') throw new Fail('denied','Нет права на сверку',403);
       if (req.mode !== 'restore') {
         validateReceipts(tx, cache, load, dealSeq, now);
         require(`${__hooks}/amana_finance.js`).validate({tx,cache,load,Fail,now,mode:req.mode});
