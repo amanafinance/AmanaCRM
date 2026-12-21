@@ -144,7 +144,7 @@ body.light{--audit-accent:#395810}
 #app :is(#kList,#jList) .kcard-amount{font-size:15px}
 #app :is(#kList,#jList) .kcard-bot{gap:6px;font-size:13px;color:var(--t2)}
 #app :is(#kList,#jList) .kcard-day{font-size:12px;padding:6px 0 11px}
-#kList .kcard-bot .ib{background:var(--bg3);border:1px solid var(--brd);border-radius:12px;min-width:44px;min-height:44px}
+#kList .kcard-bot .ib:not(.kcard-action){background:var(--bg3);border:1px solid var(--brd);border-radius:12px;min-width:44px;min-height:44px}
 #app #kList .kcard-bot .ib:not(.ir){color:var(--text)}
 /* Summary and metrics */
 #app .portfolio-now{gap:13px}

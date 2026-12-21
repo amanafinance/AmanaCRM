@@ -152,7 +152,7 @@ export default async function(){
       await p.evaluate(()=>closeM('mDefer'));
       noErrors('Второе устройство',other.errs);
     }finally{await other.ctx.close();}
-    await p.evaluate(()=>{goTo('settings');selectTemplate('overdue');});
+    await p.evaluate(()=>{goTo('settings');jumpDirectory('waSoon');selectTemplate('overdue');});
     await p.fill('#waOverdue','');
     for(const btn of await p.locator('#waTags button').all())await btn.click();
     text=await compact('#waExample');

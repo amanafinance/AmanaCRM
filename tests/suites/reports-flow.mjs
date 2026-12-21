@@ -61,9 +61,14 @@ export default async function(){
     await plot.press('Escape');
     check('55. Escape убирает подсказку',await p.locator('#dshTip').isHidden());
     // Ползунок и прокрутка должны показывать один диапазон, в том числе в точке 0.
+    // При смене ширины matchMedia заново рисует отчёт. Замеряем уже новый график.
+    const resizeChart=async(width,height)=>{
+      await p.setViewportSize({width,height});
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    };
     const checkTimeline=async(selector,width)=>{
-      await p.setViewportSize({width,height:810});
-      await p.waitForFunction(sel=>!document.querySelector(sel+' .period-strip input').hidden,selector,{timeout:3500});
+      await resizeChart(width,810);
+      await p.waitForFunction(sel=>document.querySelector(sel+' .period-strip input')?.hidden===false,selector,{timeout:3500});
       const result=await p.evaluate(async sel=>{
         const el=document.querySelector(sel),track=el.querySelector('.period-scroll'),range=el.querySelector('.period-strip input');
         const axis=el.querySelector('.chx-y,.dsh-y'),start=axis.getBoundingClientRect().left;
@@ -92,7 +97,7 @@ export default async function(){
       track().scrollLeft=0;track().dispatchEvent(new Event('scroll'));renderFinance();
       return track().scrollLeft===0;
     }));
-    await p.setViewportSize({width:390,height:844});
+    await resizeChart(390,844);
     await p.evaluate(()=>{
       const sample=document.createElement('div');sample.id='examplePool';
       const months=Array.from({length:24},(_,i)=>({mk:mkShift('2026-12',i-23),closed:true,base:10000,total:125,rent:0.0125}));
