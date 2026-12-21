@@ -61,6 +61,8 @@ export default async function(){
   await p.setViewportSize({width:1280,height:850});
   // проверка базы на странице кассы
   await p.evaluate(()=>goTo('kassa'));await wait(p,300);
-  check('на странице кассы есть «Проверка базы» без расхождений',/всё в порядке/.test(await p.$eval('#checkBadge',e=>e.textContent)));
+  check('при отсутствии расхождений в кассе нет лишних блоков',await p.isHidden('#cashWarning')&&!await p.locator('#page-kassa #cashChecks').count());
+  await p.evaluate(()=>openCashChecks());
+  check('в безопасности есть «Проверка базы» без расхождений',/всё в порядке/.test(await p.$eval('#checkBadge',e=>e.textContent)));
   noErrors('интерфейс',errs);await ctx.close();
 }

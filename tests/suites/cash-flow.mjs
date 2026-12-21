@@ -106,6 +106,9 @@ export default async function(){
       field('mKassa').innerText.includes('уже изменили')));
     await p.evaluate(()=>closeM('mKassa'));
     await p.evaluate(()=>{field('cashSearch').value='';walletByVal('w2').balance+=500;renderKassa();});
+    check('В кассе предупреждение, без ручной сверки',await p.isVisible('#cashWarning')&&await p.isHidden('#kRecon'));
+    await p.click('#cashWarning button');
+    check('Подробнее открывает проверки в безопасности',await p.isVisible('#page-security #cashChecks'));
     check('72. Расхождение раскрывается, без записи корректировки',await p.evaluate(()=>field('kRecon').open&&field('reconList').innerText.includes('500')&&field('reconList').querySelector('[data-show-wallet=w2]')!==null));
     noErrors('Закупка и сверка',errs);
   }finally{await ctx.close();}

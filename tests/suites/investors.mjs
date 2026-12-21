@@ -16,9 +16,11 @@ export default async function(){
   const again=await B.p.evaluate(async mk=>{await invCloseMonth(mk);return document.getElementById('toast').textContent;},mk);
   check('повторное закрытие отклоняется с понятным сообщением',/уже закрыт|нельзя закрыть/.test(again),again);
   // выплата части прибыли инвестору: касса уменьшается, «к выплате» тоже
-  const po=await A.p.evaluate(async()=>{const M=invModel(),dep=Object.values(M.tranches).find(t=>t.invId==='INV1');const before={pay:M.bal.INV1.payable,w:S.wallets.find(w=>w.id==='w2').balance};
-    openInvOp('payout','INV1');document.getElementById('ioDep').value=dep.id;document.getElementById('ioWallet').value='w2';document.getElementById('ioAmt').value='1000';await saveInvOp();await new Promise(r=>setTimeout(r,1500));
-    const M2=invModel();return{before,after:{pay:M2.bal.INV1.payable,w:S.wallets.find(w=>w.id==='w2').balance}};});
+  const before=await A.p.evaluate(async()=>{const M=invModel(),dep=Object.values(M.tranches).find(t=>t.invId==='INV1');const before={pay:M.bal.INV1.payable,w:S.wallets.find(w=>w.id==='w2').balance};
+    openInvOp('payout','INV1');document.getElementById('ioDep').value=dep.id;document.getElementById('ioWallet').value='w2';document.getElementById('ioAmt').value='1000';await saveInvOp();return before;});
+  // Операция и остаток приходят в разных подписках после подтверждения.
+  await A.p.waitForFunction(b=>!_saving&&invModel().bal.INV1.payable!==b.pay&&S.wallets.find(w=>w.id==='w2').balance!==b.w,before,{timeout:15000});
+  const po={before,after:await A.p.evaluate(()=>({pay:invModel().bal.INV1.payable,w:S.wallets.find(w=>w.id==='w2').balance}))};
   check('выплата 1 000 ₽: «к выплате» и касса уменьшились на 1 000',Math.abs(po.before.pay-po.after.pay-1000)<0.02&&Math.abs(po.before.w-po.after.w-1000)<0.02,po);
   // отмена закрытия невозможна после выплаты
   const ro=await A.p.evaluate(async mk=>{invReopenMonth(mk);await new Promise(r=>setTimeout(r,300));return{t:document.getElementById('toast').textContent,closed:!!invModel().closed[mk]};},mk);
@@ -72,6 +74,24 @@ export default async function(){
     return{listHas,chips,y,rows,mon,net,stNet:st.net,title,tab:[...document.querySelectorAll('#invTabs .ft')].map(b=>b.textContent)};});
   check('«Участники» — только профили, итоги пула во вкладке «Показатели»',!yr.listHas&&yr.tab.includes('Показатели')&&!yr.tab.includes('Месяцы'),yr);
   check('«Показатели»: выбор года — итоги и месяцы только этого года',yr.chips[0]==='Всё время'&&yr.chips.includes(yr.y)&&yr.rows===yr.mon&&Math.abs(yr.net-yr.stNet)<0.01&&yr.title.includes(yr.y),yr);
+  const period=await A.p.evaluate(()=>{
+    const months=invModel().months,first=months[0],last=months.at(-1);
+    const count=()=>document.querySelectorAll('#invContent .inv-desk tbody tr').length;
+    const select=(id,v)=>{field(id).value=v;field(id).dispatchEvent(new Event('change',{bubbles:true}));};
+    select('poolPeriod','3');const recent=count();
+    select('poolPeriod','custom');select('poolStart',last);select('poolEnd',first);renderInvestors();
+    field('poolRange').requestSubmit();
+    const rejected=!field('poolRangeError').hidden&&count()===recent;
+    select('poolStart',first);field('poolRange').requestSubmit();
+    const single=count()===1&&field('invContent').querySelector('.dsh-ht').textContent.includes(mkLabel(first))&&
+      field('poolReturn').querySelector('[aria-pressed=true]').textContent.includes('Закрытые · 1')&&
+      invPoolStats(invModel(),[],poolPeriod(invModel())).net===invMonthData(invModel(),first).net;
+    select('poolPeriod','1');
+    const current=count()===1&&field('poolReturn').querySelector('[aria-pressed=true]').textContent.includes('Предварительные · 1');
+    select('poolPeriod','all');
+    return {recent,expected:Math.min(months.length,3),rejected,single,current,reset:count()===months.length};
+  });
+  check('Период пула ограничивает итоги, график и список месяцев, обратный интервал отклоняется',period.recent===period.expected&&period.rejected&&period.single&&period.current&&period.reset,period);
   noErrors('инвесторы A',A.errs);noErrors('инвесторы B',B.errs);
   await A.ctx.close();await B.ctx.close();
 }

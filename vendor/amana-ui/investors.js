@@ -396,3 +396,55 @@ function confirmInvClose(mk){
     '<div class="ux-hint">Суммы по вкладам будут зафиксированы. Положительные начисления попадут в прибыль к выплате, убытки уменьшат капитал. Остатки в кассе не изменятся.</div>';
   showConfirm('Закрыть '+mkLabel(mk).toLowerCase()+'?',summary,()=>invCloseMonth(mk,version),{label:'Закрыть месяц'});
 }
+
+// Показатели пула считаются целыми месяцами. Операции и график используют одни границы.
+function poolPeriod(M){
+  const months=M.months,first=months[0],last=months.at(-1),mode=S.poolPeriod||'all';
+  if(mode==='custom'&&months.includes(S.poolFrom)&&months.includes(S.poolTo))return {mode,from:S.poolFrom,to:S.poolTo};
+  if(mode==='year')return {mode,from:last.slice(0,4)+'-01',to:last};
+  if(['1','3','6','12','24'].includes(mode))return {mode,from:months.at(-Number(mode))||first,to:last};
+  return {mode:'all',from:first,to:last};
+}
+function choosePoolPeriod(value){
+  if(value==='custom'){
+    field('poolRange').hidden=false;
+    rememberPoolRange();
+    return;
+  }
+  S.poolDraft=null;S.poolEstimate=undefined;
+  if(value!=='years')S.invYears=[];
+  S.poolPeriod=value==='years'?'all':value;
+  renderInvestors();
+}
+// Обновления из кассы и вкладов перерисовывают вкладку, пока пользователь выбирает месяцы.
+function rememberPoolRange(){
+  S.poolDraft={from:field('poolStart').value,to:field('poolEnd').value};
+  field('poolRangeError').hidden=true;
+}
+function applyPoolRange(event){
+  event.preventDefault();
+  const from=field('poolStart').value,to=field('poolEnd').value;
+  if(from>to){
+    field('poolRangeError').hidden=false;
+    field('poolStart').focus();
+    return;
+  }
+  S.poolDraft=null;S.poolEstimate=undefined;S.poolPeriod='custom';S.poolFrom=from;S.poolTo=to;S.invYears=[];
+  renderInvestors();
+}
+function poolPeriodControls(M,range,years){
+  const draft=S.poolDraft;
+  const custom=draft||range.mode==='custom';
+  const selected=custom?'custom':years.length?'years':range.mode;
+  const presets=[['all','Всё время'],['1','Этот месяц'],['3','Последние 3 месяца'],['6','Последние 6 месяцев'],
+    ['12','Последние 12 месяцев'],['24','Последние 24 месяца'],['year','Этот год'],['custom','Свой период']];
+  if(years.length)presets.push(['years',years.join(', ')]);
+  const options=presets.map(([value,label])=>'<option value="'+value+'"'+(value===selected?' selected':'')+'>'+label+'</option>').join('');
+  const monthOptions=value=>M.months.slice().reverse().map(m=>'<option value="'+m+'"'+(m===value?' selected':'')+'>'+mkLabel(m)+'</option>').join('');
+  return '<div class="pool-period"><label>Период<select class="inp sel" id="poolPeriod" onchange="choosePoolPeriod(this.value)">'+options+'</select></label>'+
+    '<form id="poolRange" onchange="rememberPoolRange()" onsubmit="applyPoolRange(event)"'+(custom?'':' hidden')+'>'+
+    '<label>С месяца<select class="inp sel" id="poolStart">'+monthOptions(draft?.from||range.from)+'</select></label>'+
+    '<label>По месяц<select class="inp sel" id="poolEnd">'+monthOptions(draft?.to||range.to)+'</select></label>'+
+    '<div class="cr" id="poolRangeError" role="alert" hidden>Начало периода не может быть позже окончания.</div>'+
+    '<button class="btn bg" type="submit">Применить</button></form></div>';
+}

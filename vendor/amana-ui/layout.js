@@ -75,32 +75,27 @@ small.addEventListener('change',rename);rename();
   const sections=['sellerSettings','partList','walletList','waSoon'];
   const tabs=[...document.querySelectorAll('.settings-jump button')];
   const cards=sections.map(id=>by(id).closest('.card'));
-  const directoryLinks=el('nav','audit-links');
-  directoryLinks.setAttribute('aria-label','Разделы справочников');
   tabs.forEach((tab,i)=>{
     const card=cards[i];
     if(!card.id)card.id='audit-section-'+i;
     tab.setAttribute('aria-controls',card.id);
-    const link=el('button','audit-jump');link.type='button';
-    link.append(tab.textContent,icon('right'));link.onclick=()=>directory(sections[i],true);
-    directoryLinks.append(link)
   });
-  cards[0].parentNode.append(directoryLinks);
-  function directory(id,scroll=false){
+  function directory(id){
     const index=sections.indexOf(id);
     if(index===-1)return;
     for(let i=0;i<tabs.length;i++){
       tabs[i].setAttribute('aria-pressed',String(index===i));
       cards[i].hidden=i!==index;
-      directoryLinks.children[i].hidden=i===index
     }
-    if(scroll){tabs[index].focus({preventScroll:true});tabs[index].parentElement.scrollIntoView({block:'start'})}
   }
   directory(sections[0]);
   const sec=[...document.querySelectorAll('.security-links button')];
   function security(i){
     sec.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-    by('staffCard').hidden=i===2;
+    by('staffCard').hidden=i>=2;
+    by('dataCheckTab').hidden=!can('v_kassa');
+    by('cashChecks').hidden=i!==3||!can('v_kassa');
+    if(!by('cashChecks').hidden){renderRecon();renderIntegrity();}
     by('bkCard').hidden=i!==2;
   }
   sec.forEach((b,i)=>b.addEventListener('click',()=>security(i),true));
@@ -143,24 +138,5 @@ small.addEventListener('change',rename);rename();
   const title=el('summary','');title.append(icon('view'),note.querySelector('label').textContent,icon('right'));
   note.before(fold);fold.append(title,note);
   new MutationObserver(()=>{if(!by('mPay').classList.contains('on'))fold.open=false}).observe(by('mPay'),{attributes:true,attributeFilter:['class']});
-  const checks=by('cashChecks');
-  const wrap=el('div','audit-checks');by('kPurchaseDebts').before(wrap);
-  wrap.append(by('kPurchaseDebts'),checks);
-  const toggle=el('details','audit-check');
-  const sum=el('summary','');
-  const result=el('span','audit-check-state');
-  sum.append(icon('ok'),'Сверка и проверка',result,icon('down'));
-  checks.before(toggle);toggle.append(sum,checks);
-  function checkResult(){
-    const labels=[by('reconBadge'),by('checkBadge')];
-    const good=labels.every(v=>v.querySelector('.ba,.bd,.cg'))&&labels.every(v=>!v.querySelector('.bo,.cr,.by2'));
-    const alert=labels.some(v=>v.querySelector('.bo,.cr,.by2'));
-    if(alert)toggle.open=true;
-    result.textContent=alert?'Проверить':good?'Всё в порядке':'';
-    result.classList.toggle('cr',alert)
-  }
-  const watch=new MutationObserver(checkResult);
-  for(const id of ['reconBadge','checkBadge'])watch.observe(by(id),{childList:true,subtree:true,characterData:true});
-  checkResult();
   window.auditUI={page,directory,security,deal,acceptDebt,filtered:()=>!!(supplier||settled),filterCount};
 })();

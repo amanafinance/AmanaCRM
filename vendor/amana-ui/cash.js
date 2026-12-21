@@ -43,6 +43,7 @@ document.getElementById('cashChecks').addEventListener('click',event=>{
   const {showWallet,fixWallet:id}=event.target.dataset;
   if(id)fixWallet(id);
   if(!showWallet)return;
+  goTo('kassa');
   field('kTabs').querySelector('.ft').click();
   resetCashFilters();toggleCashFilters(true);
   field('cashWallet').value=showWallet;
@@ -269,4 +270,20 @@ async function saveSplitPurchase(parts,clientId,date,desc){
     closeM('mKassa');toast('Закупка оплачена. Счетов · '+parts.length,'tok');
   }catch(e){toast(e.message,'ter');}
   finally{_saving=false;}
+}
+
+function openCashChecks(){
+  if(!can('v_kassa')||!pageAllowed('security'))return;
+  goTo('security');
+  field('dataCheckTab').click();
+}
+function updateCashWarning(){
+  const alert=field('cashWarning');
+  const balance=field('reconBadge').querySelector('.bo'),issues=field('checkBadge').querySelector('.bo');
+  alert.hidden=!can('v_kassa')||!(balance||issues);
+  if(alert.hidden)return;
+  const details=pageAllowed('security');
+  alert.querySelector('button').hidden=!details;
+  field('cashWarningText').textContent=[balance?'Сверка касс · '+balance.textContent:'',
+    issues?'Проверка базы · '+issues.textContent:'',details?'':'Сообщите владельцу.'].filter(Boolean).join(' • ');
 }

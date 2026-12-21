@@ -69,7 +69,6 @@ body.light{--audit-accent:#395810}
 #app .mcard .mcard-row{padding:7px 0}
 #app .mcard .mcard-row:last-child{padding-bottom:0}
 #app #pplList .mcard-name{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;min-width:0}
-.audit-initials{display:inline-grid;place-items:center;flex:none;border-radius:50%;width:37px;height:37px;background:var(--audit-active);color:var(--audit-accent);font-size:12px}
 #page-clients .deal-mobile-totals{border:none;background:none;padding:0;margin:0 0 8px}
 #page-clients .deal-mobile-totals summary{padding:5px 0;gap:8px;font-size:14px;letter-spacing:-.01em;min-height:44px}
 #page-clients .deal-mobile-totals .ui-icon{margin-left:auto;order:3;transform:rotate(90deg)}
@@ -86,7 +85,6 @@ body.light{--audit-accent:#395810}
 #app #remContent .rem-btns{margin-top:11px;gap:10px}
 #app #remContent .pay-mobile .rem-call a{align-items:flex-start;text-align:left;font-size:13px;padding:0}
 #app #remContent .pay-mobile .rem-call .bwa{justify-self:end;align-items:center;justify-content:flex-end;flex-direction:row;color:var(--audit-accent);padding:0}
-#app #remContent .pay-mobile .rem-call .payment-phone{color:var(--t2)}
 #app .ux-progress{background:var(--brd);margin-block:10px;border-radius:12px;overflow:hidden}
 #app .ux-progress::-webkit-progress-bar{background:var(--brd)}
 #app .ux-progress::-webkit-progress-value{background:var(--green)}
@@ -123,21 +121,12 @@ body.light{--audit-accent:#395810}
 #app #bankWalletToggle>*{display:block}
 #app #bankWalletToggle .ui-icon{vertical-align:middle}
 #app #bankWallets{margin-top:8px}
-#app .audit-checks{margin:0 0 13px;padding:3px 14px;background:var(--surface);border:1px solid var(--brd2);border-radius:16px}
-#app .audit-checks .k-recon{padding:0;margin:0;border:none;background:none;box-shadow:none}
-#app .audit-checks #kPurchaseDebts>summary,.audit-check>summary,.audit-note>summary{display:flex;align-items:center;gap:7px;min-height:44px;font:700 14px/1.32 var(--fb);letter-spacing:-.01em;cursor:pointer;list-style:none;margin:0}
-.audit-check>summary::-webkit-details-marker,.audit-note>summary::-webkit-details-marker{display:none}
-#app #kPurchaseDebts:not([hidden])+.audit-check{border-top:1px solid var(--brd)}
+#app #kPurchaseDebts>summary,.audit-note>summary{display:flex;align-items:center;gap:7px;min-height:44px;font:700 14px/1.32 var(--fb);letter-spacing:-.01em;cursor:pointer;list-style:none;margin:0}
+.audit-note>summary::-webkit-details-marker{display:none}
 #app #kPurchaseDebts .purchase-debt-summary{display:flex;justify-content:space-between;align-items:center;flex:1;flex-wrap:wrap}
 #app #kPurchaseDebts .recon-toggle{border:none;background:none;color:var(--yellow);padding:0;flex-shrink:0}
 #app #kPurchaseDebts .recon-toggle>span{display:none}
-.audit-check>summary{font-size:13px;color:var(--t2)}
-.audit-check-state{margin-left:auto;color:var(--audit-accent);text-align:right}
-.audit-check>summary>svg,.audit-note>summary>svg{width:16px;flex-shrink:0}
-.audit-check>summary>svg:last-child{color:var(--audit-accent)}
-.audit-check[open]>summary>svg:last-child{transform:rotate(180deg)}
-#app .audit-check #cashChecks{gap:12px;padding:6px 0 12px}
-#app .audit-check #cashChecks summary{font-size:14px;text-transform:none;letter-spacing:0}
+.audit-note>summary>svg{width:16px;flex-shrink:0}
 #app :is(#kList,#jList) .kcard{padding:14px;margin:0 0 12px}
 #app :is(#kList,#jList) .kcard-top{align-items:center;margin-bottom:8px;font-size:13px}
 #app :is(#kList,#jList) .kcard-desc{font-size:14px;line-height:1.45;font-weight:650;margin-bottom:6px;color:var(--text)}
@@ -171,13 +160,8 @@ body.light{--audit-accent:#395810}
 #app :is(.settings-jump,.security-links){display:flex;flex-wrap:nowrap;gap:2px;width:100%;scroll-margin-top:calc(0px + 10px)}
 #app :is(.settings-jump,.security-links)>button{min-width:0;flex:1 1 auto;padding-inline:6px}
 #app :is(#page-settings,#page-security) .ph>div{min-width:0;width:100%}
-#app :is(#page-settings,#page-security)>.ph+div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr)!important;gap:13px;align-items:start}
-#app #page-security>.ph+div{grid-template-columns:minmax(0,1fr)!important}
+#app :is(#page-settings,#page-security)>.ph+div{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:13px;align-items:start}
 #app :is(#page-settings,#page-security) .card{min-width:0;padding:15px 14px;margin:0;scroll-margin-top:calc(0px + 10px)}
-#app .audit-links{display:grid;border-radius:16px;background:var(--surface);padding:4px 14px;border:1px solid var(--brd2)}
-.audit-links button{color:var(--text);font:600 14px/1.3 var(--fb);cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:0;min-height:48px}
-.audit-links button:not([hidden])~button{border-top:1px solid var(--brd)}
-.audit-links button svg{color:var(--t2);width:16px}
 #app #sellerSave,#app #bkDl{width:100%}
 #app #bkBody .bk-steps>li{display:flex;align-items:center;justify-content:center}
 #app .settings-change:not([hidden]){border-radius:12px;padding:12px 14px;font-size:13px}
@@ -255,10 +239,6 @@ body .modal .ux-row{font-size:14px;line-height:1.4}
   #app #kWallets>.sc+.sc{padding:6px 0 6px 15px;border-left:1px solid var(--brd)}
   #app #kWallets>.sc:first-child{align-content:center}
   #app #kWallets>.sc:first-child .sv{font-size:clamp(22px,2.4vw,32px)!important}
-  #app .audit-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-  #app .audit-checks:has(details[open]){grid-template-columns:minmax(0,1fr);gap:5px}
-  #app .audit-checks:not(:has(details[open])) .audit-check{border-top:none}
-  #app .audit-checks .audit-check:only-child{grid-column:1/-1}
   #app .settings-jump{max-width:720px}
   #app .security-links{max-width:560px}
   #app #page-settings .settings-jump button{flex:1 1 0}
@@ -331,9 +311,7 @@ body .modal .ux-row{font-size:14px;line-height:1.4}
   #app .security-links .btn{font-size:12px;padding-inline:1px}
   #app #cDetail .cd-acts .btn{white-space:normal;font-size:12px}
   #app #cDetail .deal-overview b{font-size:21px}
-  #app .audit-checks{padding-inline:10px}
-  .audit-check>summary{font-size:12px;gap:4px}
-  #app .audit-checks #kPurchaseDebts>summary{font-size:13px}
+  #app #kPurchaseDebts>summary{font-size:13px}
   #app .page .subtabs .stb{font-size:12px}
   #app #page-clients .ph .pa .btn.bg{font-size:13px;padding-inline:10px}
   #mpShortcuts{flex-wrap:wrap}
@@ -355,17 +333,11 @@ body .modal .ux-row{font-size:14px;line-height:1.4}
 #app #cDetail .cd-main .cph .cphhdr .pbar{width:50px!important}
 #app .sidebar .audit-base button{width:100%;text-align:left}
 #app .tryRow button svg{pointer-events:none}
-#app .tryRow .tryAction:focus-visible,.audit-links button:focus-visible,.audit-check summary:focus-visible,.audit-note summary:focus-visible{outline:2px solid var(--audit-accent);outline-offset:1px}
-#app .audit-checks .audit-check-state.cr{color:var(--red)}
+#app .tryRow .tryAction:focus-visible,.audit-note summary:focus-visible{outline:2px solid var(--audit-accent);outline-offset:1px}
 #app #kPurchaseDebts #debtSearch{min-width:0}
-#app .audit-check #cashChecks summary .badge{font-size:12px}
-#app .audit-check #cashChecks .k-recon{padding-inline:0}
 #app #kWallets .sc{overflow-wrap:anywhere}
 #app .tryRow input.inp{min-width:0}
-#app .audit-checks:has(#kPurchaseDebts[hidden]){grid-template-columns:1fr}
 @media(min-width:769px) and (max-width:1120px){
-  #app .audit-checks{grid-template-columns:1fr;gap:0}
-  #app .audit-checks:not(:has(details[open])) .audit-check{border-top:1px solid var(--brd)}
   #app .main{padding:24px 18px}
   #app .tryRow .tryAction{padding-inline:10px}
   #app #kWallets{grid-template-columns:1fr 1fr!important}
@@ -378,9 +350,9 @@ body .modal .ux-row{font-size:14px;line-height:1.4}
   #app #kList .kcard .kcard-bot{flex-wrap:wrap}
   #app #kList .kcard .kcard-meta{flex:1 1 144px;min-width:0}
   #app #kList .kcard .kcard-meta>span{white-space:normal;overflow-wrap:anywhere}
-  #app .audit-checks .tryRow{gap:6px!important}
-  #app .audit-checks .tryRow input.inp{padding-left:12px}
-  #app .audit-checks .tryRow .audit-lens{display:none}
+  #app #kPurchaseDebts .tryRow{gap:6px!important}
+  #app #kPurchaseDebts .tryRow input.inp{padding-left:12px}
+  #app #kPurchaseDebts .tryRow .audit-lens{display:none}
 }
 @media(max-width:360px){
   #app #kPurchaseDebts .purchase-debt-summary{flex-direction:column;align-items:flex-start}
@@ -440,10 +412,8 @@ body .modal .m-x,.more-title .m-x{display:inline-flex;align-items:center;justify
 #app .tryRow button.tryAction{margin:0;display:inline-flex}
 #app .tryRow .tryAction svg{flex:none}
 #app .tryRow .tryAction:has(.mf-badge:not(:empty)){border-color:var(--green)}
-#app .audit-links .audit-jump{min-height:44px}
 #app :is(#bkCard,#staffCard,.settings-jump~.card)[hidden],#page-settings .card[hidden]{display:none!important}
 #app .tryRow .tryCount[hidden]{display:none}
-#app .audit-check summary{min-height:44px}
 @media(min-width:769px){#app .tryRow .tryAction{padding-inline:16px}}
 @media(max-width:768px){
   #app .tryRow .tryAction .tryLabel{display:none}
@@ -451,4 +421,52 @@ body .modal .m-x,.more-title .m-x{display:inline-flex;align-items:center;justify
   #app .mcard{padding:14px}
   #app .ftabs{margin-bottom:4px}
 }
-.audit-initials::before{content:attr(data-initials)}
+
+#app #kPurchaseDebts .tryRow{position:relative;top:auto!important;background:transparent;padding:0;margin:10px 0 12px!important;gap:8px!important;z-index:auto}
+#app #kPurchaseDebts .tryRow .tryAction{height:46px!important}
+#app #remContent .pay-mobile .rem-call a>span{display:inline-flex;align-items:center;gap:5px}
+#app #invTabs{margin-bottom:14px}
+.form-back{display:none}
+@media(max-width:768px){
+  body .form-page.on{align-items:stretch;background:var(--card);backdrop-filter:none;height:100dvh;bottom:auto}
+  body .form-page.on>.modal{
+    width:100%;height:100%;max-height:100%!important;border:0;border-radius:0;box-shadow:none;
+    display:flex;flex-direction:column;overflow:auto;scroll-padding-block:78px 100px;
+  }
+  .form-page>.modal>*{flex-shrink:0;min-width:0}
+  body .form-page>.modal>.m-head{padding-block:calc(7px + env(safe-area-inset-top,0px)) 7px;gap:6px}
+  body .form-page .m-head .m-x{order:-1;background:none;border:0;margin-left:-10px!important}
+  .form-page .m-x svg:not(.form-back){display:none}
+  .form-page .m-x .form-back{display:block}
+  body .form-page.on>.modal>.mft{margin-top:auto!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  body .form-page>.modal>:has(+.mft){margin-bottom:16px}
+  html.kb-open body .form-page.on{height:var(--vvh)}
+  html.kb-open .form-page.on>.modal>.mft{padding-block:6px}
+  html.kb-open .form-page.on>.modal>.m-head{padding-block:3px;margin-bottom:10px}
+  html.kb-open .form-page.on>.modal:has(.mft){scroll-padding-block:60px 75px}
+}
+.pool-period{margin-bottom:12px}
+.pool-period label{display:grid;min-width:0;gap:6px;color:var(--t2);font-size:14px}
+.pool-period select.inp{min-width:0;width:100%;font-size:16px}
+#poolRange:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#poolRangeError,#poolRange button{grid-column:1/-1}
+@media(max-width:440px){#poolRange:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+@media(min-width:769px){.pool-period{max-width:740px}.pool-period>label{max-width:300px}#poolRange:not([hidden]){grid-template-columns:1fr 1fr auto;align-items:end}#poolRange button{grid-area:1/3}}
+
+#app #kPurchaseDebts{margin:0 0 14px;padding:4px 14px;background:var(--surface);border:1px solid var(--brd2);border-radius:16px}
+#app #kPurchaseDebts[open]{padding-bottom:14px}
+#app #kPurchaseDebts[open]>summary{border-bottom:1px solid var(--brd);padding-bottom:4px}
+#cashWarning:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--red);border-radius:14px;color:var(--red)}
+#cashWarningText{margin-top:5px;font-size:14px;color:var(--text)}
+#app #cashChecks:not([hidden]){display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#app #cashChecks summary{font-size:14px;min-height:44px}
+#app #cashChecks .k-recon{padding:8px 12px;margin:0}
+#app #cashChecks .recon-toggle{background:transparent;border:0;padding:0}
+#app #cashChecks .k-recon>summary{padding:0;gap:5px;line-height:1.3}
+#app #cashChecks .badge{margin-left:0!important}
+#app #cashChecks .ux-panel{margin-block:10px}
+@media(max-width:600px){
+  #app #page-security .security-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  #app #page-security .security-links button{white-space:normal;line-height:1.2}
+  #app #kPurchaseDebts{padding-inline:10px}
+}
