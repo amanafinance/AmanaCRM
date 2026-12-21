@@ -93,7 +93,7 @@ export default async function(){
     await p.evaluate(()=>closeM('mPay'));
     await p.evaluate(()=>goTo('settings'));
     check('09. На телефоне доступны быстрые переходы',await p.locator('.settings-jump button:visible').count()===4&&await fits());
-    await p.fill('#sellerNameSetting','Учебный продавец');await p.fill('#waSoon','Тестовое сообщение');
+    await p.fill('#sellerNameSetting','Учебный продавец');await p.click('.settings-jump button:last-child');await p.fill('#waSoon','Тестовое сообщение');
     await p.evaluate(()=>goTo('dashboard'));await p.click('#cfCancel');
     check('09. Остаться сохраняет оба черновика',await p.evaluate(()=>pageOn('settings')&&settingsDrafts.size===2&&field('waSoon').value==='Тестовое сообщение'));
     await ctx.setOffline(true);

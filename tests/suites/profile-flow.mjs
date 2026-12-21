@@ -58,7 +58,7 @@ export default async function(){
   });
   check('66. Новые записи сохраняют клиента, дату и внутренний ключ',
     await p.evaluate(()=>_jd.some(j=>j.deal?.id==='c3'&&j.deal?.date&&j.deal?.name==='Клиент 3')));
-  await p.evaluate(async()=>{goTo('settings');field('newPart').value='Проверка';await addPart();});
+  await p.evaluate(async()=>{goTo('settings');jumpDirectory('partList');field('newPart').value='Проверка';await addPart();});
   const row=p.locator('.supplier-row[data-supplier="Проверка"]');
   const phone=row.locator('input');
   await p.route('**/api/amana/commit',r=>r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({code:'bad',message:'test error 0x888'})}),{times:1});
@@ -70,6 +70,7 @@ export default async function(){
   await row.getByText('Повторить',{exact:true}).click();
   await p.waitForFunction(()=>S.partnerPhones['Проверка']==='80001234567');
   check('79. После повтора статус у нужной строки',/Сохранено/.test(await row.innerText()));
+  await p.click('.settings-jump button:nth-child(3)');
   const wallet=p.locator('#walletList [data-wallet="w2"]');
   check('80. Счёт с ненулевым остатком закрыть нельзя',await wallet.getByRole('button',{name:'Закрыть'}).isDisabled());
   await wallet.getByRole('button',{name:'Перевести остаток'}).click();

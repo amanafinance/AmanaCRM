@@ -1457,7 +1457,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="quick-find" role="search"><label for="peopleFind">Поиск клиентов</label><input class="inp" id="peopleFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderPeople()"/></div><div class="card" style="padding:0;overflow:auto"><div id="pplList" tabindex="0" role="region" aria-label="Список клиентов"></div></div>
 </div>
 <div id="page-person" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div id="personBody"></div></div>
-<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button id="returnRemFilters" type="button" hidden class="btn bgh bsm" onclick="restorePaymentSearch()">Вернуть прежние условия</button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, договор" autocomplete="off" oninput="renderReminders()"/><button class="btn bgh rem-filter-btn" type="button" aria-label="Фильтры платежей" onclick="openRemFilter()"><span data-glyph="filter"></span><span class="rem-filter-label">Фильтры</span><span id="mfBadgePayments" class="rem-filter-count" hidden></span></button></div><div class="ps" id="remCount"></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-reminders" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Контроль платежей</h1><div id="auditDue" class="ps" hidden></div></div></div><div class="ftabs" id="remTabs"><button class="ft on" onclick="setRemTab('all',this)">Все</button><button class="ft" onclick="setRemTab('soon',this)">Ближайшие 5 дней</button><button class="ft" onclick="setRemTab('today',this)">Сегодня</button><button class="ft" onclick="setRemTab('overdue',this)">Просрочка</button><button class="ft" onclick="setRemTab('deferred',this)">Отсроченные</button><button class="ft" onclick="setRemTab('partial',this)">Частично оплаченные</button></div><button id="returnRemFilters" type="button" hidden class="btn bgh bsm" onclick="restorePaymentSearch()">Вернуть прежние условия</button><div class="quick-find" role="search"><label for="remFind">Поиск платежей</label><input class="inp" id="remFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderReminders()"/><button class="btn bgh rem-filter-btn" type="button" aria-label="Фильтры платежей" onclick="openRemFilter()"><span data-glyph="filter"></span><span class="rem-filter-label">Фильтры</span><span id="mfBadgePayments" class="rem-filter-count" hidden></span></button></div><div class="ps" id="remCount"></div><div class="card" style="padding:0;overflow:auto"><div class="tbl-wrap"><div id="remContent"><div class="loading"><div class="spin"></div></div></div></div></div></div>
 
 <div id="page-kassa" class="page" style="display:none">
 <div class="ph"><div><h1 class="pt" tabindex="-1">Касса</h1><div class="ps" id="kassaDate"></div></div><div class="pa"><button class="btn bg" onclick="openKassaOp()"><span data-glyph="plus"></span>Операция</button></div></div>
@@ -1465,7 +1465,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <details class="card k-recon" id="kPurchaseDebts" hidden>
   <summary class="ct">
     <span class="purchase-debt-summary">
-      <span>Долги поставщикам</span>
+      <span>Долги поставщикам<span id="auditUnpaid"></span></span>
       <strong id="kPurchaseDebtTotal" class="cy"></strong>
     </span>
     <span class="recon-toggle"><span class="recon-show">Показать</span><span class="recon-hide">Скрыть</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
@@ -1584,17 +1584,17 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
   <label class="lbl" for="f_partner">Поставщик</label>
   <select class="inp sel" id="f_partner" onchange="partPhoneSync()"></select>
   <button type="button" class="btn bgh bsm perm-settings" id="dealPartAdd" onclick="openDealPartner()">+ Поставщик</button>
-</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Первый взнос, ₽</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div>
+</div><div class="fgp"><label class="lbl">Телефон поставщика</label><input class="inp" type="tel" id="f_partnerPhone" autocomplete="off"/></div><div class="fgp"><label class="lbl">Себестоимость (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_cost" autocomplete="off"/></div><div class="fgp"><label class="lbl">Цена продажи (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_price" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Предоплата (&#8381;)</label><input class="inp num-fmt" type="text" inputmode="decimal" id="f_prepay" oninput="schedAuto()" autocomplete="off"/></div>
 <div class="fgp" id="prepayDateGroup" hidden>
   <label class="lbl" for="f_prepayDate">Дата первого взноса *</label>
   <input class="inp" type="date" id="f_prepayDate" aria-describedby="prepayDateHint" autocomplete="off" disabled/>
   <div class="ux-hint" id="prepayDateHint">Когда получили деньги. Можно раньше даты договора.</div>
-</div><div class="fgp"><label class="lbl">Срок, мес. *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div></div>
+</div><div class="fgp"><label class="lbl">Кол-во месяцев *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div></div>
 <div class="ux-panel" id="dealTermsTotal"></div>
 <details id="dealOptions" class="deal-section">
   <summary>День платежа и счёт <span id="dealOptionsHint"></span></summary>
   <div class="fg">
-<div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Счёт первого взноса</label><select class="inp sel" id="f_prepayPt"></select></div></div>
+<div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Способ оплаты предоплаты</label><select class="inp sel" id="f_prepayPt"></select></div></div>
 </details>
 <div id="dealPrepay" hidden></div>
 </section>
@@ -1671,7 +1671,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="mover" id="mPay"><div class="modal msm">
 <div class="mtitle">Внести оплату</div>
 <div id="mpName"></div>
-<div class="fgp"><label class="lbl" for="mpAmt">Сумма, ₽ *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mpAmt" oninput="paymentInputPreview()"/></div>
+<div class="fgp"><label class="lbl" for="mpAmt">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mpAmt" oninput="paymentInputPreview()"/></div>
 <div id="mpShortcuts"></div>
 <div class="ux-panel" role="status" id="paymentSplit" hidden></div>
 <div class="payment-terms">
@@ -1699,9 +1699,9 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <section id="stReview" hidden></section>
 <div id="stErr" class="st-err" aria-live="polite"></div>
 <div class="mft"><button class="btn bgh" type="button" id="stBack" onclick="staffPrev()">Отмена</button><button type="button" class="btn bg" id="stNext" onclick="staffStep(currentStaffStep+1)">К правам</button><button class="btn bg" id="stSave" onclick="staffSave()">Сохранить</button></div></div></div>
-<div class="mover" id="mDisc"><div class="modal msm"><div class="mtitle">Скидка по договору</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mdName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mdAmt">Сумма скидки, ₽ *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mdAmt" oninput="discountPreview()"/></div><div class="ux-panel" role="status" id="discountView" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mdReason">Причина</label><input class="inp" type="text" id="mdReason" placeholder="Необязательно"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mDisc')">Отмена</button><button class="btn bg" onclick="confirmDisc()">Проверить скидку</button></div></div></div>
+<div class="mover" id="mDisc"><div class="modal msm"><div class="mtitle">Скидка</div><div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:16px" id="mdName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mdAmt">Сумма *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="mdAmt" oninput="discountPreview()"/></div><div class="ux-panel" role="status" id="discountView" hidden></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mdReason">Причина</label><input class="inp" type="text" id="mdReason" placeholder="Необязательно"/></div><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mDisc')">Отмена</button><button class="btn bg" onclick="confirmDisc()">Проверить скидку</button></div></div></div>
 
-<div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий к сделке</div><div id="mcName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mcText">Текст</label><textarea class="inp" id="mcText" rows="3" aria-describedby="mcHint" placeholder="Обещал оплатить…"></textarea><div id="mcHint" class="ux-hint">Комментарий виден в сделке и в контроле платежей.</div></div><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить комментарий</button><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
+<div class="mover" id="mComment"><div class="modal msm"><div class="mtitle">Комментарий</div><div id="mcName"></div><div class="fgp" style="margin-bottom:10px"><label class="lbl" for="mcText">Текст</label><textarea class="inp" id="mcText" rows="3" aria-describedby="mcHint" placeholder="Обещал оплатить…"></textarea><div id="mcHint" class="ux-hint">Комментарий виден в сделке и в контроле платежей.</div></div><button class="btn br bsm" onclick="deleteComment()" id="mcDel" style="display:none">Удалить комментарий</button><div class="mft"><button class="btn bgh" onclick="requestDialogClose('mComment')">Отмена</button><button class="btn bg" onclick="saveComment()">Сохранить</button></div></div></div>
 
 <div class="mover" id="mPerson"><div class="modal msm"><div class="mtitle" id="mpfTitle">Клиент</div><div class="fgp" style="margin-bottom:10px"><label class="lbl">ФИО *</label><input class="inp" type="text" id="pf_name" placeholder="Иванов Иван Иванович"/></div><div class="fgp" style="margin-bottom:10px"><label class="lbl">Сотовые телефоны</label><div id="pfPhones"></div>
 <button class="btn bgh bsm" type="button" aria-label="Добавить телефон" onclick="addPh('pfPhones');syncPhoneLabels();field('pfPhones').lastElementChild.querySelector('input').focus()">+ Ещё телефон</button>
@@ -1729,7 +1729,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="mover" id="mDefer"><div class="modal msm">
 <div class="mtitle">Отсрочка платежа</div>
 <div class="inv-hint" id="dfInfo"></div>
-<div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfDate">Новая дата контроля *</label><input class="inp" type="date" id="dfDate" aria-describedby="dfWarning"/>
+<div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfDate">Новая дата оплаты *</label><input class="inp" type="date" id="dfDate" aria-describedby="dfWarning"/>
 </div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl" for="dfNote">Комментарий</label><input class="inp" type="text" id="dfNote" placeholder="Например: обещал после зарплаты"/></div>
 <div id="dfWarning" class="ux-hint" role="status"></div>
@@ -1746,7 +1746,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 </select><div id="koHint" class="ko-hint" style="display:none"></div></div>
 <div class="fgp" style="margin-bottom:10px;display:none;position:relative" id="koClientRow"><label class="lbl" for="koClientSearch">Договор клиента *</label><input class="inp" type="text" id="koClientSearch" aria-describedby="koClientHint" placeholder="Договор, клиент, телефон, поставщик" onkeydown="purchaseSearchKey(event)" aria-controls="koClientDropdown" aria-expanded="false" autocomplete="off" oninput="koClientSearchInput()" onfocus="koClientSearchInput(false)"/><input type="hidden" id="koClientId"/><div id="koClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);max-height:220px;overflow-y:auto;z-index:10;margin-top:2px;box-shadow:var(--sh)"></div><div style="font-size:var(--fs-xs);color:var(--t3);margin-top:3px" id="koClientHint" role="status"></div></div>
 <div class="cash-terms">
-<div class="fgp"><label class="lbl" for="koAmt" id="koAmtLabel">Сумма, ₽ *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="koAmt" aria-describedby="koAmtHint" autocomplete="off" oninput="koManualAmount=true;koAmtHint()"/></div>
+<div class="fgp"><label class="lbl" for="koAmt" id="koAmtLabel">Сумма (&#8381;) *</label><input class="inp num-fmt" type="text" inputmode="decimal" id="koAmt" aria-describedby="koAmtHint" autocomplete="off" oninput="koManualAmount=true;koAmtHint()"/></div>
 <div class="fgp"><label class="lbl" for="koDate">Дата операции</label><input class="inp" type="date" id="koDate"/></div>
 </div>
 <div id="koAmtHint" class="ko-amt-hint"></div>
@@ -2020,7 +2020,7 @@ function goTo(p){
   if(p==='dashboard')renderDash();
   if(p==='finance')renderFinance();
   if(p==='settings')renderSettings();
-  if(p==='security'){renderBackup();renderStaff();}
+  if(p==='security'){auditUI.security(can('staff')?0:2);renderBackup();renderStaff();}
   if(p==='kassa')renderKassa();
   if(p==='clients'){
     if(position?.clients){_clientsShown=position.clients;renderClientsPaged();}
@@ -2038,6 +2038,7 @@ function goTo(p){
   }
   if(p==='person')renderPerson();
   syncBaseNav(p);
+  auditUI.page(p);
   const more=field('nav-more'),child=field('nav-'+p+'2');
   if(child&&['finance','journal','settings','security'].includes(p)){
     more.classList.add('on');
@@ -2824,19 +2825,19 @@ function toggleDrop(ev,col,pg,el){
   else if(col==='date'){
     body='<label class="fdo-lbl">Поиск по части даты</label><input class="fdo-inp" id="fdi_dq" value="'+esc(v.date_q||'')+'" placeholder="напр. 07.04"/><label class="fdo-lbl">От</label><input class="fdo-inp" id="fdi_df" type="date" value="'+esc(v.date_from||'')+'"/><label class="fdo-lbl">До</label><input class="fdo-inp" id="fdi_dt" type="date" value="'+esc(v.date_to||'')+'"/>';
   }
-  else if(col==='name')body='<label class="fdo-lbl">ФИО</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.name||'')+'" placeholder="Иванов..."/><label class="fdo-lbl">Телефон (клиента или поручителя)</label><input class="fdo-inp" id="fdi_phone" value="'+esc(v.phone||'')+'" placeholder="89001234567"/>';
+  else if(col==='name')body='<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.name||'')+'" placeholder="Иванов..."/><label class="fdo-lbl">Телефон (клиента или поручителя)</label><input class="fdo-inp" id="fdi_phone" value="'+esc(v.phone||'')+'" placeholder="89001234567"/>';
   else if(col==='product')body='<input class="fdo-inp" id="fdi_v" value="'+esc(v.product||'')+'" placeholder="Товар..."/>';
   else if(col==='partner')body='<input class="fdo-inp" id="fdi_v" value="'+esc(v.partner||'')+'" placeholder="Поставщик..."/>';
   else if(col==='pricecost')body='<label class="fdo-lbl">Цена продажи</label><input class="fdo-inp" id="fdi_pq" value="'+esc(v.price_q||'')+'" placeholder="Поиск"/><div class="fdo-row"><input class="fdo-inp" id="fdi_pfrom" type="number" placeholder="От" value="'+esc(v.price_from||'')+'"/><input class="fdo-inp" id="fdi_pto" type="number" placeholder="До" value="'+esc(v.price_to||'')+'"/></div><label class="fdo-lbl" style="margin-top:8px">Предоплата</label><input class="fdo-inp" id="fdi_ppq" value="'+esc(v.prepay_q||'')+'" placeholder="Поиск"/><div class="fdo-row"><input class="fdo-inp" id="fdi_ppfrom" type="number" placeholder="От" value="'+esc(v.prepay_from||'')+'"/><input class="fdo-inp" id="fdi_ppto" type="number" placeholder="До" value="'+esc(v.prepay_to||'')+'"/></div><label class="fdo-lbl" style="margin-top:8px">Себестоимость</label><input class="fdo-inp" id="fdi_cq" value="'+esc(v.cost_q||'')+'" placeholder="Поиск"/><div class="fdo-row"><input class="fdo-inp" id="fdi_cfrom" type="number" placeholder="От" value="'+esc(v.cost_from||'')+'"/><input class="fdo-inp" id="fdi_cto" type="number" placeholder="До" value="'+esc(v.cost_to||'')+'"/></div>';
-  else if(col==='months')body='<label class="fdo-lbl">Поиск</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.months_q||'')+'" placeholder="Кол-во месяцев"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.months_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.months_to||'')+'"/></div>';
+  else if(col==='months')body='<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.months_q||'')+'" placeholder="Кол-во месяцев"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.months_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.months_to||'')+'"/></div>';
 
-  else if(col==='firstpay')body='<label class="fdo-lbl">Поиск</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.firstpay_q||'')+'" placeholder="1-й взнос"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.firstpay_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.firstpay_to||'')+'"/></div>';
+  else if(col==='firstpay')body='<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.firstpay_q||'')+'" placeholder="1-й взнос"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.firstpay_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.firstpay_to||'')+'"/></div>';
   else if(col==='addr')body='<input class="fdo-inp" id="fdi_v" value="'+esc(v.addr||'')+'" placeholder="Адрес..."/>';
-  else if(col==='monthly')body='<label class="fdo-lbl">Поиск</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.monthly||'')+'" placeholder="напр. 5000"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.monthly_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.monthly_to||'')+'"/></div>';
-  else if(col==='bal')body='<label class="fdo-lbl">Поиск</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.bal_q||'')+'" placeholder="напр. 5000"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.bal_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.bal_to||'')+'"/></div>';
-  else if(col==='over')body='<label class="fdo-lbl">Поиск</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.over_q||'')+'" placeholder="напр. 5000"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.over_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.over_to||'')+'"/></div>';
+  else if(col==='monthly')body='<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.monthly||'')+'" placeholder="напр. 5000"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.monthly_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.monthly_to||'')+'"/></div>';
+  else if(col==='bal')body='<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.bal_q||'')+'" placeholder="напр. 5000"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.bal_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.bal_to||'')+'"/></div>';
+  else if(col==='over')body='<label class="fdo-lbl">Найти</label><input class="fdo-inp" id="fdi_v" value="'+esc(v.over_q||'')+'" placeholder="напр. 5000"/><label class="fdo-lbl">От–До</label><div class="fdo-row"><input class="fdo-inp" id="fdi_from" type="number" placeholder="От" value="'+esc(v.over_from||'')+'"/><input class="fdo-inp" id="fdi_to" type="number" placeholder="До" value="'+esc(v.over_to||'')+'"/></div>';
   else if(col==='type')body=`<div class="field-control">
-    <label class="fdo-lbl" for="fdi_v">Название действия</label>
+    <label class="fdo-lbl" for="fdi_v">Найти</label>
     <select class="inp fdo-inp" id="fdi_v" disabled><option>Загружаем действия…</option></select>
     <button type="button" class="btn bgh bsm journal-type-retry" id="fdi_type_retry" hidden>Загрузить ещё раз</button>
   </div>`;
@@ -2976,6 +2977,7 @@ function renderDetail(c){
   const mob=window.innerWidth<=768;
   const leftCol='<div class="cd-main">'+(mob?schedBlock+histBlock+clientCard+guarantorCard+itemCard:clientCard+guarantorCard+itemCard+schedBlock+histBlock)+'</div>';
   document.getElementById('cDetail').innerHTML=header+'<div class="cd-grid">'+extras+leftCol+'</div>';
+  if(window.auditUI)window.auditUI.deal();
 }
 document.addEventListener('click',e=>{document.querySelectorAll('details.cd-more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.cd-mi'))d.open=false;});});
 function tog2(bid,aid){const b=document.getElementById(bid),a=document.getElementById(aid);if(!b)return;
@@ -3379,7 +3381,7 @@ function guardSettings(go){
     async()=>{if(await saveSettingsDrafts([...settingsDrafts]))go();},
     {label:'Сохранить и выйти',cancel:'Остаться',alternate:{label:'Не сохранять',run:()=>{discardSettings();go();}}});
 }
-function jumpDirectory(id){field(id)?.closest('.card')?.scrollIntoView({block:'start'});}
+function jumpDirectory(id){if(window.auditUI)return window.auditUI.directory(id);field(id)?.closest('.card')?.scrollIntoView({block:'start'});}
 
 function renderWaTpl(){if(settingsDrafts.has('wa'))return;WA_KEYS.forEach(k=>{const el=document.getElementById(WA_IDS[k]);if(el&&document.activeElement!==el)el.value=S.wa[k];});selectTemplate(templateKey);}
 async function saveWaTpl(){return saveSettingsDrafts(['wa']);}
@@ -3650,6 +3652,7 @@ function openPay(id,month){
   field('mpAmt').dataset.month=month||'';
   field('mpAmt').value='';
   renderPaymentContext(c);
+  if(c.product)field('mpName').querySelector('b').after(document.createTextNode(' · '+c.product));
   updPt('mpPt');
   openM('mPay');
 }
@@ -3928,6 +3931,7 @@ function applyPerms(){
   if(!can('v_kassa')&&pageOn('kassa'))goBase();
   if(!can('v_inv')&&(pageOn('investors')||pageOn('investor')))goBase();
   if(!can('v_journal')&&pageOn('journal'))goBase();
+  if(pageOn('security')&&window.auditUI)auditUI.security(can('staff')?0:2);
   if(['settings','security'].some(x=>pageOn(x)&&!pageAllowed(x)))goBase();
 }
 window.addEventListener('permsChanged',()=>{if(_inited)applyPerms();});
@@ -4522,7 +4526,7 @@ function renderPeopleList(el,list,all,search,nf){
   const head='<tr>'+th('name','ФИО')+cols.map(c=>th(c,PCOLS[c].n,PCOLS[c].num)).join('')+'</tr>';
   const open=g=>'openPerson(\''+encodeURIComponent(g.key)+'\')',view=list.slice(0,_pplShown);
   const rows=view.map(g=>'<tr data-key="person-'+esc(g.key)+'" onclick="'+open(g)+'"><td style="font-weight:600">'+esc(g.name)+'</td>'+cols.map(c=>'<td'+(PCOLS[c].num?' class="num"':'')+'>'+PCOLS[c].v(g)+'</td>').join('')+'</tr>').join('');
-  const cards=view.map(g=>'<div class="mcard" data-key="person-'+esc(g.key)+'" onclick="'+open(g)+'"><div class="mcard-top"><div class="mcard-name">'+esc(g.name)+'</div>'+pplBadge(g)+'</div>'+
+  const cards=view.map(g=>'<div class="mcard" data-key="person-'+esc(g.key)+'" onclick="'+open(g)+'"><div class="mcard-top"><div class="mcard-name">'+'<span class="audit-initials" aria-hidden="true" data-initials="'+esc(g.name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase())+'"></span>'+esc(g.name)+'</div>'+pplBadge(g)+'</div>'+
     cols.filter(c=>c!=='state').map(c=>{const v=String(PCOLS[c].v(g)),t=v.replace(/<[^>]+>/g,'').trim();
       // выбранная в «Колонках» строка видна всегда, даже без данных; длинный текст — под подписью на всю ширину
       return'<div class="mcard-row'+(t.length>34?' stack':'')+'"><span class="mcard-label">'+PCOLS[c].n+'</span><span class="mcard-val">'+(t?v:'—')+'</span></div>';}).join('')+'</div>').join('');
@@ -4935,6 +4939,11 @@ function renderReminders(more){
   const badge=document.getElementById('mfBadgePayments');
   badge.textContent=activeFilters;
   badge.hidden=!activeFilters;
+  {
+    const target=field('auditDue');
+    target.hidden=false;
+    target.textContent=rows.length+' '+invPlural(rows.length,'платёж','платежа','платежей')+' · '+rubText(R2(rows.reduce((t,r)=>t+r.left,0)));
+  }
   const cnt={all:rows.length,soon:rows.filter(r=>r.soon).length,today:rows.filter(r=>r.todayDue).length,overdue:rows.filter(r=>r.over).length,deferred:rows.filter(r=>r.df).length,partial:rows.filter(r=>r.partial).length};
   const lbl={all:'Все',soon:'Ближайшие 5 дней',today:'Сегодня',overdue:'Просрочка',deferred:'Отсроченные',partial:'Частично оплаченные'};
   const keys=['all','soon','today','overdue','deferred','partial'];
@@ -4971,7 +4980,11 @@ function renderReminders(more){
     '<td>'+due(r)+'</td>'+
     '<td style="font-size:var(--fs-xs);color:var(--t2);white-space:normal;max-width:200px">'+(r.c.comment?esc(r.c.comment):'<span style="color:var(--t3)">—</span>')+'</td>'+
     '<td style="text-align:right;white-space:nowrap">'+btns(r)+'</td></tr>').join('');
-  const cards=view.map(r=>paymentMobileCard(r,due,btnsM)).join('');
+  const cards=view.map(r=>{
+    if(!r.partial)return paymentMobileCard(r,due,btnsM);
+    const brief=paymentMobileCard(r,()=>due({...r,partial:false}),btnsM);
+    return brief.replace('</progress>','</progress><div class="audit-partial">оплачено '+fmt(r.paid)+' из '+fmt(r.size)+' ₽</div>');
+  }).join('');
   patchList(el,paymentListTools()+'<div class="rem-desk"><table class="tbl"><thead><tr><th class="plain">Дата оплаты</th><th class="plain">Клиент</th><th class="plain">Сделка</th><th class="plain num">К оплате</th><th class="plain">Срок</th><th class="plain">Комментарий</th><th aria-label="Действия"></th></tr></thead><tbody>'+rowsH+'</tbody></table></div>'+paymentInspector(due,r=>btnsM(r)+waBtn(r.c.id,r.month))+'<div class="rem-mob">'+cards+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="rem"></div>':''));
   setupInfiniteScroll();
 }
@@ -5018,21 +5031,21 @@ function renderPurchaseDebts(){
   const list=document.getElementById('kPurchaseDebtList');
   const total=document.getElementById('kPurchaseDebtTotal');
   card.hidden=!can('v_kassa')||!can('v_cost');
-  if(card.hidden){total.textContent='';list.replaceChildren();return;}
+  if(card.hidden){total.textContent='';field('auditUnpaid').textContent='';list.replaceChildren();return;}
   if(!purchaseDebtLoaded.deals||!purchaseDebtLoaded.cash){
     total.textContent='';
     list.textContent='Загружаем сделки и закупки…';
     return;
   }
   const groups=new Map();
-  let totalCents=0,matchedCents=0,matchedCount=0;
+  let totalCents=0,matchedCents=0,matchedCount=0,unpaidCount=0;
   const query=field('debtSearch').value.trim().toLowerCase().replace(/^№\s*/,'');
   for(const deal of S.clients){
     const cost=R2(deal.cost),paid=purchasePaid(deal.id);
     const cents=Math.round((cost-paid)*100);
     if(!(cost>0)||cents<=0)continue;
-    totalCents+=cents;
-    if(!card.open||query&&!matchesPurchase(deal,query))continue;
+    totalCents+=cents;unpaidCount++;
+    if(!card.open||!auditUI.acceptDebt(deal)||query&&!matchesPurchase(deal,query))continue;
     const supplier=deal.partner||'';
     if(!groups.has(supplier))groups.set(supplier,{cents:0,rows:[]});
     const group=groups.get(supplier);
@@ -5041,9 +5054,10 @@ function renderPurchaseDebts(){
     matchedCount++;
     matchedCents+=cents;
   }
+  if(window.auditUI)field('auditUnpaid').textContent=' · '+unpaidCount;
   total.textContent=fmt(totalCents/100)+' ₽';
   if(!card.open)return;
-  if(!groups.size){list.innerHTML='<div class="inv-muted">'+(query?'Нет совпадений':'Неоплаченных закупок нет.')+'</div>';return;}
+  if(!groups.size){list.innerHTML='<div class="inv-muted">'+((query||auditUI.filtered())?'Нет совпадений':'Неоплаченных закупок нет.')+'</div>';return;}
   const rowsHtml=group=>group.rows.sort((a,b)=>dealSortKey(b.deal.contractId)-dealSortKey(a.deal.contractId)).map(({deal,paid,cents})=>{
     const ref=encodeURIComponent(deal.id);
     const phone=deal.partner==='Сторонний'&&fmtPhone(dealPartnerPhone(deal));
@@ -5060,7 +5074,7 @@ function renderPurchaseDebts(){
     </div>`;
   }).join('');
   const found=matchedCount+' '+invPlural(matchedCount,'договор','договора','договоров');
-  const label=query?'По поиску · '+found+' · '+rubText(matchedCents/100):found+' с долгом за товар';
+  const label=(query||auditUI.filtered())?'По поиску · '+found+' · '+rubText(matchedCents/100):found+' с долгом за товар';
   list.innerHTML='<p class="inv-muted" id="debtMatches">'+esc(label)+'</p>'+
     [...groups].sort((a,b)=>b[1].cents-a[1].cents||a[0].localeCompare(b[0],'ru')).map(([supplier,group])=>
       `<section class="purchase-debt-group">
@@ -5093,7 +5107,7 @@ function renderKassa(){
   const cardBal=cards.reduce((s,w)=>s+(parseFloat(w.balance)||0),0);
   const cardsExpanded=el.dataset.cardsExpanded==='1';
   const cardsList=cards.length?cards.map(w=>uxRow(w.name,rubText(w.balance||0))).join(''):'Нет карт';
-  el.innerHTML=`<div class="sc"><div class="sl">Общий баланс</div><div class="sv cg">${rubText(totalBal)}</div></div>
+  el.innerHTML=`<div class="sc"><div class="sl">Общий баланс</div>${'<span class="audit-accounts">'+wallets.length+' '+invPlural(wallets.length,'счёт','счёта','счетов')+'</span>'}<div class="sv cg">${rubText(totalBal)}</div></div>
     <div class="sc"><div class="sl">Наличные</div><div class="sv">${rubText(cashBal)}</div></div>
     <div class="sc">
       <button id="bankWalletToggle" type="button" aria-controls="bankWallets" aria-expanded="${cardsExpanded}" onclick="toggleCardsExpanded()">
@@ -6712,7 +6726,7 @@ function mobileDealTotals(list,expanded){
   const fields=S.ui.card.filter(totalEnabled);
   if(!fields.length)return '';
   const rows=fields.map(f=>'<div class="mcard-row"><span>'+esc(CARD_F[f.k].n)+'</span><b>'+clTotals(list,f.k)+'</b></div>').join('');
-  return '<details class="deal-mobile-totals"'+(expanded?' open':'')+'><summary>'+uiIcon('right')+' Итоги · '+list.length+' '+invPlural(list.length,'сделка','сделки','сделок')+'</summary><div class="values">'+rows+'</div></details>';
+  return '<details class="deal-mobile-totals"'+(expanded?' open':'')+'><summary>'+uiIcon('right')+' Итоги · '+list.length+' '+invPlural(list.length,'сделка','сделки','сделок')+(fields.some(f=>f.k==='bal')?'<b class="audit-total">'+clTotals(list,'bal')+'</b>':'')+'</summary><div class="values">'+rows+'</div></details>';
 }
 function clTableHtml(visible,list=visible){
   const keys=S.ui.cols.filter(x=>x.on&&CL_COLS[x.k]).map(x=>x.k);
@@ -7204,5 +7218,7 @@ function blurInside(el){const a=document.activeElement;if(a&&a!==document.body&&
 })();
 </script>
 
+<dialog id="listOptions" aria-labelledby="ddTitle"></dialog>
+<script src="./vendor/amana-ui/layout.js?v=1"></script>
 </body>
 </html>

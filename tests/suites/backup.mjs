@@ -17,7 +17,7 @@ export default async function(){
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'amana-bk-'));
   const {p,errs,ctx}=await device();await login(p);await autoConfirm(p);
   const B=await device();await login(B.p); // второе устройство: данные уже в его памяти
-  await p.evaluate(()=>goTo('security'));await wait(p,300);
+  await p.evaluate(()=>{goTo('security');field('page-security').querySelector('.security-links .perm-bk').click();});await wait(p,300);
   check('в настройках есть карточка «Резервная копия»',await p.isVisible('#bkCard #bkDl'));
   const before=await snap(p);await p.fill('#bkPw','');
   const adminHeaders={'Content-Type':'application/json',Authorization:await pbAdmin()};
@@ -75,7 +75,7 @@ export default async function(){
   check('текущие данные сохранены в отдельный файл (с изменениями после копии)',preJ.format==='amana-crm-backup'&&!preJ.collections.clients.c5&&preJ.collections.settings.pcounter.lastId===999);
   check('после сохранения кнопка «Восстановить» доступна',!(await p.isDisabled('#bkGo')));
   await Promise.all([p.waitForEvent('framenavigated',{timeout:180000}),p.click('#bkGo')]);
-  await ready(p);await p.evaluate(()=>goTo('security'));
+  await ready(p);await p.evaluate(()=>{goTo('security');field('page-security').querySelector('.security-links .perm-bk').click();});
   const after=await snap(p);
   check('после восстановления: столько же договоров, платежей, операций кассы, счетов, клиентов',JSON.stringify(after.n)===JSON.stringify(before.n),{before:before.n,after:after.n});
   check('удалённый договор вернулся, лишний клиент исчез',JSON.stringify(after.c5)===JSON.stringify(before.c5)&&!after.extra,{c5:!!after.c5,extra:after.extra});
@@ -121,7 +121,7 @@ export default async function(){
 
   // 7. Телефон: файл сохраняется по кнопке «Сохранить файл»; карточка не шире экрана
   const M=await device({mobile:true,vp:{width:390,height:844}});await login(M.p);
-  await M.p.evaluate(()=>goTo('security'));await wait(M.p,300);
+  await M.p.evaluate(()=>{goTo('security');field('page-security').querySelector('.security-links .perm-bk').click();});await wait(M.p,300);
   const ov=await M.p.evaluate(()=>{const r=document.getElementById('bkCard').getBoundingClientRect();return{w:r.width,right:r.right,vw:innerWidth,sw:document.documentElement.scrollWidth};});
   check('телефон: карточка копии помещается в экран',ov.right<=ov.vw+0.5&&ov.sw<=ov.vw,ov);
   await M.p.fill('#bkPw','backup-test-123');await M.p.fill('#bkPwAgain','backup-test-123');await M.p.click('#bkDl');await M.p.waitForSelector('#bkSt button:has-text("Сохранить файл")',{timeout:60000});

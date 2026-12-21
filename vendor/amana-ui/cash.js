@@ -22,7 +22,7 @@ function cashFilteredOperations(){
   if(!a||!b||a<=b)cashPeriod={from:a,to:b};
   const {from,to}=cashPeriod;
   const count=[wallet,type,from||to].filter(Boolean).length;
-  field('cashFiltersButton').textContent='Фильтры'+(count?' · '+count:'');
+  auditUI.filterCount('cashFiltersButton',count);
   const deals=q?new Map(S.clients.map(c=>[c.id,c])):null;
   return S.kassaOps.filter(o=>{
     if(wallet&&o.wallet!==wallet&&o.walletTo!==wallet||type&&type!==o.type)return false;

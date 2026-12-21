@@ -107,7 +107,7 @@ function walletShortcut(button,transfer){
   }
   const go=()=>{
     goTo('kassa');
-    const card=field('kRecon');card.open=true;
+    const card=field('kRecon');card.closest('.audit-check').open=true;card.open=true;
     const row=[...card.querySelectorAll('[data-wallet-check]')].find(x=>x.dataset.walletCheck===id);
     const inner=row?.closest('details');
     if(inner)inner.open=true;
