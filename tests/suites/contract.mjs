@@ -13,6 +13,7 @@ export default async function(){
   openContract('c0');
   return [S.persons.find(person=>person.id==='P0').phones[0],S.persons.find(person=>person.id==='P1').phones[0]];
  },waNumbers);
+ check('Подписи и график видны без раскрытия',await p.isVisible('#contractAddSignatures')&&await p.isVisible('#contractShowPaid')&&!await p.locator('details#contractOptions').count());
  const initial=await p.evaluate(()=>({name:document.getElementById('contractSellerName').value,phone:document.getElementById('contractSellerPhone').value,series:document.querySelectorAll('[data-field=passportSeries]').length,numbers:document.querySelectorAll('[data-field=passportNumber]').length,people:contractDraft.persons.length}));
  check('до заполнения настроек ФИО и телефон продавца пустые',initial.name===''&&initial.phone==='');
  check('у покупателя и поручителей серия и номер в отдельных полях',initial.series===initial.people&&initial.numbers===initial.people&&initial.people>1,initial);

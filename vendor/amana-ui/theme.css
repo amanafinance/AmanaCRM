@@ -178,10 +178,11 @@ body.light .ux-switch button[aria-pressed=true],body.light .deal-steps button[ar
 .deal-main,.deal-group,.deal-layout .fgp{min-width:0}
 .deal-group{padding:16px;background:var(--surface);border:1px solid var(--brd);border-radius:16px}
 .deal-group+.deal-group{margin-top:14px}
-.deal-layout h3,.deal-section summary{font-family:var(--fb);font-weight:700;font-size:var(--fs-lg);line-height:1.35;color:var(--text);margin:0 0 14px}
+.deal-layout h3,.deal-section summary,#contractOptions h3{font-family:var(--fb);font-weight:700;font-size:var(--fs-lg);line-height:1.35;color:var(--text);margin:0 0 14px}
 .deal-group .fg{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .deal-section summary{cursor:pointer;min-height:44px;padding-block:10px;font-size:var(--fs-md);margin:0;overflow-wrap:anywhere}
-.deal-section summary span{display:block;color:var(--t2);font-size:var(--fs-sm);font-weight:500;line-height:1.45;margin-top:3px}
+.deal-section summary span,#dealOptionsHint{display:block;color:var(--t2);font-size:var(--fs-sm);font-weight:500;line-height:1.45;margin-top:3px}
+#dealOptions>h3,#contractOptions>h3{display:block;margin:0;padding-block:10px;font-size:var(--fs-md)}
 #dealOptions{margin-top:14px;border-top:1px solid var(--brd)}
 #dealPlan{padding-block:8px}
 #dealPlan[open]{padding-bottom:16px}

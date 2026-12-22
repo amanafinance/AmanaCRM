@@ -1379,8 +1379,8 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 @media(max-width:768px){.settings-jump .btn{min-height:44px}.confirm-box:has(.audit-choice) .btn,.confirm-box:has(.pay-review) .btn{min-height:44px}}
 
 </style>
-<link href="./vendor/amana-ui/theme.css?v=3" rel="stylesheet">
-<link href="./vendor/amana-ui/design.css?v=2" rel="stylesheet">
+<link href="./vendor/amana-ui/theme.css?v=4" rel="stylesheet">
+<link href="./vendor/amana-ui/design.css?v=3" rel="stylesheet">
 
 </head>
 <body>
@@ -1597,11 +1597,11 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
   <div class="ux-hint" id="prepayDateHint">Когда получили деньги. Можно раньше даты договора.</div>
 </div><div class="fgp"><label class="lbl">Кол-во месяцев *</label><input class="inp" type="number" inputmode="numeric" min="1" max="120" step="1" id="f_months" value="3" oninput="monthsInput()" onchange="monthsInput(true)" autocomplete="off"/></div></div>
 <div class="ux-panel" id="dealTermsTotal"></div>
-<details id="dealOptions" class="deal-section">
-  <summary>День платежа и счёт <span id="dealOptionsHint"></span></summary>
+<section id="dealOptions" class="deal-section">
+  <h3>День платежа и счёт <span id="dealOptionsHint"></span></h3>
   <div class="fg">
 <div class="fgp"><label class="lbl">Число оплаты (1–31)</label><input class="inp" type="number" id="f_payDay" min="1" max="31" placeholder="Авто" oninput="schedAuto()" autocomplete="off"/></div><div class="fgp"><label class="lbl">Способ оплаты предоплаты</label><select class="inp sel" id="f_prepayPt"></select></div></div>
-</details>
+</section>
 <div id="dealPrepay" hidden></div>
 </section>
 <details class="deal-group deal-section" data-step="3" id="dealPlan">
@@ -1838,7 +1838,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <script src="./vendor/amana-ui/security.js?v=1"></script>
 <script src="./vendor/amana-ui/history.js?v=1"></script>
 <script src="./vendor/amana-ui/contract.js?v=1"></script>
-<script src="./vendor/amana-ui/deals.js?v=2"></script>
+<script src="./vendor/amana-ui/deals.js?v=3"></script>
 <script src="./vendor/amana-ui/payments.js?v=2"></script>
 <script src="./vendor/amana-ui/people.js?v=1"></script>
 <script src="./vendor/amana-ui/cash.js?v=2"></script>
@@ -5600,12 +5600,12 @@ function renderContractForm(){
     </section>
     ${fields}
     <div class="ux-feature ux-hint">Паспортные данные нужны для PDF. В карточку клиента они не запишутся.</div>
-    <details class="deal-section" id="contractOptions" ${d.optionsOpen?'open':''}>
-      <summary>Подписи и график</summary>
+    <section class="deal-section" id="contractOptions">
+      <h3>Подписи и график</h3>
       <p class="ux-hint">${goods?'Товар':'Услуга'}, суммы и график платежей берутся из сделки.</p>
     <label class="contract-sign-option"><input type="checkbox" id="contractAddSignatures" ${d.addSignatures?'checked':''}> Добавить строку для подписи</label>
     <label class="contract-sign-option"><input type="checkbox" id="contractShowPaid" ${d.showPaid?'checked':''}> Добавить столбец «Оплачено» в график</label>
-    </details>
+    </section>
     </fieldset>
     <p id="contractFileStatus" role="status" hidden></p>
     <div class="mft">
@@ -5625,7 +5625,6 @@ function renderContractForm(){
     participant[input.dataset.field]=input.value;
     contractPartyStatus(Number(input.dataset.person));
   }));
-  field('contractOptions').ontoggle=event=>{if(contractDraft===d)d.optionsOpen=event.currentTarget.open;};
   wrapDialogTitle(layer);enterDialog(layer);
   selectContractParty(d.selectedParty??0);
 }
@@ -7004,7 +7003,7 @@ function captureNewDeal() {
     guarantors:[...form.querySelectorAll('#guarRows .pick-in')].map(field => [field.value,field.dataset.key]),
     schedule:[...form.querySelectorAll('#schedBody tr')].map(row => [row.querySelector('.sz').value,row.querySelector('.dt').value]),
     manual:[...form.querySelectorAll('#schedBody tr')].map(r=>[r.querySelector('.sz').hasAttribute('data-manual'),r.querySelector('.dt').hasAttribute('data-manual')]),
-    step:dealEditor.step,options:field('dealOptions').open,plan:field('dealPlan').open,partnerPhone:_ppManual
+    step:dealEditor.step,plan:field('dealPlan').open,partnerPhone:_ppManual
   };
 }
 function restoreNewDeal(clientKey) {
@@ -7033,7 +7032,6 @@ function restoreNewDeal(clientKey) {
     if(row){row.querySelector('.sz').toggleAttribute('data-manual',sz);row.querySelector('.dt').toggleAttribute('data-manual',dt);}
   });
   dealEditor.step=draft.step;
-  field('dealOptions').open=draft.options;
   field('dealPlan').open=draft.plan;
   schedWarn();
   return true;

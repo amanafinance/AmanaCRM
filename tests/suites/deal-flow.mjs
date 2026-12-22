@@ -19,6 +19,14 @@ export default async function(){
   await next();
   check('Нет суммы — поле даты первого взноса скрыто',!await p.isVisible('#f_prepayDate'));
   await p.fill('#f_product',name);
+  await p.fill('#f_price','600000');
+  await p.fill('#f_prepay','100000');
+  await p.fill('#f_months','5');
+  await p.waitForFunction(()=>field('schedBody').rows.length===5&&schedSum()===500000);
+  check('Пять платежей по 100 000 без ложного предупреждения',/5 × 100\s000/.test(await p.innerText('#dealTermsTotal'))&&(await amount()).every(x=>x===100000));
+  await p.fill('#f_price','600000,01');
+  await p.waitForFunction(()=>schedSum()===500000.01);
+  check('Разница в одну копейку видна',/Суммы по месяцам различаются/.test(await p.innerText('#dealTermsTotal')));
   await p.fill('#f_price','132900');
   await p.fill('#f_cost','98000');
   await p.fill('#f_prepay','30000');
@@ -40,7 +48,8 @@ export default async function(){
   await dates.nth(1).fill(manual);
   await p.click('#dealBack');
   await p.fill('#f_price','133500');
-  await p.locator('#dealOptions summary').click();
+  await p.click('#dealOptions h3');
+  check('День платежа и счёт всегда доступны',await p.isVisible('#f_payDay')&&await p.isVisible('#f_prepayPt')&&!await p.locator('details#dealOptions').count());
   await p.fill('#f_payDay','8');
   await p.fill('#f_months','7');
   await next();
