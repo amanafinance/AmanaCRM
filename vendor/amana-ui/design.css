@@ -75,7 +75,8 @@ body.light{--audit-accent:#395810}
 #page-clients .deal-mobile-totals[open] .ui-icon{transform:rotate(-90deg)}
 #page-clients .audit-total{color:var(--audit-accent);margin-left:auto;text-align:right}
 #page-clients .audit-total+.ui-icon,#page-clients summary:has(.audit-total) .ui-icon{margin-left:0}
-#page-clients .deal-mobile-totals .values{padding:0 13px 10px;border:1px solid var(--brd);border-radius:14px;background:var(--surface)}
+#page-clients .deal-mobile-totals .values .mcard-row{padding-block:8px}
+#page-clients .deal-mobile-totals .values{padding:8px 13px;border:1px solid var(--brd);border-radius:14px;background:var(--surface)}
 #app #remContent .pay-mobile{padding:4px 14px 12px;border:1px solid var(--brd);margin:0 0 13px}
 #app #remContent .pay-mobile .mcard-top{margin:0;padding:7px 0 3px;min-height:44px}
 #app #remContent .pay-mobile .pay-date{font-size:13px;align-items:center}

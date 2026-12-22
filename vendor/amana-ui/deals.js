@@ -31,7 +31,6 @@ function startDeal(c,clientKey){
   phone.readOnly=false;
   _ppManual=phone.value=c?.partner==='Сторонний'?(c.partnerPhone||''):'';
   partPhoneSync();
-  field('dealOptions').open=false;
   field('dealPlan').open=false;
   field('schedBody').replaceChildren();
   calcSched(c);
@@ -329,9 +328,11 @@ function dealSummary(){
     '<progress aria-label="Сумма графика от остатка" value="'+(target>0?Math.max(0,Math.min(sum,target)):0)+'" max="'+Math.max(target,1)+'"></progress>';
   const terms=field('dealTermsTotal');terms.hidden=!price;
   if(price){
-    const same=ready&&[...rows].every(row=>row.querySelector('.sz').value===first.querySelector('.sz').value);
+    const cents=row=>Math.round(parseNum(row.querySelector('.sz').value)*100);
+    const monthly=first?cents(first):0;
+    const same=ready&&!!first&&[...rows].every(row=>cents(row)===monthly);
     terms.innerHTML=uxRow('Остаток после взноса',balance,'cg')+
-      '<div class="ux-hint">'+(same?count+' × '+rubText(parseNum(first.querySelector('.sz').value)):ready?'Суммы по месяцам различаются. Сверьте график.':_schedT?'Обновляем график…':'Проверьте сумму графика.')+'</div>';
+      '<div class="ux-hint">'+(same?count+' × '+rubText(monthly/100):ready?'Суммы по месяцам различаются. Сверьте график.':_schedT?'Обновляем график…':'Проверьте сумму графика.')+'</div>';
   }
   record.hidden=!(review?.old||review?.changed);
   if(!record.hidden){
