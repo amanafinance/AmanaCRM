@@ -338,13 +338,55 @@ function investmentReview(type,amount,limits,date,description,participant){
 }
 
 // Закрытие фиксирует начисления, но само по себе не является выплатой.
+function autoExpired(t){
+  const day=d=>new Date(d.getTime()+10800000).toISOString().slice(0,10);
+  return t.termEnd&&day(t.termEnd)<=day(new Date());
+}
+function autoControls(founder,t,inactive,M){
+  const sum=t?M.ops.reduce((n,o)=>n+(o.type==='reinvest'&&o.depId===t.id?o._a:0),0):0;
+  const row=(label,key,id)=>{
+    const attrs=t?'data-dep="'+esc(t.id)+'" data-key="'+key+'" onchange="setAutoReinvest(this)"':'id="'+id+'"';
+    return '<label class="ar-toggle">'+label+'<input type="checkbox" role="switch" '+attrs+
+      (t?.op[key]?' checked':'')+(inactive||!can('inv_ops')?' disabled':'')+'></label>';
+  };
+  return '<div class="ar-block">'+(sum?uxRow('Реинвестировано',invMoney(sum),'cg'):'')+
+    (inactive?'<div class="ux-hint">Автоматический реинвест остановлен</div>':
+    (founder?'<b>Автоматический реинвест</b>':'')+
+    row(founder?'Со своего капитала':'Автоматический реинвест','autoOwn','ioAutoOwn')+
+    (founder?row('От прибыли компании','autoCompany','ioAutoCompany'):'')+
+    (!t?'<div class="ux-hint">При закрытии месяца вся выбранная прибыль добавится к этому вкладу.</div>':''))+'</div>';
+}
+async function setAutoReinvest(input){
+  const {dep,key}=input.dataset,on=input.checked,t=invModel().tranches[dep];
+  if(!t||!can('inv_ops')||_saving||autoExpired(t)){input.checked=!on;return;}
+  input.disabled=true;_saving=true;
+  try{
+    const {db,doc,updateDoc}=window.DB;
+    await updateDoc(doc(db,'invOps',dep),{[key]:on});
+    toast(on?'Автоматический реинвест включён':'Автоматический реинвест выключен','tok');
+    await logA('Инвесторы: автоматический реинвест',t.op.invName+' · '+fmtD(t.date)+' · '+
+      (key==='autoCompany'?'от компании':'со своего капитала')+' · '+(on?'включён':'выключен'));
+  }catch(e){input.checked=!on;toast(e.message,'ter');}
+  finally{input.disabled=false;_saving=false;}
+}
+function autoPreview(M,d){
+  const plan=AmanaModel.reinvestPlan(M,d);
+  if(!plan.length)return '';
+  const sum=key=>invMoney(plan.reduce((n,x)=>n+x[key],0));
+  return '<div class="audit-choice">'+uxRow('В реинвест',sum('amount'),'cg')+uxRow('К выплате',sum('payable'))+
+    plan.map(x=>{
+      const t=M.tranches[x.depId];
+      return '<div class="ux-panel"><b>'+esc(S.inv.find(i=>i.id===t.invId).name)+' · '+fmtD(t.date)+' · '+invMoney(t.amount)+'</b>'+
+        uxRow('В реинвест',invMoney(x.amount),'cg')+uxRow('К выплате',invMoney(x.payable))+'</div>';
+    }).join('')+'<div class="ux-hint">Реинвест увеличит капитал в момент закрытия месяца. Ранее распределённая прибыль не изменится.</div></div>';
+}
 function monthSignature(d){
-  return JSON.stringify([d.gross,d.exp,d.net,d.unalloc,d.poolCap,d.rows]);
+  return JSON.stringify([d.gross,d.exp,d.net,d.unalloc,d.poolCap,d.rows,AmanaModel.reinvestPlan(invModel(),d)]);
 }
 function monthBlockers(M,mk){
   const closed=M.closed[mk];if(!closed)return [];
   const at=invD(closed.closedAt)||new Date(0);
-  return M.ops.filter(o=>['payout','reinvest'].includes(o.type)&&(invD(o.createdAt)||o._d)>at)
+  return M.ops.filter(o=>['payout','reinvest'].includes(o.type)&&!(o.auto&&o.month===mk)&&(invD(o.createdAt)||o._d)>at)
     .sort((a,b)=>(invD(a.createdAt)||a._d)-(invD(b.createdAt)||b._d));
 }
 function monthBarrier(M,mk){
@@ -393,7 +435,7 @@ function confirmInvClose(mk){
   const total=invR(d.rows.reduce((a,r)=>a+r.total,0));
   const summary=uxRow('К начислению',invMoney(total))+
     (d.unalloc?uxRow('Не распределено',invMoney(d.unalloc),'cy'):'')+
-    '<div class="ux-hint">Суммы по вкладам будут зафиксированы. Положительные начисления попадут в прибыль к выплате, убытки уменьшат капитал. Остатки в кассе не изменятся.</div>';
+    autoPreview(M,d)+'<div class="ux-hint">Убытки уменьшат капитал. Остатки в кассе не изменятся.</div>';
   showConfirm('Закрыть '+mkLabel(mk).toLowerCase()+'?',summary,()=>invCloseMonth(mk,version),{label:'Закрыть месяц'});
 }
 
