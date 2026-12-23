@@ -133,13 +133,31 @@ function validate(ctx) {
     if(total>cents(d.data.cost))bad('Закупка больше себестоимости');
   }
   if(changed.some(s=>['investors','invOps','invMonths'].includes(s.c))){
-    if(changed.some(s=>s.c==='invMonths')&&changed.some(s=>s.c!=='invMonths'&&(s.c!=='invOps'||!['profit','loss'].includes((s.exists?s.data:s.orig).type))))bad('Закрытие и отмена месяца выполняются отдельной операцией');
+    const closing=changed.filter(s=>s.c==='invMonths');
+    const linked=o=>o.type==='reinvest'&&o.auto===true&&!!o.month;
+    if(closing.length>1)bad('Закрывайте по одному месяцу');
+    if(closing.length&&changed.some(s=>{
+      if(s.c==='invMonths')return false;
+      const o=s.exists?s.data:s.orig;
+      return s.c!=='invOps'||s.exists!==closing[0].exists||s.existed===s.exists||o.month!==closing[0].id||
+        (!['profit','loss'].includes(o.type)&&!linked(o));
+    }))bad('Закрытие и отмена месяца выполняются отдельной операцией');
     const data={};for(const c of ['clients','payments','kassaOps','investors','invOps','invMonths','wallets'])data[c]=rows(c);
     const model=require(`${__hooks}/amana_model.js`),before={...data,invOps:rows('invOps',true),invMonths:rows('invMonths',true)};
     const previous=model.build(before),next=model.build(data);
     for(const s of changed.filter(s=>s.c==='investors'&&s.exists&&s.data.archived&&(!s.existed||!s.orig.archived))){const b=next.bal[s.id]||{};if(cents(b.capital)||cents(b.payable))bad('Участника можно архивировать только с нулевым капиталом и прибылью к выплате');}
     for(const s of changed.filter(s=>s.c==='invOps')){
       const d=s.exists?s.data:s.orig;
+      if(s.exists){
+        for(const key of ['autoOwn','autoCompany']){
+          if(d[key]!==undefined&&(typeof d[key]!=='boolean'||!(d.type==='deposit'||(d.type==='reinvest'&&!d.depId))))bad('Проверьте настройку вклада');
+        }
+        if(d.autoCompany&&data.investors.find(i=>i.id===d.invId)?.role!=='founder')bad('Прибыль компании доступна только учредителю');
+      }
+      if(d.type==='reinvest'&&(d.month||d.auto||linked(s.orig||{}))){
+        if(!linked(d)||!closing.length||!d.depId||d.wallet||d.kassaOpId)bad('Автоматический реинвест связан с закрытием месяца');
+        if(s.exists&&(Date.parse(d.date?.$date)!==now||Date.parse(d.createdAt?.$date)!==now))bad('Нужна дата закрытия месяца');
+      }
       if(s.exists&&!data.investors.some(i=>i.id===d.invId))bad('Участник операции не найден');
       if(s.exists&&d.depId){const t=next.tranches[d.depId];if(!t||t.invId!==d.invId||t.date>new Date(d.date&&d.date.$date))bad('Вклад операции не найден или принадлежит другому участнику');}
       if(!s.existed&&['withdraw','payout','reinvest'].includes(d.type)&&!Object.values(next.tranches).some(t=>t.invId===d.invId&&t.id!==s.id&&t.date<=new Date(d.date&&d.date.$date)))bad('У участника нет действующего вклада');
@@ -170,11 +188,15 @@ function validate(ctx) {
         for(const k of ['gross','exp','net','unalloc','poolCap'])if(cents(s.data[k])!==cents(computed[k]))bad('Расчёт месяца изменился — обновите страницу');
         const ops=changed.filter(x=>x.c==='invOps'&&x.exists&&x.data.month===s.id);
         const expectedOps=computed.rows.flatMap(r=>(r.deps||[]).filter(d=>d.total).map(d=>({invId:r.invId,depId:d.depId,type:d.total>0?'profit':'loss',amount:Math.abs(d.total)})));
-        if(ops.length!==expectedOps.length||expectedOps.some(o=>!ops.some(x=>x.data.invId===o.invId&&x.data.depId===o.depId&&x.data.type===o.type&&cents(x.data.amount)===cents(o.amount))))bad('Начисления не совпадают с расчётом сервера');
-        s.data={...computed,month:s.id,closedAt:{$date:new Date(now).toISOString()}};delete s.data.live;
+        const plan=model.reinvestPlan(previous,computed,new Date(now));
+        for(const item of plan)if(item.amount>0)expectedOps.push({invId:item.invId,depId:item.depId,type:'reinvest',amount:item.amount});
+        if(ops.some(x=>x.data.auto!==true))bad('Начисления месяца должны быть автоматическими');
+        if(ops.length!==expectedOps.length||expectedOps.some(o=>!ops.some(x=>x.data.invId===o.invId&&x.data.depId===o.depId&&x.data.type===o.type&&cents(x.data.amount)===cents(o.amount))))bad('Начисления не совпадают с расчётом сервера. Обновите страницу и проверьте реинвест.');
+        s.data={...computed,reinvestPlan:plan,month:s.id,closedAt:{$date:new Date(now).toISOString()}};delete s.data.live;
       }else{
         if(s.id!==closed)bad('Отменить можно только последнее закрытие');
-        if(data.invOps.some(o=>o.month===s.id&&['profit','loss'].includes(o.type)))bad('Отмена закрытия должна отменять все начисления месяца');
+        if(before.invOps.some(o=>['payout','reinvest'].includes(o.type)&&!linked(o)&&Date.parse(o.createdAt?.$date||o.date?.$date)>Date.parse(s.orig.closedAt?.$date)))bad('После закрытия есть выплаты или ручной реинвест');
+        if(data.invOps.some(o=>o.month===s.id&&(['profit','loss'].includes(o.type)||linked(o))))bad('Отмена закрытия должна отменять все начисления месяца');
       }
     }
   }

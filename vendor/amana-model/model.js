@@ -47,7 +47,9 @@ function installments(c,cp,t,parseD,R2){
 function engine(input){
 const S={...input,inv:input.inv||input.investors||[],clients:input.clients||[],payments:input.payments||[],kassaOps:input.kassaOps||[],invOps:input.invOps||[],invMonths:input.invMonths||[],wallets:input.wallets||[]};
 const invD=x=>{if(!x)return null;if(x instanceof Date)return x;if(x.$date)return new Date(x.$date);if(x.toDate)return x.toDate();const d=new Date(x);return isNaN(d)?null:d;};
-const dTs=invD,invR=n=>Math.round((n+Number.EPSILON)*100)/100;
+// Устраняем погрешность сложения на границе половины копейки
+// перед округлением в браузере и PocketBase.
+const dTs=invD,invR=n=>Math.round(Math.round(n*1e8)/1e6)/100;
 const biz=d=>new Date(d.getTime()+10800000);
 const parseD=v=>{if(!v)return null;const m=String(v).match(/^(\d\d)\.(\d\d)\.(\d{4})$/);return m?new Date(Date.UTC(+m[3],+m[2]-1,+m[1])-10800000):new Date(v);};
 const monthKey=d=>{const x=biz(d);return x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0');};
@@ -225,12 +227,32 @@ function invComputeMonth(M,mk){
   }).filter(r=>r.gross||r.exp||r.total||r.capEnd>0);
   const want=invR(gross-exp-unalloc),got=invR(list.reduce((s,r)=>s+r.total,0)),diff=invR(want-got);
   if(diff&&Math.abs(diff)<1){const f=list.filter(r=>r.role==='founder').sort((a,b)=>b.capEnd-a.capEnd)[0];if(f&&f.deps.length){const fd=f.deps.slice().sort((a,b)=>b.capEnd-a.capEnd)[0];fd.total=invR(fd.total+diff);fd.fromComp=invR(fd.fromComp+diff);f.total=invR(f.total+diff);f.fromComp=invR(f.fromComp+diff);}}
+  for(const r of list){
+    r.toInv=invR(r.deps.reduce((s,x)=>s+x.toInv,0));
+    r.fromComp=invR(r.deps.reduce((s,x)=>s+x.fromComp,0));
+  }
   const net=invR(gross-exp);
   const res={mk,gross:invR(gross),exp:invR(exp),net,unalloc:invR(unalloc),noFounder,rows:list,count:evs.length,live:true,poolCap:invR(totEnd),poolRent:totEnd>0?net/totEnd:null};
   M._mc[mk]=res;return res;
 }
 return {build:invModelCalc,month:invComputeMonth};
 }
-const api={installments,build(input){const M=engine(input).build();M._source=input;return M;},month(M,mk){return engine(M._source).month(M,mk);}};
+// Только прибыль текущего закрытия. Убыток по одному из источников
+// учредителя уменьшает доступный итог до разделения на выплату и вклад.
+function reinvestPlan(M,d,at=new Date()){
+  const day=date=>new Date(date.getTime()+10800000).toISOString().slice(0,10);
+  const items=[];
+  for(const r of d.rows)for(const x of r.deps||[]){
+    const t=M.tranches[x.depId],total=Math.round(x.total*100);
+    if(!t||total<=0)continue;
+    const active=M.tcapNow[t.id]>0.004&&(!t.termEnd||day(t.termEnd)>day(at));
+    const own=t.op.autoOwn===true?Math.round(x.toInv*100):0;
+    const company=r.role==='founder'&&t.op.autoCompany===true?Math.round(x.fromComp*100):0;
+    const value=active?Math.max(0,Math.min(total,own+company)):0;
+    items.push({invId:r.invId,depId:t.id,amount:value/100,payable:(total-value)/100});
+  }
+  return items;
+}
+const api={reinvestPlan,installments,build(input){const M=engine(input).build();M._source=input;return M;},month(M,mk){return engine(M._source).month(M,mk);}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AmanaModel=api;
 })(typeof window!=='undefined'?window:this);

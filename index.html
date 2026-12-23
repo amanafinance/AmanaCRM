@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Amana CRM"/>
 <meta name="theme-color" content="#060a07"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet"/>
-<script src="./vendor/amana-model/model.js?v=2"></script>
+<script src="./vendor/amana-model/model.js?v=3"></script>
 <script type="module">
 // CRM работает только со своим сервером. Старый публичный адрес ведёт на основной сайт.
 const v=encodeURIComponent(typeof CRM_VERSION==='string'?CRM_VERSION:'');
@@ -1378,6 +1378,13 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 #page-settings .card{scroll-margin-top:12px}
 @media(max-width:768px){.settings-jump .btn{min-height:44px}.confirm-box:has(.audit-choice) .btn,.confirm-box:has(.pay-review) .btn{min-height:44px}}
 
+.ar-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;color:var(--text);font-weight:700;cursor:pointer}
+.ar-toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;display:block;flex:0 0 46px;width:46px;height:26px;margin:0;padding:3px;background:#627269;border:0;border-radius:20px;cursor:pointer}
+.ar-toggle input:before{content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
+.ar-toggle input:checked{background:var(--green)}
+.ar-toggle input:checked:before{transform:translateX(20px);background:var(--bg)}
+.ar-toggle input:disabled{opacity:.65}
+.ar-block{padding:10px 12px;margin-bottom:12px;background:var(--bg3);border-radius:12px}
 </style>
 <link href="./vendor/amana-ui/theme.css?v=4" rel="stylesheet">
 <link href="./vendor/amana-ui/design.css?v=3" rel="stylesheet">
@@ -1799,6 +1806,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="inv-sw" id="ioTermSw" data-mode="none"><button type="button" data-k="none" class="on" onclick="invTermMode('io','none')">Без срока</button><button type="button" data-k="term" onclick="invTermMode('io','term')">Со сроком</button></div>
 <div class="fgp" id="ioEndRow" style="display:none;margin-top:8px"><label class="lbl">Дата окончания</label><input class="inp" type="date" id="ioEnd" onchange="invOpHint()"/></div>
 <div class="inv-muted" id="ioTermsHint" style="line-height:1.5;margin-top:10px"></div></div></div>
+<div id="ioAuto"></div>
 <div class="fgp" style="margin-bottom:10px"><label class="lbl">Комментарий</label><input class="inp" type="text" id="ioDesc" autocomplete="off"/></div>
 <div class="mft"><button class="btn bgh" onclick="requestDialogClose('mInvOp')">Отмена</button><button class="btn bg" id="ioBtn" onclick="saveInvOp()"></button></div>
 </div></div>
@@ -1830,7 +1838,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="fdOverlay"><div class="fdo-title" id="fdo_title"></div><div id="fdo_body"></div><div class="fdo-btns"><button class="fdo-reset" id="fdo_reset">Сбросить</button><button class="fdo-apply" id="fdo_apply">Применить</button></div></div>
 <div id="confirmLayer"></div>
 
-<script src="./vendor/amana-ui/investors.js?v=3"></script>
+<script src="./vendor/amana-ui/investors.js?v=4"></script>
 <script src="./vendor/amana-ui/reports.js?v=2"></script>
 <script src="./vendor/amana-ui/common.js?v=1"></script>
 <script src="./vendor/amana-ui/lists.js?v=2"></script>
@@ -1960,7 +1968,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='21.12.2026 · формы и показатели';
+const CRM_VERSION='23.12.2026 · автоматический реинвест';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -5937,7 +5945,7 @@ function invPlural(n,a,b,c){const m10=n%10,m100=n%100;if(m10===1&&m100!==11)retu
 function invOpsRows(M,invId,ops){
   let rows='',cards='';
   ops.forEach(o=>{
-    const m=INV_OP[o.type]||{name:o.type,sign:1,cls:'',badge:'brp'};
+    const m=o.auto&&o.type==='reinvest'?{...INV_OP.reinvest,name:'Автоматический реинвест'}:INV_OP[o.type]||{name:o.type,sign:1,cls:'',badge:'brp'};
     const i=S.inv.find(x=>x.id===o.invId);const nm=i?i.name:(o.invName||'—');
     const closedOp=!!M.closed[monthKey(o._d)];
     const canDel=!o.auto&&!closedOp;
@@ -5974,14 +5982,14 @@ let _imMk=null;
 function invReopenMonth(mk){
   const M=invModel(),c=M.closed[mk];if(!c||mk!==M.lastClosed){toast('Отменить можно только последнее закрытие','ter');return;}
   if(monthBlockers(M,mk).length){toast('После закрытия были выплаты или повторные вложения. Посмотрите связанные операции.','ter');return;}
-  showConfirm('Отменить закрытие?',mkLabel(mk)+': начисления участникам за этот месяц будут удалены, месяц снова станет открытым.',async()=>{
+  showConfirm('Отменить закрытие?',mkLabel(mk)+': начисления и автоматический реинвест за этот месяц будут отменены, месяц снова станет открытым.',async()=>{
     try{
       const live=invModel();
       if(live.lastClosed!==mk||monthBlockers(live,mk).length||invD(live.closed[mk]?.closedAt)?.getTime()!==invD(c.closedAt)?.getTime()){
         openInvMonth(mk,true);toast('Сведения изменились. Проверьте месяц ещё раз.','ter');return;
       }
       const{db,doc,writeBatch}=window.DB;const bt=writeBatch(db);
-      S.invOps.filter(o=>o.auto&&o.month===mk&&(o.type==='profit'||o.type==='loss')).forEach(o=>bt.delete(doc(db,'invOps',o.id)));
+      S.invOps.filter(o=>o.auto&&o.month===mk&&['profit','loss','reinvest'].includes(o.type)).forEach(o=>bt.delete(doc(db,'invOps',o.id)));
       bt.delete(doc(db,'invMonths',mk));await bt.commit();
       await logA('Инвесторы: отмена закрытия',mkLabel(mk));
       closeM('mInvMonth');toast('Закрытие отменено','tok');
@@ -6257,6 +6265,16 @@ async function invCloseMonth(mk,version){
       if(!x.total)return;
       more.push([doc(collection(db,'invOps')),{invId:r.invId,invName:r.name,depId:x.depId,type:x.total>0?'profit':'loss',amount:Math.abs(x.total),month:mk,date:end,dateStr:fmtD(end),auto:true,desc:'Итог за '+mkLabel(mk).toLowerCase(),createdAt:new Date()}]);
     });});
+    for(const item of AmanaModel.reinvestPlan(M,d)){
+      if(!item.amount)continue;
+      const t=M.tranches[item.depId],cap=M.tcapNow[t.id];
+      more.push([doc(collection(db,'invOps')),{
+        invId:item.invId,invName:S.inv.find(i=>i.id===item.invId).name,depId:t.id,
+        type:'reinvest',auto:true,month:mk,amount:item.amount,
+        date:window.DB.serverTimestamp(),createdAt:window.DB.serverTimestamp(),
+        desc:mkLabel(mk)+' · Капитал '+invMoney(cap)+' → '+invMoney(cap+item.amount)
+      }]);
+    }
     // месяц и начисления пишутся вместе и только если месяц ещё никто не закрыл (например, с другого устройства)
     await createOnce(doc(db,'invMonths',mk),{month:mk,closedAt:new Date(),gross:d.gross,exp:d.exp,net:d.net,unalloc:d.unalloc,noFounder:!!d.noFounder,poolCap:d.poolCap,rows:d.rows},more);
     await logA('Инвесторы: закрытие месяца',mkLabel(mk)+' — чистая прибыль '+invMoney(d.net));
@@ -6288,6 +6306,7 @@ function openInvOp(type,invId){
   document.getElementById('ioTitle').textContent=meta.title;
   document.getElementById('ioWho').innerHTML=invEsc(i.name)+' '+invRoleBadge(i);
   document.getElementById('ioAmt').value='';document.getElementById('ioDesc').value='';
+  field('ioAuto').innerHTML=meta.terms?autoControls(isF):'';
   field('ioBtn').textContent=({withdraw:'Проверить вывод',payout:'Проверить выплату',reinvest:'Проверить вложение'})[type]||meta.btn;
   document.getElementById('ioWalletRow').style.display=meta.wallet?'flex':'none';
   document.getElementById('ioWalletLbl').textContent=meta.walletLbl||'Счёт';
@@ -6355,6 +6374,10 @@ async function saveInvOp(verified){
     if(M.closed[monthKey(d)]||(M.lastClosed&&monthKey(d)<M.lastClosed)){toast(mkLabel(monthKey(d))+' уже закрыт — выберите дату позже','ter');return;}
   }
   const extra={};
+  if(meta.terms){
+    extra.autoOwn=field('ioAutoOwn').checked;
+    if(isF)extra.autoCompany=field('ioAutoCompany').checked;
+  }
   if(meta.terms&&!isF){
     const pct=parseFloat(String(document.getElementById('ioPct').value).replace(',','.'));
     if(isNaN(pct)||pct<0||pct>100){markFieldError('ioPct','Укажите долю от 0 до 100%.');return;}
@@ -6494,7 +6517,8 @@ function invDepsHtml(M,i){
     // даты — одной строкой, «осталось N дн.» — отдельной: так строка не рвётся посередине
     const termTxt='<span class="nw">с '+fmtD(t.date)+'</span>'+(t.termEnd?' '+invTermCell(M,t):' · <span class="nw">без срока</span>');
     return'<div class="inv-dep'+(gone?' gone':'')+'"><div class="inv-dep-l"><div class="inv-dep-t"><span class="nw">'+fmt(t.amount)+' ₽'+(isF?'':' · '+t.pct+'%')+'</span>'+status+'</div><div class="inv-dep-s">'+termTxt+'</div><div class="inv-dep-s">в пуле '+fmt(cap)+' ₽'+(pay>0.004?' · <span class="cy">к выплате '+fmt(pay)+' ₽</span>':'')+'</div></div>'+
-      '<div class="inv-dep-r"><div class="inv-dep-e '+(e<0?'cr':'cg')+'">'+invMoney(e,true)+'</div><div class="inv-dep-s">'+(avg!==null?invRentFmt(avg)+' в мес.':'нет закрытых мес.')+'</div></div>'+edit+'</div>';
+      '<div class="inv-dep-r"><div class="inv-dep-e '+(e<0?'cr':'cg')+'">'+invMoney(e,true)+'</div><div class="inv-dep-s">'+(avg!==null?invRentFmt(avg)+' в мес.':'нет закрытых мес.')+'</div></div>'+edit+'</div>'+
+      autoControls(isF,t,gone||autoExpired(t),M);
   }).join('');
   return'<div class="card" style="margin-bottom:14px;padding-bottom:6px"><div class="ct">Вклады</div>'+rows+'</div>';
 }
