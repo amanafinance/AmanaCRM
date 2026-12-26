@@ -5886,7 +5886,7 @@ document.querySelectorAll('.mover').forEach(m=>m.addEventListener('click',e=>{if
 //  • Вывод капитала и выплата — только если деньги есть в кошельке.
 // Коллекции: investors, invOps, invMonths
 // =====================================================================
-S.inv=[];S.invOps=[];S.invMonths=[];S.invTab='list';S.invOpsTab='all';S.curInv=null;S.invShowArch=false;
+S.inv=[];S.invOps=[];S.invMonths=[];S.invTab='list';S.invOpsTab='all';S.curInv=null;S.invFilter='all';
 
 kTypeMeta.inv_in={name:'Вклад в пул',dir:'in',group:'invest',color:'bd',auto:true};
 kTypeMeta.inv_out={name:'Возврат капитала',dir:'out',group:'invest',color:'by2',auto:true};
@@ -6131,7 +6131,7 @@ function renderInvestors(){
   const M=invModel();
   const active=S.inv.filter(i=>!i.archived);
   const payable=invR(S.inv.reduce((s,i)=>s+Math.max(0,M.bal[i.id].payable),0));
-  document.getElementById('invCount').textContent=active.length?active.length+' '+invPlural(active.length,'участник','участника','участников'):'Общий пул капитала';
+  document.getElementById('invCount').textContent=S.inv.length?S.inv.length+' '+invPlural(S.inv.length,'участник','участника','участников'):'Общий пул капитала';
   field('invStats').innerHTML=S.invTab==='list'?investorOverview(M,payable):'';
   let al='';
   if(active.length&&!active.some(i=>i.role==='founder'))al+='<div class="inv-alert"><span>Нет учредителя. Доле компании в прибыли инвесторов некуда начисляться.</span><button class="btn bgh bsm" onclick="openInvForm(null,\'founder\')">Добавить учредителя</button></div>';
@@ -6148,21 +6148,50 @@ function renderInvestors(){
   if(S.invTab==='months')field('invCount').textContent='Итоги и распределение по месяцам';
   if(S.invTab==='months')el.innerHTML=invMonthsHtml(M);
   else if(S.invTab==='ops')renderWithInvLog(el,invOpsHtml(M,null));
-  else el.innerHTML=invListHtml(M);
+  else {
+    const strip=field('invFilters'),offset=strip?.scrollLeft||0;
+    const focused=strip?.contains(document.activeElement);
+    el.innerHTML=invListHtml(M);
+    const filters=field('invFilters');
+    if(filters){
+      filters.scrollLeft=offset;
+      if(focused)filters.querySelector('.on')?.focus({preventScroll:true});
+    }
+  }
   bindPeriodStrip(el);
 }
 function invListHtml(M){
   if(!S.inv.length)return'<div class="card"><div class="inv-empty">Участников пока нет.<br>Добавьте учредителя и инвесторов, затем внесите их вклады — с первого вклада начнётся учёт пула.<br><button class="btn bg" onclick="openInvForm(null,\'founder\')">+ Добавить учредителя</button></div></div>';
   const cur=invComputeMonth(M,M.curMk);const curBy={};cur.rows.forEach(r=>curBy[r.invId]=r);
   const rm=M.lastClosed;const rmData=rm?invMonthData(M,rm):null;const rentBy={};if(rmData)rmData.rows.forEach(r=>rentBy[r.invId]=invRowRent(r));
-  const arch=S.inv.filter(i=>i.archived);
-  const list=S.inv.filter(i=>S.invShowArch?i.archived:!i.archived).sort((a,b)=>(a.role==='founder'?0:1)-(b.role==='founder'?0:1)||M.bal[b.id].capital-M.bal[a.id].capital);
+  // Активность определяется отдельно по каждому вкладу, независимо от срока договора.
+  const invested=new Set(),working=new Set(),waiting=new Set();
+  for(const t of Object.values(M.tranches)){
+    invested.add(t.invId);
+    if(M.tcapNow[t.id]>0)working.add(t.invId);
+    else if(M.tpay[t.id]||AmanaModel.settlement(M,t.id).pending)waiting.add(t.invId);
+  }
+  const groups={
+    all:S.inv,
+    active:S.inv.filter(i=>working.has(i.id)),
+    done:S.inv.filter(i=>invested.has(i.id)&&!working.has(i.id)&&!waiting.has(i.id)),
+    pending:S.inv.filter(i=>waiting.has(i.id)&&!working.has(i.id)),
+    archive:S.inv.filter(i=>i.archived)
+  };
+  const labels={all:'Все',active:'Активные',done:'Завершённые',pending:'Ждут расчёта',archive:'Архив'};
+  const keys=Object.keys(labels).filter(k=>groups[k].length||k==='active'||k==='done');
+  if(!keys.includes(S.invFilter))S.invFilter='all';
+  const filters='<div class="ftabs" id="invFilters" role="group" aria-label="Участники по состоянию вкладов">'+keys.map(k=>
+    `<button type="button" class="ft${S.invFilter===k?' on':''}" aria-pressed="${S.invFilter===k}" data-filter="${k}" onclick="S.invFilter=this.dataset.filter;renderInvestors()">${labels[k]} (${groups[k].length})</button>`
+  ).join('')+'</div>';
+  const list=groups[S.invFilter].slice().sort((a,b)=>(a.role==='founder'?0:1)-(b.role==='founder'?0:1)||M.bal[b.id].capital-M.bal[a.id].capital);
   let rows='',cards='',sCap=0,sMon=0,sPay=0;
   list.forEach(i=>{
     const b=M.bal[i.id],share=M.poolCap>0?Math.max(0,b.capital)/M.poolCap:0,mon=curBy[i.id]?curBy[i.id].total:0;
     sCap+=b.capital;sMon+=mon;sPay+=b.payable;
     const tt=invTrTerms(M,i.id);
-    const wait='';
+    const wait=(i.archived?'<span class="badge by2">Архив</span>':'')+
+      (waiting.has(i.id)&&!working.has(i.id)?'<span class="badge bo">Ждёт расчёта</span>':'');
     const rent=rm?invRentFmt(rentBy[i.id]):'—';
     rows+='<tr class="crow" onclick="if(!event.target.closest(&quot;a&quot;))openInv(\''+i.id+'\')"><td><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+investorLink(i.id,i.name)+invRoleBadge(i)+wait+'</div>'+(i.phone?'<div class="inv-muted" style="margin-top:2px">'+invEsc(fmtPhone(i.phone))+'</div>':'')+'</td><td>'+invTermsShort(M,i)+'</td><td class="num"><span class="amt">'+fmt(b.capital)+' ₽</span></td><td class="num" style="min-width:110px">'+invPctFmt(share)+'<div class="inv-bar"><i style="width:'+(share*100).toFixed(2)+'%"></i></div></td><td class="num"><span class="amt '+(mon<0?'cr':'')+'">'+invMoney(mon,true)+'</span></td><td class="num">'+rent+'</td><td class="num"><span class="amt cy">'+fmt(b.payable)+' ₽</span></td></tr>';
     cards+='<div class="mcard ux-open" role="link" tabindex="0" onclick="openInv(\''+i.id+'\')"><div class="mcard-top"><div class="mcard-name">'+invEsc(i.name)+' '+invRoleBadge(i)+wait+'</div><div class="mcard-id">'+invTermsShort(M,i)+'</div></div>'+
@@ -6173,12 +6202,11 @@ function invListHtml(M){
       '<div class="mcard-row"><span class="mcard-label">Заработано всего</span><span class="mcard-val '+(b.earned<0?'cr':'cg')+'">'+invMoney(b.earned)+'</span></div>'+
       '<div class="mcard-row"><span class="mcard-label">К выплате</span><span class="mcard-val cy">'+fmt(b.payable)+' ₽</span></div></div>';
   });
-  const archLink=arch.length?'<div style="margin-top:10px"><button class="ft'+(S.invShowArch?' on':'')+'" onclick="S.invShowArch=!S.invShowArch;renderInvestors()">'+(S.invShowArch?uiIcon('left')+' Активные':'Архив ('+arch.length+')')+'</button></div>':'';
-  if(!list.length)return'<div class="card"><div class="inv-empty">В архиве пусто.</div></div>'+archLink;
-  return'<div class="card inv-desk" style="padding:0;overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th class="plain">Участник</th><th class="plain">Условия, инв./комп.</th><th class="plain num">Капитал</th><th class="plain num">Доля пула</th><th class="plain num">'+mkLabel(M.curMk)+'</th><th class="plain num">Рент. '+(rm?mkLabel(rm).split(' ')[0].toLowerCase():'')+'</th><th class="plain num">К выплате</th></tr></thead><tbody>'+rows+
+  if(!list.length)return filters+'<div class="card"><div class="inv-empty">'+(S.invFilter==='active'?'Нет участников с активными вкладами.':'Нет участников с завершёнными вкладами.')+'</div></div>';
+  return filters+'<div class="card inv-desk" style="padding:0;overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th class="plain">Участник</th><th class="plain">Условия, инв./комп.</th><th class="plain num">Капитал</th><th class="plain num">Доля пула</th><th class="plain num">'+mkLabel(M.curMk)+'</th><th class="plain num">Рент. '+(rm?mkLabel(rm).split(' ')[0].toLowerCase():'')+'</th><th class="plain num">К выплате</th></tr></thead><tbody>'+rows+
     '<tr class="sum-row"><td colspan="2" style="font-weight:700">Итого</td><td class="num"><span class="amt">'+fmt(invR(sCap))+' ₽</span></td><td></td><td class="num"><span class="amt">'+invMoney(sMon,true)+'</span></td><td class="num">'+(rmData?invRentFmt(rmData.poolRent):'—')+'</td><td class="num"><span class="amt">'+fmt(invR(sPay))+' ₽</span></td></tr></tbody></table></div></div>'+
     '<div class="inv-mob">'+cards+'</div>'+
-    '<div class="inv-muted" style="margin-top:8px">«'+mkLabel(M.curMk)+'» — предварительный итог текущего месяца. «Рент.» — рентабельность последнего закрытого месяца: прибыль участника / его работающий капитал на конец месяца; в строке «Итого» — по всему пулу.</div>'+archLink;
+    '<div class="inv-muted" style="margin-top:8px">«'+mkLabel(M.curMk)+'» — предварительный итог текущего месяца. «Рент.» — рентабельность последнего закрытого месяца: прибыль участника / его работающий капитал на конец месяца; в строке «Итого» — по всему пулу.</div>';
 }
 // Итоги пула за период: годы (несколько сразу) или всё время. Прибыль и рентабельность — по закрытым месяцам периода,
 // движение денег участников (вложено, выведено, выплачено, реинвест) — по дате операции.
