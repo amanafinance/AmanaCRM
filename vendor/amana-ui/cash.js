@@ -114,59 +114,6 @@ function swapTransfer(){
   if(!dest.value)return;
   src.value=dest.value;fillTransferTo();dest.value=previous;koAmtHint();
 }
-function addPurchaseWallet(){
-  const first=field('koWallet').value;
-  const used=new Set([first,...[...field('splitRows').querySelectorAll('select')].map(e=>e.value)]);
-  const available=activeWallets().filter(w=>!used.has(w.id));
-  if(!available.length)return;
-  const row=document.createElement('div');
-  row.className='ux-grid split-row';
-  row.innerHTML='<label><span></span><select class="inp sel"></select></label><label>Сумма, ₽<input class="inp num-fmt" inputmode="decimal" type="text"></label><button class="btn bgh" type="button">Убрать счёт</button>';
-  row.querySelector('select').add(new Option(available[0].name,available[0].id));
-  const rest=R2(parseNum(field('koAmt').value)-[...field('splitRows').querySelectorAll('input')].reduce((s,e)=>s+(parseNum(e.value)||0),0));
-  const short=R2(rest-Math.max(0,walletByVal(first)?.balance||0));
-  if(short>0&&available[0].balance>0)row.querySelector('input').value=fmt(Math.min(short,available[0].balance));
-  row.querySelector('button').onclick=()=>{
-    row.remove();refreshPurchaseWallets();koAmtHint();markFormDirty(field('mKassa'));
-    field('splitAdd').focus({preventScroll:true});
-  };
-  row.querySelector('input').oninput=koAmtHint;
-  row.querySelector('select').onchange=()=>{refreshPurchaseWallets();koAmtHint();};
-  field('splitRows').append(row);
-  refreshPurchaseWallets();markFormDirty(field('mKassa'));koAmtHint();row.querySelector('input').focus();
-}
-// Изменение первого счёта не должно молча перенаправить часть платежа на другой счёт.
-function refreshPurchaseWallets(){
-  const rows=Array.from(field('splitRows').children),first=field('koWallet').value;
-  const ids=rows.map(row=>row.querySelector('select').value);
-  rows.forEach((row,i)=>{
-    const selector=row.querySelector('select'),number=i+2;
-    const available=activeWallets().filter(w=>w.id!==first&&!ids.some((id,j)=>i!==j&&id===w.id));
-    const selected=available.find(w=>w.id===selector.value);
-    const label='Счёт '+number;
-    row.querySelector('span').textContent=label;
-    uxOptions(selector,available.map(w=>[w.id,w.name+' · '+rubText(w.balance)]),selected?'':'Выберите счёт');
-    row.querySelector('input').setAttribute('aria-label','Сумма со счёта '+number+', рублей');
-    row.querySelector('button').setAttribute('aria-label','Убрать счёт '+number);
-  });
-}
-// Вводятся общая сумма и доли дополнительных счетов. Разницу до копейки платит первый счёт.
-function purchaseParts(total,first){
-  let remaining=Math.round(total*100);
-  const ids=new Set([first]),parts=[];
-  for(const row of field('splitRows').children){
-    const select=row.querySelector('select'),input=row.querySelector('input');
-    const id=select.value,amount=Math.round(parseNum(input.value)*100);
-    if(!id||ids.has(id))return {error:'Выберите разные счета.',target:select};
-    if(!Number.isSafeInteger(amount)||amount<=0||amount>=remaining)
-      return {error:'Введите сумму больше нуля. На первом счёте должна остаться часть к оплате.',target:input};
-    ids.add(id);remaining-=amount;
-    parts.push({id,amount:amount/100});
-  }
-  parts.unshift({id:first,amount:remaining/100});
-  if(parts.some(part=>!activeWallets().some(w=>w.id===part.id)))return {error:'Выберите открытые счета.',target:field('koWallet')};
-  return {parts};
-}
 function cashImpactRows(effect){
   return Object.entries(effect).map(([id,delta])=>{
     const w=walletByVal(id),balance=R2(w?.balance||0),after=R2(balance+delta);
@@ -213,14 +160,6 @@ function cashReversal(o){
 function renderCashImpact(){
   const type=field('koType').value,amount=R2(parseNum(field('koAmt').value)||0);
   const from=field('koWallet').value,to=field('koWalletTo').value;
-  const split=type==='purchase'&&!_koEdit&&activeWallets().length>1;
-  const extra=field('splitRows').childElementCount,splitHint=field('splitHint');
-  field('purchaseSplit').hidden=!split&&!extra;
-  field('splitAdd').hidden=extra>=activeWallets().length-1;
-  field('koAmtLabel').textContent=extra?'Всего, ₽ *':'Сумма, ₽ *';
-  if(type==='purchase')field('koWalletLbl').textContent=extra?'Основной счёт':'Счёт';
-  splitHint.hidden=!extra;
-  splitHint.textContent=extra?'Укажите суммы с дополнительных счетов. Остаток спишется с основного.':'';
   const block=field('koImpact'),action=field('koCommit');
   const verb=_koEdit?'Сохранить':type==='transfer'?'Перевести':type==='purchase'?'Оплатить':'Списать';
   action.textContent=verb+(amount>0?' '+rubText(amount):'');
@@ -229,13 +168,6 @@ function renderCashImpact(){
   if(!from||amount<=0){block.hidden=true;return;}
   const old=_koEdit?S.kassaOps.find(o=>o.id===_koEdit):null;
   let change=kassaEffect(type,amount,from,to),rows='';
-  if(type==='purchase'&&!_koEdit&&extra){
-    const result=purchaseParts(amount,from);
-    if(result.error){block.innerHTML='<span class="cy">'+esc(result.error)+'</span>';return;}
-    splitHint.textContent='С основного счёта «'+wName(from)+'» спишется '+rubText(result.parts[0].amount)+'.';
-    change=Object.fromEntries(result.parts.map(p=>[p.id,-p.amount]));
-    rows='<b>Списание по счетам</b>'+result.parts.map(p=>uxRow(wName(p.id),rubText(p.amount))).join('');
-  }
   if(old)for(const [id,n] of Object.entries(kassaEffect(old.type,old.amount,old.wallet,old.walletTo)))change[id]=R2((change[id]||0)-n);
   rows+='<b>Остатки после операции</b>'+cashImpactRows(change);
   if(type==='transfer')rows+=uxRow('Общий баланс',rubText(R2(S.wallets.reduce((sum,w)=>sum+Number(w.balance||0),0))));
@@ -245,33 +177,6 @@ function renderCashImpact(){
   }
   block.innerHTML=rows;
 }
-async function saveSplitPurchase(parts,clientId,date,desc){
-  if(_saving)return;
-  const deal=S.clients.find(c=>c.id===clientId);
-  if(!deal||!can('purchase')||!koSelectionValid())return;
-  const effects=Object.fromEntries(parts.map(p=>[p.id,-p.amount]));
-  const short=walletShort(effects);
-  if(short){walletBlock(short);return;}
-  _saving=true;
-  try{
-    // Одна транзакция, один requestId и одна история. Отдельная операция на счёт
-    // позволяет сверять и корректировать каждую часть обычным способом.
-    const {writeBatch,db,collection,doc}=window.DB,batch=writeBatch(db);
-    for(const {id,amount} of parts){
-      const wallet=walletByVal(id);
-      batch.set(doc(collection(db,'kassaOps')),{
-        type:'purchase',amount,wallet:id,walletName:wallet.name,desc,auto:false,
-        date,dateStr:fmtD(date),refType:'client',refId:deal.id,clientName:deal.name,
-        contractId:deal.contractId
-      });
-      batch.update(doc(db,'wallets',id),WINC(-amount));
-    }
-    await batch.commit({wallets:effects,expect:purchaseChecks(deal.id)});
-    closeM('mKassa');toast('Закупка оплачена. Счетов · '+parts.length,'tok');
-  }catch(e){toast(e.message,'ter');}
-  finally{_saving=false;}
-}
-
 function openCashChecks(){
   if(!can('v_kassa')||!pageAllowed('security'))return;
   goTo('security');

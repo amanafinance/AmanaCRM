@@ -152,7 +152,14 @@ function validate(ctx) {
     }else if(delta!==(expected[id]||0))bad('Изменение остатка счёта не совпадает с кассой');
     if(expected[id]&&!w.dirty)bad('Изменение кассы должно менять остаток счёта');
   }
+  const purchaseAccounts=new Map();
   for(const s of changed.filter(s=>s.c==='kassaOps'&&s.exists&&s.data.type==='purchase')){
+    // Запрет распространяется на новые списания, в том числе из старых вкладок.
+    if(!s.existed){
+      const {refId,wallet}=s.data;
+      if(purchaseAccounts.has(refId)&&purchaseAccounts.get(refId)!==wallet)bad('Для одной оплаты поставщику выберите один счёт.');
+      purchaseAccounts.set(refId,wallet);
+    }
     const d=load('clients',s.data.refId||'missing');if(!d.exists)bad('Договор закупки не найден');
     const total=cash().filter(o=>o.type==='purchase'&&o.refId===d.id).reduce((n,o)=>n+cents(o.amount),0);
     if(total>cents(d.data.cost))bad('Закупка больше себестоимости');

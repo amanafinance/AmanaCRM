@@ -1386,7 +1386,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 .ar-toggle input:disabled{opacity:.65}
 .ar-block{padding:10px 12px;margin-bottom:12px;background:var(--bg3);border-radius:12px}
 </style>
-<link href="./vendor/amana-ui/theme.css?v=4" rel="stylesheet">
+<link href="./vendor/amana-ui/theme.css?v=5" rel="stylesheet">
 <link href="./vendor/amana-ui/design.css?v=3" rel="stylesheet">
 
 </head>
@@ -1764,11 +1764,6 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 </div>
 <div id="koAmtHint" class="ko-amt-hint"></div>
 <div class="fgp" style="margin-bottom:10px" id="koWalletRow"><label class="lbl" id="koWalletLbl" for="koWallet">Счёт</label><select class="inp sel" id="koWallet"></select></div>
-<div id="purchaseSplit" hidden>
-  <div id="splitHint" class="ux-hint" hidden></div>
-  <div id="splitRows" class="ux-stack"></div>
-  <button type="button" class="btn bgh" onclick="addPurchaseWallet()" id="splitAdd">+ Ещё счёт</button>
-</div>
 <button id="koSwap" class="btn bgh" type="button" hidden onclick="swapTransfer()">Поменять местами</button>
 <div class="fgp" style="margin-bottom:10px;display:none" id="koWalletToRow"><label class="lbl" for="koWalletTo">Куда</label><select class="inp sel" id="koWalletTo"></select></div>
 <div id="koImpact" class="ux-panel" role="status" hidden></div>
@@ -1796,6 +1791,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
   <div class="io-amount-label"><label class="lbl" for="ioAmt">Сумма, ₽ *</label>
     <button class="btn bgh bsm" id="ioAll" type="button" onclick="invOpFillMax()">Всё</button></div>
   <input class="inp num-fmt" type="text" inputmode="decimal" id="ioAmt" autocomplete="off" oninput="invOpHint()" aria-describedby="ioHint"/>
+  <button type="button" class="btn bgh bsm" id="ioWhole" hidden onclick="invOpFillMax(true)">Целыми рублями</button>
 </div>
 <div class="ux-panel" id="ioHint" role="status"></div>
 <div class="fgp" style="margin-bottom:10px" id="ioDateRow"><label class="lbl">Дата вклада / операции</label><input class="inp" type="date" id="ioDate" onchange="invOpDateChanged()"/></div>
@@ -1849,7 +1845,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <script src="./vendor/amana-ui/deals.js?v=3"></script>
 <script src="./vendor/amana-ui/payments.js?v=2"></script>
 <script src="./vendor/amana-ui/people.js?v=1"></script>
-<script src="./vendor/amana-ui/cash.js?v=2"></script>
+<script src="./vendor/amana-ui/cash.js?v=3"></script>
 <script>
 // ---------- STATE ----------
 // Пустой фильтр сделок (и «Контроля платежей» на телефоне)
@@ -5276,7 +5272,7 @@ function kassaTypeChanged(){
     desc.placeholder='Назначение, комментарий...';
   }
   koSelection=null;koManualAmount=false;
-  field('splitRows').replaceChildren();field('koSwap').hidden=t!=='transfer';
+  field('koSwap').hidden=t!=='transfer';
   fillKoWallets();koCheckSelection();
 }
 
@@ -5291,14 +5287,14 @@ function koAmtHint(){
   const have=R2((parseFloat(w.balance)||0)+back),a=parseNum(document.getElementById('koAmt').value)||0;
   // Обычный остаток уже виден в списке счетов и расчёте ниже.
   // При правке учитываем возврат старого списания, которого там ещё нет.
-  if(field('splitRows').childElementCount||(!back&&a<=have+0.004)){el.textContent='';el.className='ko-amt-hint';return;}
+  if(!back&&a<=have+0.004){el.textContent='';el.className='ko-amt-hint';return;}
   el.className='ko-amt-hint'+(a>have+0.004?' bad':'');
   el.innerHTML=a>have+0.004?'Недостаточно средств: на счёте «'+esc(w.name)+'» '+fmt(have)+' ₽, не хватает '+fmt(R2(a-have))+' ₽':'На счёте «'+esc(w.name)+'» '+fmt(have)+' ₽';
 }
 function fillKoWallets(){
   const w=document.getElementById('koWallet'),wt=document.getElementById('koWalletTo'),wallets=activeWallets();
   w.innerHTML=wallets.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+fmt(x.balance||0)+' ₽)</option>').join('');
-  w.onchange=()=>{fillTransferTo();refreshPurchaseWallets();koAmtHint();};
+  w.onchange=()=>{fillTransferTo();koAmtHint();};
   wt.onchange=koAmtHint;
   fillTransferTo();koAmtHint();
 }
@@ -5451,11 +5447,6 @@ async function saveKassaOp(approvedVersion){
   }
   if(_koEdit&&!old){toast('Операция уже удалена. Закройте форму.','ter');return;}
   if(old&&!cashEditReady(old,{type,amt:R2(amt),wid,wtid:type==='transfer'?wtid:'',clientId:type==='purchase'?clientId:'',d,desc},approvedVersion))return;
-  if(type==='purchase'&&!old&&field('splitRows').childElementCount){
-    const split=purchaseParts(amt,wid);
-    if(split.error){markFieldError(split.target,split.error);return;}
-    return saveSplitPurchase(split.parts,clientId,d,desc);
-  }
   await doSaveKassa(type,amt,wid,wtid,desc,clientId,w,d,old);
 }
 
@@ -6096,8 +6087,11 @@ function invFormDelete(){
 let _io={type:null,invId:null};
 function invLastPct(M,invId){const t=Object.values(M.tranches).filter(x=>x.invId===invId).sort((a,b)=>b.date-a.date)[0];return t?t.pct:50;}
 function invOpDateChanged(){invOpHint();}
-function invOpFillMax(){
-  const {max}=invOpLimits();if(max===null||max<=0)return;
+function invOpFillMax(whole=false){
+  const limit=invOpLimits().max;
+  if(whole&&_io.type!=='payout')return;
+  const max=whole?Math.floor(limit):limit;
+  if(max===null||max<=0)return;
   const el=field('ioAmt');el.value=String(max).replace('.',',');
   el.dispatchEvent(new Event('input',{bubbles:true}));
 }
@@ -6374,9 +6368,16 @@ function invOpHint(){
     field('ioAll').textContent='Всё · '+invMoney(max);
     field('ioAll').disabled=!i||i.archived||max<=0;
   }
+  const whole=field('ioWhole');
+  whole.hidden=t!=='payout'||!tr||!i||i.archived||max<1||Number.isInteger(max);
+  if(!whole.hidden)whole.textContent='Целыми рублями · '+invMoney(Math.floor(max));
   const walletUnavailable=IO_META[t].wallet&&(!w||w.archived);
   field('ioBtn').disabled=!i||i.archived||walletUnavailable||max!==null&&(!tr||max<=0||amt>max);
   field('ioHint').innerHTML=i?.archived?'Участник перенесён в архив.':walletUnavailable?'Выберите открытый счёт.':investmentPreview(t,amt,limits);
+  if(t==='payout'&&tr&&limits.depPay>0&&!walletUnavailable){
+    const left=invR(limits.depPay-(amt>0&&amt<=max?amt:0));
+    if(left>0&&left<1)field('ioHint').innerHTML+='<div class="ux-hint">'+Math.round(left*100)+' коп. останутся к выплате по этому вкладу.</div>';
+  }
   if(IO_META[t].terms&&!isF){
     const p=Math.min(100,Math.max(0,parseFloat(document.getElementById('ioPct').value)||0));
     const dv=document.getElementById('ioDate').value,dd=dv?safeDateFromInput(dv):new Date();
