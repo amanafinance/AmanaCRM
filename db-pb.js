@@ -18,7 +18,7 @@ pb.autoCancellation(false);
 const DEV_KEY = 'amana_device';
 let devId = ''; try { devId = localStorage.getItem(DEV_KEY) || ''; if (!devId) { devId = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(36).padStart(2, '0')).join('').slice(0, 20); localStorage.setItem(DEV_KEY, devId); } } catch (e) {}
 const isApp = (() => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
-pb.beforeSend = (url, options) => { options.headers = Object.assign({}, options.headers, devId ? { 'X-Amana-Device': devId } : {}, { 'X-Amana-App': isApp ? '1' : '0' }); return { url, options }; };
+pb.beforeSend = (url, options) => { options.cache = 'no-store'; options.headers = Object.assign({}, options.headers, devId ? { 'X-Amana-Device': devId } : {}, { 'X-Amana-App': isApp ? '1' : '0' }); return { url, options }; };
 const TOMB = 'deleted';
 
 // ---------- Дата/время (у CRM везде .toDate()) ----------
@@ -261,10 +261,54 @@ const cacheScope = () => {
 const cacheName = () => 'amana_pb_' + cacheScope();
 const EPOCH_KEY = 'amana_pb_epoch';
 let _idb = null;
-const idb = () => _idb || (_idb = new Promise((ok, no) => { const r = indexedDB.open(cacheName(), 1); r.onupgradeneeded = () => r.result.createObjectStore('cols'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }).catch(() => null));
+const idb = () => closing ? Promise.resolve(null) : _idb || (_idb = new Promise((ok, no) => { const r = indexedDB.open(cacheName(), 1); r.onupgradeneeded = () => r.result.createObjectStore('cols'); r.onsuccess = () => {
+  const d=r.result;
+  if(closing){d.close();ok(null);return;}
+  d.onversionchange=()=>{d.close();_idb=null;};
+  ok(d);
+}; r.onerror = () => no(r.error); }).catch(() => null));
 const idbGet = async k => { const d = await idb(); if (!d) return null; return new Promise(ok => { try { const r = d.transaction('cols').objectStore('cols').get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); } catch (e) { ok(null); } }); };
-const idbPut = async (k, v) => { const d = await idb(); if (!d) return; return new Promise(ok => { try { const t = d.transaction('cols', 'readwrite'); t.objectStore('cols').put(v, k); t.oncomplete = () => ok(); t.onerror = () => ok(); } catch (e) { ok(); } }); };
-const idbClear = async () => { const d = await idb(); if (d) { try { d.close(); } catch (e) {} } _idb = null; await new Promise(ok => { const r = indexedDB.deleteDatabase(cacheName()); r.onsuccess = r.onerror = r.onblocked = () => ok(); }); };
+const idbPut = async (k, v) => { const d = await idb(); if (!d || closing) return; return new Promise(ok => { try { const t = d.transaction('cols', 'readwrite'); t.objectStore('cols').put(v, k); t.oncomplete = () => ok(); t.onerror = () => ok(); } catch (e) { ok(); } }); };
+async function idbClear(name=cacheName()){
+  const d=await _idb;
+  _idb=null;
+  if(d){
+    // Очистить записи даже если старая вкладка блокирует удаление базы.
+    await new Promise(done=>{
+      try{
+        const tx=d.transaction('cols','readwrite');
+        tx.oncomplete=tx.onabort=done;
+        tx.objectStore('cols').clear();
+      }catch{done();}
+    });
+    d.close();
+  }
+  await dropCache(name);
+}
+function dropCache(name){
+  return new Promise(done=>{
+    try{
+      const req=indexedDB.deleteDatabase(name);
+      req.onsuccess=()=>done(true);
+      req.onerror=req.onblocked=()=>done(false);
+    }catch{done(false);}
+  });
+}
+async function clearSessionCaches(scope){
+  const names=new Set(['amana_pb_'+scope]);
+  try{
+    for(const k of Object.keys(localStorage))if(k.startsWith(EPOCH_KEY+'_')){
+      names.add('amana_pb_'+k.slice(EPOCH_KEY.length+1));
+      localStorage.removeItem(k);
+    }
+  }catch{}
+  try{
+    for(const {name} of await indexedDB.databases())if(name?.startsWith('amana_pb_'))names.add(name);
+  }catch{}
+  await idbClear('amana_pb_'+scope);
+  names.delete('amana_pb_'+scope);
+  await Promise.all([...names].map(dropCache));
+}
 
 // ---------- Живые коллекции ----------
 const FULL_EVERY = 7 * 864e5, OVERLAP = 5 * 60e3;
@@ -274,8 +318,8 @@ const syncStats = { server: {}, cache: {} }; window.SYNC_STATS = syncStats;
 function colState(name) {
   if (cols[name]) return cols[name];
   const st = { name, map: new Map(), last: 0, full: 0, subs: [], _t: 0, _s: 0 };
-  st.save = () => { clearTimeout(st._s); st._s = setTimeout(() => { const docs = {}; st.map.forEach((v, k) => { docs[k] = v; }); idbPut(name, { docs, last: st.last, full: st.full }); }, 500); };
-  st.emitNow = () => { st.subs.forEach(fn => fn()); };
+  st.save = () => { if(closing)return; clearTimeout(st._s); st._s = setTimeout(() => { const docs = {}; st.map.forEach((v, k) => { docs[k] = v; }); idbPut(name, { docs, last: st.last, full: st.full }); }, 500); };
+  st.emitNow = () => { clearTimeout(st._t); if(closing)return; st.subs.forEach(fn => fn()); };
   st.emit = () => { clearTimeout(st._t); st._t = setTimeout(st.emitNow, 30); };
   cols[name] = st; return st;
 }
@@ -300,8 +344,8 @@ function applyServerDocs(list) {
     // Realtime мог прийти раньше ответа. К завершению сохранения экран всё равно должен видеть запись.
     touched.add(x.c);
   });
-  touched.forEach(c => { const st = cols[c]; st.save(); st.emit(); });
-  if (touched.size && cols[TOMB]) Object.keys(liveEmit).forEach(n => { if (n !== TOMB) liveEmit[n](); });
+  // Обновить все затронутые коллекции до возврата из commit, по одному разу.
+  touched.forEach(c => { const st = cols[c]; st.save(); st.emitNow(); });
 }
 // Докачать с сервера всё, что изменилось после since
 async function pullSince(name, since) {
@@ -327,17 +371,30 @@ async function live(name, opts, cb, onErr) {
   }
   opts = opts || {};
   const st = colState(name);
+  // Версия записи заменяется целиком в applyRecord. Не декодируем заново
+  // неизменённые договоры и платежи и не записываем их копии в IndexedDB.
+  const reuse=['clients','payments','kassaOps'].includes(name);
+
   const emit = () => {
+    if(closing)return;
     let arr = [];
-    st.map.forEach((v, id) => { const t = name !== TOMB && tombs.get(name + '/' + id); if (t && v.u <= t) return; arr.push({ id, d: dec(v.data) }); });
+    st.map.forEach((v, id) => {
+      const t=name!==TOMB&&tombs.get(name+'/'+id);
+      if(t&&v.u<=t)return;
+      // Не хранить отдельную таблицу представлений. Неперечисляемое
+      // поле не попадает в IndexedDB и в резервную копию.
+      if(reuse&&!v.item)Object.defineProperty(v,'item',{value:{id,...dec(v.data)}});
+      arr.push({id,d:reuse?v.item:dec(v.data)});
+    });
     arr.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0); // по номеру записи
     if (opts.order) { const f = opts.order, val = x => { const y = x.d[f]; return y && y.toMillis ? y.toMillis() : (y instanceof Date ? y.getTime() : 0); }; arr.sort((a, b) => val(b) - val(a)); }
-    cb({ docs: arr.map(x => ({ id: x.id, data: () => x.d })) });
+    cb({ docs: arr.map(x => ({ id: x.id, item:reuse?x.d:undefined, data: () => x.d })) });
   };
   st.subs.push(emit);
   try {
-    const cached = await idbGet(name);
+    let cached = await idbGet(name);
     if (cached && cached.docs) { Object.keys(cached.docs).forEach(id => { if (!st.map.has(id)) st.map.set(id, cached.docs[id]); }); st.last = Math.max(st.last, cached.last || 0); st.full = cached.full || 0; syncStats.cache[name] = (syncStats.cache[name] || 0) + Object.keys(cached.docs).length; if (name === TOMB) st.map.forEach(v => addTomb(v.data, v.u)); }
+    cached=null;
     const full = !st.last || !st.map.size || Date.now() - (st.full || 0) > FULL_EVERY;
     try {
       if (!navigator.onLine) throw new Error('offline');
@@ -466,24 +523,70 @@ const AUTH = { get currentUser() { const r = pb.authStore.isValid && pb.authStor
   // права: "*" — владелец (всё), иначе ",право,право,"
   get perms() { const r = pb.authStore.isValid && pb.authStore.record; return r ? (r.perms || '') : ''; } };
 const hasRight = p => AUTH.perms === '*' || AUTH.perms.includes(',' + p + ',');
+// После обновления на этом устройстве могут остаться копии от прежних выходов.
+const cleanupBeforeLogin=pb.authStore.record?Promise.resolve():clearSessionCaches('signed_out');
 const SIGN_IN = async (_a, email, pw) => {
+  await cleanupBeforeLogin;
   try { await pb.collection('users').authWithPassword(email, pw, { requestKey: null }); }
   catch (e) { const st = e && e.status; throw Object.assign(new Error('auth'), { code: st === 429 ? 'auth/too-many-requests' : !st ? 'auth/network-request-failed' : 'auth/invalid-credential' }); }
 };
 // Вход перестал действовать (вход отключён, «Выйти на всех устройствах», сменён пароль): показываем экран входа
-let _authLost = false;
-function authLost() { if (_authLost) return; _authLost = true; try { pb.realtime.unsubscribe(); } catch (e) {} pb.authStore.clear(); setTimeout(() => location.reload(), 1200); }
-const SIGN_OUT = async () => { try { pb.realtime.unsubscribe(); } catch (e) {} pb.authStore.clear(); };
+let ending=null;
+function endSession(scope,clearAuth){
+  if(ending)return ending;
+  closing=true;
+  document.documentElement.style.visibility='hidden';
+  for(const st of Object.values(cols)){
+    clearTimeout(st._s);clearTimeout(st._t);st.map.clear();
+  }
+  tombs.clear();
+  try{history.replaceState(null,'',location.pathname);}catch{}
+  try{pb.realtime.unsubscribe().catch(()=>{});}catch{}
+  ending=clearSessionCaches(scope);
+  if(clearAuth)pb.authStore.clear();
+  return ending;
+}
+function authLost(scope=cacheScope(),clearAuth=true){
+  if(!closing)endSession(scope,clearAuth).finally(()=>location.reload());
+}
+const SIGN_OUT=()=>endSession(cacheScope(),true);
 const ON_AUTH = (_a, cb) => {
-  let last = AUTH.currentUser && AUTH.currentUser.uid, scope = cacheScope();
-  pb.authStore.onChange(() => {
-    const u = AUTH.currentUser, id = u && u.uid, next = cacheScope();
-    if (last && id && scope !== next) { location.reload(); return; }
-    scope = next;
-    if (id !== last) { last = id; cb(u); }
+  let last=pb.authStore.record?.id,scope=cacheScope(),checking=false;
+  pb.authStore.onChange(()=>{
+    if(closing)return;
+    const u=AUTH.currentUser,id=u&&u.uid,next=cacheScope();
+    if(last&&scope!==next){authLost(scope,false);return;}
+    scope=next;
+    if(id!==last){last=id;cb(u);}
   });
-  setTimeout(() => {cb(AUTH.currentUser);if(AUTH.currentUser)recoverPending().catch(()=>{});}, 0);
-  if (pb.authStore.isValid && navigator.onLine) pb.collection('users').authRefresh({ requestKey: null }).then(() => window.dispatchEvent(new Event('permsChanged'))).catch(e => { if (e && (e.status === 401 || e.status === 403 || e.status === 404)) authLost(); });
+  async function checkSession(renew=false){
+    if(closing||!last||checking)return;
+    if(!pb.authStore.isValid){authLost(scope);return;}
+    if(!navigator.onLine)return;
+    const token=pb.authStore.token;
+    checking=true;
+    try{
+      // Не позволяем запоздалому ответу восстановить вход после выхода.
+      const result=await sendOnce('/api/collections/users/auth-refresh',{method:'POST'},10000);
+      if(closing||token!==pb.authStore.token)return;
+      if(renew||result.record.perms!==pb.authStore.record.perms){
+        pb.authStore.save(result.token,result.record);
+        if(!closing)window.dispatchEvent(new Event('permsChanged'));
+      }
+    }catch(e){
+      if(token===pb.authStore.token&&[401,403,404].includes(e.status))authLost(scope);
+    }finally{checking=false;}
+  }
+  if(last&&!pb.authStore.isValid){authLost(scope);return;}
+  setTimeout(()=>{if(!closing){cb(AUTH.currentUser);if(AUTH.currentUser)recoverPending().catch(()=>{});}},0);
+  checkSession(true);
+  window.addEventListener('online',()=>checkSession());
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted && last && cacheScope()!==scope){authLost(scope,false);return;}
+    if(e.persisted)checkSession();
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession();});
+  setInterval(()=>{if(!document.hidden)checkSession();},300000);
 };
 
 // ---------- Сотрудники и права (нужно право staff) ----------

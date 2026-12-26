@@ -19,7 +19,32 @@ function validate(ctx) {
   const months = rows('invMonths',true).map(m=>m.id).sort(),closed=months[months.length-1]||'';
   const checkDate = (d, label) => {const value=day(d);if(!value)bad(label+': не заполнена дата');if(value>currentDay)bad('Дата не может быть в будущем');if(closed&&value.slice(0,7)<=closed)bad('Этот месяц уже закрыт у инвесторов');};
   const amount = (v,label) => {if(typeof v!=='number'||!Number.isFinite(v)||v<=0||!Number.isSafeInteger(cents(v))||Math.abs(v*100-cents(v))>0.000001)bad('Проверьте сумму: '+label);};
-  const payments=rows('payments'),cash=rows('kassaOps'),deals=rows('clients');
+  // Полные списки нужны при сверке, удалении счёта или массовой операции.
+  // При обычной оплате читаем только платежи выбранного договора.
+  const lazy=name=>{
+    let records;
+    return ()=>records||(records=rows(name));
+  };
+  const payments=lazy('payments'),cash=lazy('kassaOps'),deals=lazy('clients');
+  const byDeal=new Map();
+  function dealPayments(id){
+    if(byDeal.has(id))return byDeal.get(id);
+    if(byDeal.size>=10)return payments().filter(p=>p.clientId===id);
+    const records=new Map();
+    for(const r of tx.findRecordsByFilter('payments','data.clientId = {:id}', '',0,0,{id})){
+      records.set(r.id,JSON.parse(r.getString('data')||'{}'));
+    }
+    // База ещё содержит старые суммы. Наложить всю текущую транзакцию,
+    // включая удаления, исправления и переносы между договорами.
+    for(const s of changed){
+      if(s.c!=='payments')continue;
+      if(s.exists&&s.data.clientId===id)records.set(s.id,s.data);
+      else records.delete(s.id);
+    }
+    const result=Array.from(records.values());
+    byDeal.set(id,result);
+    return result;
+  }
   for(const s of changed.filter(s=>s.c==='investors')){
     if(s.exists&&!['founder','investor'].includes(s.data.role))bad('Проверьте роль участника');
     if(!s.exists&&rows('invOps',true).some(o=>o.invId===s.id))bad('У участника есть история денег — удалить нельзя');
@@ -27,7 +52,7 @@ function validate(ctx) {
   }
   const financialKeys = (a,b,keys) => keys.some(k=>!equal(a[k],b[k]));
   const expected = {};
-  const bookedBalance = id => cash.reduce((n,o)=>n+(o.wallet===id?(o.type==='transfer'?-cents(o.amount):(dirs[o.type]||0)*cents(o.amount)):0)+(o.type==='transfer'&&o.walletTo===id?cents(o.amount):0),0);
+  const bookedBalance = id => cash().reduce((n,o)=>n+(o.wallet===id?(o.type==='transfer'?-cents(o.amount):(dirs[o.type]||0)*cents(o.amount)):0)+(o.type==='transfer'&&o.walletTo===id?cents(o.amount):0),0);
   const usedInCash = (o,id) => o.wallet===id||o.walletTo===id;
   function requireOpenWallet(id) {
     const wallet=load('wallets',id);
@@ -69,9 +94,9 @@ function validate(ctx) {
     if(s.c==='wallets'){
       if(s.existed&&!s.exists){
         if(cents(s.orig.balance)!==0||standardWallet(s.orig))bad('Нельзя удалить стандартный счёт или счёт с остатком');
-        if(cash.some(o=>usedInCash(o,s.id))||rows('kassaOps',true).some(o=>usedInCash(o,s.id))||
-          payments.some(p=>p.wallet===s.id)||rows('invOps').some(o=>o.wallet===s.id)||
-          deals.some(d=>d.prepayWallet===s.id&&cents(d.prepay)>0))bad('У счёта есть история. Закройте его в справочниках.');
+        if(cash().some(o=>usedInCash(o,s.id))||rows('kassaOps',true).some(o=>usedInCash(o,s.id))||
+          payments().some(p=>p.wallet===s.id)||rows('invOps').some(o=>o.wallet===s.id)||
+          deals().some(d=>d.prepayWallet===s.id&&cents(d.prepay)>0))bad('У счёта есть история. Закройте его в справочниках.');
       }else if(s.exists){
         if(typeof s.data.balance!=='number'||!Number.isFinite(s.data.balance)||!Number.isSafeInteger(cents(s.data.balance))||Math.abs(s.data.balance*100-cents(s.data.balance))>0.000001)bad('Проверьте остаток счёта');
         if(!s.existed&&cents(s.data.balance)!==0)bad('Новый счёт создаётся с нулевым остатком');
@@ -88,7 +113,7 @@ function validate(ctx) {
       if(p.type==='prepay'&&(!s.existed||!s.exists||financialKeys(s.orig,s.data,['amount','wallet','date']))){
         const deal=load('clients',p.clientId||'missing');
         if(!deal.exists)bad('Договор предоплаты не найден');
-        const pp=payments.filter(x=>x.clientId===p.clientId&&x.type==='prepay');
+        const pp=dealPayments(p.clientId).filter(x=>x.type==='prepay');
         if(pp.length>1||cents(pp.reduce((n,x)=>n+x.amount,0))!==cents(deal.data.prepay))bad('Предоплата должна совпадать с договором');
         if(s.existed)checkDate(s.orig.date,'Предоплата');
         if(s.exists){amount(p.amount,'предоплата');checkDate(p.date,'Предоплата');}
@@ -111,10 +136,10 @@ function validate(ctx) {
         if(!/^\d{4}-\d\d-\d\d$/.test(previous))bad('Проверьте дату договора');
         for(let i=1;i<=d.months;i++){amount(d['размер'+i],'график');sum+=cents(d['размер'+i]);const date=isoDay(d['дата'+i]);if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<previous)bad('Даты графика должны идти по порядку');previous=date;}
         if(sum!==cents(d.price)-cents(d.prepay))bad('График не сходится с ценой');
-        if(s.existed&&closed&&financialKeys(s.orig,d,['price','cost','prepay','date'])&&rows('payments',true).some(p=>p.clientId===s.id&&day(p.date).slice(0,7)<=closed))bad('Деньги договора относятся к закрытому месяцу');
-        if((!s.existed||cents(d.prepay)!==cents(s.orig.prepay))&&cents(d.prepay)!==payments.filter(p=>p.clientId===s.id&&p.type==='prepay').reduce((n,p)=>n+cents(p.amount),0))bad('Предоплата и платёж договора должны совпадать');
+        if(s.existed&&closed&&financialKeys(s.orig,d,['price','cost','prepay','date'])&&tx.findRecordsByFilter('payments','data.clientId = {:id}','',0,0,{id:s.id}).some(r=>day(JSON.parse(r.getString('data')).date).slice(0,7)<=closed))bad('Деньги договора относятся к закрытому месяцу');
+        if((!s.existed||cents(d.prepay)!==cents(s.orig.prepay))&&cents(d.prepay)!==dealPayments(s.id).filter(p=>p.type==='prepay').reduce((n,p)=>n+cents(p.amount),0))bad('Предоплата и платёж договора должны совпадать');
       }
-      const paid=payments.filter(p=>p.clientId===s.id&&['payment','discount'].includes(p.type)).reduce((n,p)=>n+cents(p.amount),0);
+      const paid=dealPayments(s.id).filter(p=>['payment','discount'].includes(p.type)).reduce((n,p)=>n+cents(p.amount),0);
       const debt=cents(d.price)-cents(d.prepay)-paid;
       if(debt<0)bad('Изменение создаёт переплату — проверьте сумму');
       if(d.archived&&(!s.existed||!s.orig.archived)&&debt>0)bad('Нельзя отправить в архив договор с долгом');
@@ -129,7 +154,7 @@ function validate(ctx) {
   }
   for(const s of changed.filter(s=>s.c==='kassaOps'&&s.exists&&s.data.type==='purchase')){
     const d=load('clients',s.data.refId||'missing');if(!d.exists)bad('Договор закупки не найден');
-    const total=cash.filter(o=>o.type==='purchase'&&o.refId===d.id).reduce((n,o)=>n+cents(o.amount),0);
+    const total=cash().filter(o=>o.type==='purchase'&&o.refId===d.id).reduce((n,o)=>n+cents(o.amount),0);
     if(total>cents(d.data.cost))bad('Закупка больше себестоимости');
   }
   if(changed.some(s=>['investors','invOps','invMonths'].includes(s.c))){
