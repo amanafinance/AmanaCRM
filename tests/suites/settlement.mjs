@@ -19,35 +19,34 @@ export default async function(){
       await updateDoc(doc(db,'invOps','dep1'),{autoOwn:true});
       openInv('INV1');return S.wallets.find(w=>w.id==='w1').balance;
     });
-    await p.click('[data-settle="dep1"]');
+    const review=async(type,inv,id,w)=>{
+      await p.evaluate(([type,inv])=>openInvOp(type,inv),[type,inv]);
+      await p.selectOption('#ioDep',id);await p.selectOption('#ioWallet',w);
+      await p.click('#ioAll');await p.click('#ioBtn');
+    };
+    check('Нет отдельной кнопки закрытия',!await p.locator('[data-settle]').count());
+    await review('withdraw','INV1','dep1','w1');
     await p.click('#cfCancel');
     check('Отмена сохраняет капитал',await p.evaluate(()=>invModel().tcapNow.dep1===1000000));
-    await p.click('[data-settle="dep1"]');
-    await p.selectOption('#settleWallet','w1');
-    await p.click('#cfOk');
+    await p.click('#ioBtn');await p.click('#cfOk');
     await p.waitForFunction(()=>!_saving&&invModel().tcapNow.dep1===0);
     await p.reload();await p.waitForFunction(()=>window.AUTH?.currentUser&&S.wallets.length&&S.kassaOps.some(o=>o.settlementId)&&S.invOps.some(x=>x.settlementId));
-    check('Единый расчёт после перезагрузки',await p.evaluate(prev=>{
+    check('Вывод не списал прибыль и отключил реинвест',await p.evaluate(prev=>{
       const M=invModel(),a=AmanaModel.settlement(M,'dep1');
-      return a.locked&&a.pending&&!a.cap&&!a.pay&&!M.tranches.dep1.op.autoOwn&&M.tcapNow.dep0===3000000&&
-        R2(prev-S.wallets.find(w=>w.id==='w1').balance)===1015501&&S.kassaOps.some(o=>o.settlementId&&o.type==='other_exp'&&o.amount===0.4);
+      return a.locked&&a.pending&&!a.cap&&a.pay===15500.6&&!M.tranches.dep1.op.autoOwn&&M.tcapNow.dep0===3000000&&
+        R2(prev-S.wallets.find(w=>w.id==='w1').balance)===1000000;
     },prev));
-    const founder=await p.evaluate(()=>{
-      openInv('INV0');
-      return AmanaModel.settlement(invModel(),'dep3');
-    });
-    check('Капитал и прибыль учредителя округляются вместе',founder.extra===0.05&&founder.total===515501);
-    await p.click('[data-settle="dep3"]');
-    await p.selectOption('#settleWallet','w2');
+    await p.evaluate(()=>openInv('INV0'));
+    await review('withdraw','INV0','dep3','w2');
+    check('Доплата показана до подтверждения',(await p.innerText('#confirmLayer')).includes('0,65'));
     if(process.env.SETTLE_PREVIEW)await p.screenshot({path:process.env.SETTLE_PREVIEW});
     await p.click('#cfOk');
     await p.waitForFunction(()=>!_saving&&invModel().tcapNow.dep3===0);
-    check('Повторное подтверждение не списывает деньги',await p.evaluate(async a=>{
-      await commitSettlement('dep3',a,'w2');
+    check('Округлён только капитал, прибыль сохранена',await p.evaluate(()=>{
       const M=invModel(),op=M.tranches.dep3.op;
-      return !op.autoOwn&&!op.autoCompany&&!M.tpay.dep3&&M.tcapNow.dep0===3000000&&
-        S.kassaOps.filter(o=>o.settleDep==='dep3').reduce((n,o)=>n+Math.round(o.amount*100),0)===51550100;
-    },founder));
+      return !op.autoOwn&&!op.autoCompany&&M.tpay.dep3===15500.6&&M.tcapNow.dep0===3000000&&
+        S.kassaOps.filter(o=>o.settleDep==='dep3').reduce((n,o)=>n+Math.round(o.amount*100),0)===50000100;
+    }));
     const earned=await p.evaluate(async()=>{
       openInv('INV1');
       const M=invModel(),mk=M.firstOpen;
@@ -61,15 +60,14 @@ export default async function(){
       return earned>0&&M.tpay.dep2===earned&&!AmanaModel.settlement(M,'dep2').pending&&
         !invComputeMonth(M,M.firstOpen).rows.some(r=>r.deps.some(d=>d.depId==='dep2'&&d.total));
     },earned));
-    await p.click('[data-settle="dep2"]');
-    await p.selectOption('#settleWallet','w1');
+    await review('payout','INV1','dep2','w1');
     await p.click('#cfOk');
     await p.waitForFunction(()=>!_saving&&invModel().tpay.dep2===0);
     check('Окончательный расчёт не затрагивает второй вклад',await p.evaluate(({prev,earned})=>{
       const M=invModel();
       return M.tpay.dep1>0&&M.tcapNow.dep1===0&&M.tcapNow.dep2===0&&
-        R2(prev-S.wallets.find(w=>w.id==='w1').balance)===1015501+Math.ceil(earned)&&
-        !document.querySelector('[data-settle="dep2"]');
+        R2(prev-S.wallets.find(w=>w.id==='w1').balance)===1000000+Math.ceil(earned)&&
+        !AmanaModel.settlement(M,"dep2").pending;
     },{prev,earned}));
     noErrors('Закрытие',errs);
   }finally{await ctx.close();}

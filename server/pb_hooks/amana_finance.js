@@ -182,21 +182,24 @@ function validate(ctx) {
     const previous=model.build(before),next=model.build(data);
     if(group.length){
       const {settleDep:id,settlementId,wallet}=group[0].data;
-      const t=previous.tranches[id],plan=model.settlement(previous,id);
-      if(!t||!plan.total||plan.cap<0||plan.pay<0||(!plan.cap&&plan.pending)||model.unsettledLoss(previous,id))bad('Проверьте остатки и расчёт последнего месяца');
-      const expected={withdraw:plan.cap,payout:plan.pay,inv_out:plan.cap,inv_pay:plan.pay,other_exp:plan.extra};
-      if(!group.some(s=>s.c==='invOps'&&s.id===settlementId))bad('Нет основной записи расчёта');
+      const main=group.find(s=>s.c==='invOps'&&s.id===settlementId)?.data;
+      const t=previous.tranches[id],plan=main&&model.finalTransfer(previous,id,main.type,main.amount);
+      if(!t||!plan||model.unsettledLoss(previous,id))bad('Проверьте остатки и расчёт последнего месяца');
+      const at=Date.parse(main.date?.$date),withdraw=main.type==='withdraw';
+      if(at!==now&&(!withdraw||day(main.date)>=currentDay))bad('Нужна дата сервера или предыдущий день вывода');
+      if(withdraw&&previous.capEvents.some(e=>e.depId===id&&+e._d>at))bad('Есть более поздние операции по вкладу');
+      const expected={[main.type]:plan.amount,[withdraw?'inv_out':'inv_pay']:plan.amount,other_exp:plan.extra};
       for(const s of changed){
         const o=s.data;
         if(s.c==='wallets'&&s.id===wallet)continue;
         if(s.c==='invOps'&&s.id===id&&s.exists&&s.existed&&Object.keys({...s.orig,...o}).every(k=>['autoOwn','autoCompany'].includes(k)||equal(s.orig[k],o[k])))continue;
         if(s.existed||!s.exists||!group.includes(s)||o.settlementId!==settlementId||o.settleDep!==id||
-          o.auto!==true||o.wallet!==wallet||Date.parse(o.date?.$date)!==now||!expected[o.type]||
+          o.auto!==true||o.wallet!==wallet||Date.parse(o.date?.$date)!==at||!expected[o.type]||
           cents(o.amount)!==cents(expected[o.type])||(s.c==='invOps'&&(o.depId!==id||o.invId!==t.invId||Date.parse(o.createdAt?.$date)!==now)))bad('Расчёт изменился. Откройте вклад заново');
         delete expected[o.type];
       }
       const op=next.tranches[id].op;
-      if(Object.values(expected).some(Boolean)||op.autoOwn||op.autoCompany||cents(next.tcapNow[id])||cents(next.tpay[id]))bad('Не удалось полностью рассчитаться по вкладу');
+      if(Object.values(expected).some(Boolean)||op.autoOwn||op.autoCompany||cents(next.tcapNow[id])||cents(next.tpay[id])!==(withdraw?cents(previous.tpay[id]):0))bad('Остатки вклада изменились. Проверьте сумму');
     }
     for(const s of changed.filter(s=>s.c==='investors'&&s.exists&&s.data.archived&&(!s.existed||!s.orig.archived))){const b=next.bal[s.id]||{};if(Object.values(next.tranches).some(t=>t.invId===s.id&&!next.tcapNow[t.id]&&model.settlement(next,t.id).pending))bad('Дождитесь расчёта последнего месяца');
       if(cents(b.capital)||cents(b.payable))bad('Участника можно архивировать только с нулевым капиталом и прибылью к выплате');}
@@ -208,6 +211,7 @@ function validate(ctx) {
         }
         if(d.autoCompany&&data.investors.find(i=>i.id===d.invId)?.role!=='founder')bad('Прибыль компании доступна только учредителю');
       }
+      if(s.exists&&!s.existed&&d.type==='withdraw'&&d.depId&&!d.settlementId&&!cents(next.tcapNow[d.depId]))bad('Обновите страницу для полного вывода капитала');
       if(s.exists&&d.type==='reinvest'&&d.depId&&model.settlement(previous,d.depId)?.locked)bad('По вкладу уже произведён расчёт');
       if(s.exists&&s.existed&&(d.autoOwn||d.autoCompany)&&model.settlement(previous,s.id)?.locked)bad('Вклад закрывается');
       if(d.type==='reinvest'&&(d.month||d.auto||linked(s.orig||{}))){

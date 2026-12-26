@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Amana CRM"/>
 <meta name="theme-color" content="#060a07"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet"/>
-<script src="./vendor/amana-model/model.js?v=4"></script>
+<script src="./vendor/amana-model/model.js?v=5"></script>
 <script type="module">
 // CRM работает только со своим сервером. Старый публичный адрес ведёт на основной сайт.
 const v=encodeURIComponent(typeof CRM_VERSION==='string'?CRM_VERSION:'');
@@ -1834,7 +1834,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div id="fdOverlay"><div class="fdo-title" id="fdo_title"></div><div id="fdo_body"></div><div class="fdo-btns"><button class="fdo-reset" id="fdo_reset">Сбросить</button><button class="fdo-apply" id="fdo_apply">Применить</button></div></div>
 <div id="confirmLayer"></div>
 
-<script src="./vendor/amana-ui/investors.js?v=4"></script>
+<script src="./vendor/amana-ui/investors.js?v=5"></script>
 <script src="./vendor/amana-ui/reports.js?v=2"></script>
 <script src="./vendor/amana-ui/common.js?v=1"></script>
 <script src="./vendor/amana-ui/lists.js?v=2"></script>
@@ -1982,7 +1982,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='26.12.2026 · закрытие вклада';
+const CRM_VERSION='26.12.2026 · вывод капитала и расчёт прибыли';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -6399,7 +6399,7 @@ function invOpHint(){
     field('ioAll').disabled=!i||i.archived||max<=0;
   }
   const whole=field('ioWhole');
-  whole.hidden=t!=='payout'||!tr||!i||i.archived||max<1||Number.isInteger(max);
+  whole.hidden=!!AmanaModel.finalTransfer(limits.M,limits.depId,t,max)||t!=='payout'||!tr||!i||i.archived||max<1||Number.isInteger(max);
   if(!whole.hidden)whole.textContent='Целыми рублями · '+invMoney(Math.floor(max));
   const walletUnavailable=IO_META[t].wallet&&(!w||w.archived);
   field('ioBtn').disabled=!i||i.archived||walletUnavailable||max!==null&&(!tr||max<=0||amt>max);
@@ -6464,25 +6464,38 @@ async function saveInvOp(verified){
     if(amt>depPay){toast('К выплате по этому вкладу '+fmt(depPay)+' ₽','ter');return;}
     if(t==='payout'&&amt>wb){walletBlock('На счёте «'+esc(w.name)+'» '+fmt(wb)+' ₽, а нужно '+fmt(amt)+' ₽.');return;}
   }
+  const plan=AmanaModel.finalTransfer(M,depId,t,amt);
+  if(plan){
+    if(plan.extra&&!can('kassa_ops'))return toast('Для доплаты нужны права на операции кассы','ter');
+    if(plan.total>wb)return walletBlock('С учётом доплаты компании нужно '+invMoney(plan.total)+'. Выберите другой счёт.');
+    if(t==='withdraw'&&M.capEvents.some(e=>e.depId===depId&&e._d>d))return markFieldError('ioDate','Есть более поздние операции по вкладу. Выберите дату после них.');
+    if(AmanaModel.unsettledLoss(M,depId))return toast('Сначала закройте месяц с убытком по вкладу','ter');
+  }
   const desc=document.getElementById('ioDesc').value.trim();
   const commit=async()=>{
     _saving=true;const btn=document.getElementById('ioBtn');btn.classList.add('saving');
     try{
       const{db,doc,collection,writeBatch}=window.DB;const bt=writeBatch(db);
       const opRef=doc(collection(db,'invOps'));let kId=null;
+      const issued=plan?plan.total:amt;
+      const link=plan?{settlementId:opRef.id,settleDep:depId}:{};
+      const stamp=plan?window.DB.serverTimestamp():new Date();
+      const date=plan&&dayKey(d)===dayKey(new Date())?stamp:d;
+      if(plan&&(tr.op.autoOwn||tr.op.autoCompany))bt.update(doc(db,'invOps',depId),{autoOwn:false,autoCompany:false});
+      if(plan?.extra)bt.set(doc(collection(db,'kassaOps')),{...link,type:'other_exp',amount:plan.extra,wallet:w.id,walletName:w.name,date,dateStr:fmtD(d),auto:true,desc:'Доплата компании · '+i.name+' · '+meta.title+' · выдано '+invMoney(issued)});
       if(meta.wallet){
         const kRef=doc(collection(db,'kassaOps'));kId=kRef.id;
         const dir=kTypeMeta[meta.k].dir==='in'?1:-1;
-        const short=walletShort({[w.id]:dir*amt});if(short){walletBlock(short);return;}
-        bt.set(kRef,{type:meta.k,amount:amt,wallet:w.id,walletName:w.name||'',desc:kTypeMeta[meta.k].name+': '+i.name+(desc?' ('+desc+')':''),date:d,dateStr:fmtD(d),auto:true,refType:'investor',refId:i.id,invOpId:opRef.id});
-        bt.update(doc(db,'wallets',w.id),WINC(dir*amt));
+        const short=walletShort({[w.id]:dir*issued});if(short){walletBlock(short);return;}
+        bt.set(kRef,{...link,type:meta.k,amount:amt,wallet:w.id,walletName:w.name||'',desc:kTypeMeta[meta.k].name+': '+i.name+(desc?' ('+desc+')':''),date,dateStr:fmtD(d),auto:true,refType:'investor',refId:i.id,invOpId:opRef.id});
+        bt.update(doc(db,'wallets',w.id),WINC(dir*issued));
       }
-      bt.set(opRef,{invId:i.id,invName:i.name,type:t,amount:amt,date:d,dateStr:fmtD(d),desc,wallet:w&&meta.wallet?w.id:'',walletName:w&&meta.wallet?w.name:'',kassaOpId:kId,auto:false,createdAt:new Date(),...extra});
-      await bt.commit(meta.wallet?{wallets:{[w.id]:(kTypeMeta[meta.k].dir==='in'?1:-1)*amt}}:undefined);
+      bt.set(opRef,{invId:i.id,invName:i.name,type:t,amount:amt,date,dateStr:fmtD(d),desc,wallet:w&&meta.wallet?w.id:'',walletName:w&&meta.wallet?w.name:'',kassaOpId:kId,auto:!!plan,createdAt:stamp,...link,...extra});
+      await bt.commit(meta.wallet?{wallets:{[w.id]:(kTypeMeta[meta.k].dir==='in'?1:-1)*issued}}:undefined);
       let lg='';
       if(extra.pct!==undefined)lg=' ('+extra.pct+'% инвестору'+(extra.endDate?', срок до '+extra.endStr:', без срока')+')';
       if(tr)lg=' (вклад от '+fmtD(tr.date)+')';
-      await logA('Инвесторы: '+INV_OP[t].name.toLowerCase(),i.name+' — '+fmt(amt)+' ₽'+lg+(meta.wallet?' ('+w.name+')':''));
+      await logA('Инвесторы: '+INV_OP[t].name.toLowerCase(),i.name+' — '+fmt(issued)+' ₽'+(plan?.extra?' (доплата компании '+invMoney(plan.extra)+')':'')+lg+(meta.wallet?' ('+w.name+')':''));
       closeM('mInvOp');toast({deposit:'Вклад внесён',withdraw:'Капитал выведен',reinvest:'Прибыль добавлена к вкладу',payout:'Выплата записана'}[t],'tok');
     }catch(e){toast('Ошибка: '+e.message,'ter');console.error(e);}
     finally{_saving=false;btn.classList.remove('saving');}
@@ -6491,7 +6504,7 @@ async function saveInvOp(verified){
     const review=investmentReview(t,amt,limits,d,desc,i);
     if(!verified){
       const title=review.early?'Досрочный вывод капитала':meta.title;
-      showConfirm(title,review.msg,()=>saveInvOp(review.version),{label:t==='withdraw'?'Вывести капитал':meta.btn});
+      showConfirm(title,'<div class="audit-choice">'+review.msg+'</div>',()=>saveInvOp(review.version),{label:plan?.extra?'Выдать '+invMoney(plan.total):t==='withdraw'?'Вывести капитал':meta.btn});
       return;
     }
     if(verified!==review.version){
@@ -6566,55 +6579,10 @@ function invPersonStats(M,invId){
   return{months,avg,all,prelim,closedCount:closed.length};
 }
 function setInvYear(y,pool){if(pool){S.invPoolYear=y;renderInvestors();}else{S.invYear=y;renderInvDetail();}}
-function settlementControls(M,t,i){
-  const a=AmanaModel.settlement(M,t.id);
-  if(a.cap<0||a.pay<0)return '';
-  if(!a.cap&&a.pending)return '<p class="ux-hint">Ожидает окончательного расчёта · '+mkLabel(a.until)+'</p>';
-  if(!a.total||i.archived||!can('inv_ops'))return '';
-  return '<button class="btn bgh" style="margin:6px 0 14px;width:100%" data-settle="'+esc(t.id)+'" onclick="reviewSettlement(this.dataset.settle)">'+(a.cap?'Закрыть вклад':'Завершить расчёт')+'</button>';
-}
-function reviewSettlement(id){
-  const M=invModel(),t=M.tranches[id],a=AmanaModel.settlement(M,id);
-  if(!a||!a.total||(!a.cap&&a.pending)||!can('inv_ops'))return;
-  if(a.extra&&!can('kassa_ops'))return toast('Для доплаты нужны права на операции кассы','ter');
-  if(AmanaModel.unsettledLoss(M,id))return toast('Сначала закройте месяц с убытком по вкладу','ter');
-  const i=S.inv.find(x=>x.id===t.invId),ws=activeWallets();
-  if(!ws.length)return toast('Нет открытых счетов','ter');
-  const row=(k,n)=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+k+'</span><b class="nw">'+invMoney(n)+'</b></div>';
-  const html='<div class="audit-choice"><b>'+invEsc(i.name)+'</b> · вклад от '+fmtD(t.date)+
-    row('Капитал',a.cap)+row('Начисленная прибыль',a.pay)+row('Доплата компании',a.extra)+row('Выдать сейчас',a.total)+
-    '<label class="lbl" for="settleWallet">С какого счёта</label><select class="inp" id="settleWallet" style="width:100%">'+ws.map(w=>'<option value="'+esc(w.id)+'">'+esc(w.name)+' · '+invMoney(w.balance)+'</option>').join('')+'</select><p>'+
-    (a.cap?'Автоматический реинвест отключится. После вывода новые поступления не принесут прибыли по этому вкладу. Прибыль за незакрытые месяцы выплатите отдельно после расчёта за '+mkLabel(a.until)+'.':'После выплаты вклад будет закрыт.')+
-    '</p>Отменить выплату по частям нельзя.</div>';
-  let select;
-  showConfirm(a.cap?'Закрыть вклад?':'Завершить расчёт?',html,()=>commitSettlement(id,a,select.value),{label:'Выдать '+invMoney(a.total)});
-  select=field('settleWallet');
-}
-async function commitSettlement(id,a,wid){
-  if(_saving)return;
-  const M=invModel(),t=M.tranches[id],w=activeWallets().find(x=>x.id===wid);
-  if(!w||JSON.stringify(a)!==JSON.stringify(AmanaModel.settlement(M,id)))return toast('Данные изменились. Проверьте сумму заново','ter');
-  const i=S.inv.find(x=>x.id===t.invId),eff={[wid]:-a.total},short=walletShort(eff);
-  if(short)return walletBlock(short);
-  _saving=true;
-  try{
-    const {db,doc,collection,writeBatch,serverTimestamp}=window.DB,bt=writeBatch(db);
-    const ref=c=>doc(collection(db,c)),first=ref('invOps'),date=serverTimestamp();
-    const desc='Закрытие вклада от '+fmtD(t.date)+' · '+i.name+' · всего '+invMoney(a.total);
-    const base={date,wallet:wid,walletName:w.name,auto:true,settlementId:first.id,settleDep:id,desc};
-    for(const [type,kind,amount] of [['withdraw','inv_out',a.cap],['payout','inv_pay',a.pay]]){
-      if(!amount)continue;
-      const op=type==='withdraw'||!a.cap?first:ref('invOps'),k=ref('kassaOps');
-      bt.set(op,{...base,type,amount,invId:i.id,invName:i.name,depId:id,kassaOpId:k.id,createdAt:date});
-      bt.set(k,{...base,type:kind,amount,refType:'investor',refId:i.id,invOpId:op.id});
-    }
-    if(a.extra)bt.set(ref('kassaOps'),{...base,type:'other_exp',amount:a.extra,desc:'Доплата компании · '+desc});
-    if(t.op.autoOwn||t.op.autoCompany)bt.update(doc(db,'invOps',id),{autoOwn:false,autoCompany:false});
-    bt.update(doc(db,'wallets',wid),WINC(-a.total));
-    await bt.commit({wallets:eff});
-    await logA('Закрытие вклада',desc+' · доплата компании '+invMoney(a.extra)+' · '+w.name);
-    toast(a.pending?'Капитал выведен. Осталось дождаться расчёта':'Вклад закрыт','tok');
-  }catch(e){toast(e.message,'ter');console.error(e);}finally{_saving=false;}
+function settlementHint(M,id){
+  const a=AmanaModel.settlement(M,id);
+  if(a.cap||!a.pending)return '';
+  return '<p class="ux-hint">Ожидает окончательного расчёта · '+mkLabel(a.until)+'</p>';
 }
 function invDepsHtml(M,i){
   const isF=i.role==='founder';
@@ -6631,7 +6599,7 @@ function invDepsHtml(M,i){
     const termTxt='<span class="nw">с '+fmtD(t.date)+'</span>'+(t.termEnd?' '+invTermCell(M,t):' · <span class="nw">без срока</span>');
     return'<div class="inv-dep'+(gone?' gone':'')+'"><div class="inv-dep-l"><div class="inv-dep-t"><span class="nw">'+fmt(t.amount)+' ₽'+(isF?'':' · '+t.pct+'%')+'</span>'+status+'</div><div class="inv-dep-s">'+termTxt+'</div><div class="inv-dep-s">в пуле '+fmt(cap)+' ₽'+(pay>0.004?' · <span class="cy">к выплате '+fmt(pay)+' ₽</span>':'')+'</div></div>'+
       '<div class="inv-dep-r"><div class="inv-dep-e '+(e<0?'cr':'cg')+'">'+invMoney(e,true)+'</div><div class="inv-dep-s">'+(avg!==null?invRentFmt(avg)+' в мес.':'нет закрытых мес.')+'</div></div>'+edit+'</div>'+
-      autoControls(isF,t,gone||autoExpired(t),M)+settlementControls(M,t,i);
+      autoControls(isF,t,gone||autoExpired(t),M)+settlementHint(M,t.id);
   }).join('');
   return'<div class="card" style="margin-bottom:14px;padding-bottom:6px"><div class="ct">Вклады</div>'+rows+'</div>';
 }

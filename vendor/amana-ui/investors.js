@@ -267,12 +267,19 @@ function invLogResult(M,invId,filter){
 
 // Остатки для проверки до записи. Берём ровно тот вклад и счёт,
 // которые выбраны в форме. Саму запись по-прежнему проверяет сервер.
+function transferNotice(plan){
+  if(!plan)return '';
+  const message=plan.type==='withdraw'?'Автоматический реинвест отключится. После вывода новая прибыль не начисляется. Прибыль за время до вывода выплатите отдельно после расчёта месяца.':'После выплаты вклад будет завершён.';
+  return (plan.extra?uxRow('Доплата компании',invMoney(plan.extra))+uxRow('Выдать',invMoney(plan.total),'cg'):'')+
+    '<div class="ux-hint">'+message+'</div>';
+}
 function investmentEffect(type,amount,limits){
   const {b,w,wb,depCap,depPay}=limits;
   const capital=type==='withdraw'?-amount:type==='deposit'||type==='reinvest'?amount:0;
-  const cash=type==='deposit'?amount:type==='reinvest'?0:-amount;
+  const plan=AmanaModel.finalTransfer(limits.M,limits.depId,type,amount);
+  const cash=type==='deposit'?amount:type==='reinvest'?0:-(plan?.total??amount);
   const profit=type==='payout'||type==='reinvest'?-amount:0;
-  return {capital:invR(b.capital+capital),depCap:invR(depCap+capital),payable:invR(b.payable+profit),
+  return {plan,capital:invR(b.capital+capital),depCap:invR(depCap+capital),payable:invR(b.payable+profit),
     depPay:invR(depPay+profit),wallet:w&&type!=='reinvest'?invR(wb+cash):null};
 }
 function investmentPreview(type,amount,limits){
@@ -298,7 +305,7 @@ function investmentPreview(type,amount,limits){
     ${result.wallet===null?'':uxRow('На счёте «'+(w?.name||'')+'»',invMoney(result.wallet))}
     ${uxRow('Прибыль к выплате',invMoney(result.payable))}
     ${type!=='withdraw'?uxRow('Из неё по этому вкладу',invMoney(result.depPay)):''}
-    <div class="ss">${hint}</div>`;
+    ${result.plan?transferNotice(result.plan):'<div class="ss">'+hint+'</div>'}`;
 }
 function refreshInvestmentPreview(){
   if(!field('mInvOp')?.classList.contains('on'))return;
@@ -328,9 +335,9 @@ function investmentReview(type,amount,limits,date,description,participant){
   const {w,tr,depId,b,wb,depCap,depPay}=limits;
   const early=type==='withdraw'&&tr?.termEnd&&tr.termEnd>date;
   const version=JSON.stringify([type,amount,participant.id,participant.name,depId,tr?.pct,tr?.termEnd,
-    type==='reinvest'?null:[w?.id,w?.name,wb],depCap,depPay,b.payable,b.capital,dayKey(date),description]);
+    type==='reinvest'?null:[w?.id,w?.name,wb],depCap,depPay,b.payable,b.capital,dayKey(date),description,AmanaModel.finalTransfer(limits.M,depId,type,amount)]);
   const after=investmentEffect(type,amount,limits);
-  const msg=uxRow('Участник',participant.name)+uxRow('Вклад от',fmtD(tr.date))+uxRow('Сумма',invMoney(amount))+
+  const msg=uxRow('Участник',participant.name)+uxRow('Вклад от',fmtD(tr.date))+uxRow('Сумма',invMoney(amount))+transferNotice(after.plan)+
     uxRow('Дата операции',fmtD(date))+(w&&type!=='reinvest'?uxRow('Остаток на счёте «'+w.name+'»',invMoney(after.wallet)):'<div class="ux-hint">Остатки в кассе не изменятся.</div>')+
     uxRow('Капитал после операции',invMoney(after.capital))+uxRow('Прибыль к выплате',invMoney(after.payable))+
     (early?'<div class="ux-warning">Досрочный вывод. Срок вклада заканчивается '+fmtD(tr.termEnd)+'.</div>':'');
