@@ -19,33 +19,32 @@ export default async function(){
     await p.click('[data-pay-debt="c1"]');
     check('33. Оплата привязана к выбранной сделке',await p.evaluate(()=>koSelectionValid()&&field('koClientId').value==='c1'&&parseNum(field('koAmt').value)===koOutstanding(S.clients.find(x=>x.id==='c1'))));
     await p.fill('#koAmt','5000,25');
-    await p.click('#splitAdd');
-    await p.fill('#splitRows input','2000,15');
+    check('33. Для закупки только один счёт',await p.evaluate(()=>!field('splitAdd')&&!field('purchaseSplit')&&field('koWalletToRow').style.display==='none'));
     const before=await p.evaluate(()=>Object.fromEntries(S.wallets.map(w=>[w.id,w.balance])));
-    check('33. Распределение с копейками без переполнения',await p.evaluate(()=>purchaseParts(5000.25,'w1').parts[0].amount===3000.1&&field('mKassa').firstElementChild.scrollWidth<=320));
-    check('33. Видна сумма с основного счёта',await p.evaluate(()=>field('splitHint').innerText.includes(rubText(3000.1))));
+    check('33. Старая форма с двумя счетами отклоняется без списаний',await p.evaluate(async b=>{
+      const {writeBatch,db,collection,doc}=window.DB,batch=writeBatch(db);
+      for(const wallet of ['w1','w2']){
+        batch.set(doc(collection(db,'kassaOps')),{type:'purchase',amount:10,wallet,
+          auto:false,date:new Date(),refType:'client',refId:'c1',desc:'Закупка'});
+        batch.update(doc(db,'wallets',wallet),WINC(-10));
+      }
+      try{await batch.commit({wallets:{w1:-10,w2:-10},expect:purchaseChecks('c1')});return false;}
+      catch(e){return e.message.includes('выберите один счёт')&&!purchasePaid('c1')&&S.wallets.every(w=>w.balance===b[w.id]);}
+    },before));
     await p.selectOption('#koWallet','w2');
-    check('33. При совпадении счетов выбор сброшен, сумма остаётся для проверки',await p.evaluate(()=>
-      !field('splitRows').querySelector('select').value&&purchaseParts(5000.25,'w2').error&&
-      parseNum(field('splitRows').querySelector('input').value)===2000.15&&!purchasePaid('c1')));
-    await p.selectOption('#koWallet','w1');
-    await p.selectOption('#splitRows select','w2');
-    await p.fill('#splitRows input','5000,26');
-    await p.click('#koCommit');await wait(p,150);
-    check('33. Лишняя копейка не списана',await p.evaluate(()=>!purchasePaid('c1')&&!!field('mKassa').querySelector('[aria-invalid=true]')));
-    await p.fill('#splitRows input','2000,15');
     await p.evaluate(()=>{walletByVal('w2').balance=2000;});
     await p.click('#koCommit');
-    check('33. Недостаток на втором счёте не списывает первый',await p.evaluate(b=>
+    check('33. Нехватка на выбранном счёте не затрагивает остальные',await p.evaluate(b=>
       !!field('confirmLayer').querySelector('.confirm-title')&&walletByVal('w1').balance===b.w1&&!purchasePaid('c1'),before));
     await p.evaluate(b=>{closeConfirmation();walletByVal('w2').balance=b.w2;},before);
+    await p.selectOption('#koWallet','w1');
     let body;
     p.on('request',req=>{if(req.url().endsWith('/api/amana/commit'))body=req.postDataJSON();});
     await p.click('#koCommit');await p.waitForFunction(()=>purchasePaid('c1')===5000.25);
-    check('33. Оба списания в одном запросе',body?.ops?.filter(o=>o.c==='kassaOps').length===2);
-    check('33. Куплен один товар, остальные долги не затронуты, оба счёта сходятся',await p.evaluate(b=>{
+    check('33. В запросе одно списание',body?.ops?.filter(o=>o.c==='kassaOps').length===1);
+    check('33. Сумма списывается только с выбранного счёта',await p.evaluate(b=>{
       const calc=walletCalc();
-      return purchasePaid('c0')===0&&purchasesOf('c1').length===2&&R2(b.w1-walletByVal('w1').balance)===3000.1&&R2(b.w2-walletByVal('w2').balance)===2000.15&&S.wallets.every(w=>R2(calc[w.id]-w.balance)===0);
+      return purchasePaid('c0')===0&&purchasesOf('c1').length===1&&R2(b.w1-walletByVal('w1').balance)===5000.25&&b.w2===walletByVal('w2').balance&&S.wallets.every(w=>R2(calc[w.id]-w.balance)===0);
     },before));
     await p.evaluate(()=>{openKassaOp();field('koClientSearch').value='00003';koClientSearchInput();});
     await p.press('#koClientSearch','ArrowDown');await p.press('#koClientSearch','Enter');
@@ -80,23 +79,9 @@ export default async function(){
     await p.evaluate(()=>{openKassaOp();koClientPick('c2');});
     await p.selectOption('#koWallet','w1');
     await p.fill('#koAmt','6000,08');
-    await p.click('#splitAdd');
-    await p.selectOption('#splitRows select','w2');
-    await p.fill('#splitRows input','2000,05');
-    await p.click('#splitAdd');
-    await p.locator('#splitRows input').nth(1).fill('1000,01');
-    check('33. Видны разные суммы трёх счетов, повторный выбор недоступен',await p.evaluate(id=>{
-      const list=purchaseParts(6000.08,'w1').parts;
-      return list.length===3&&list[0].amount===3000.02&&list[1].amount===2000.05&&list[2].id===id&&list[2].amount===1000.01&&
-        field('splitAdd').hidden&&[...field('splitRows').querySelectorAll('select')].every(e=>e.options.length===1)&&
-        field('splitRows').querySelectorAll('input[aria-label]').length===2;
-    },third));
     await p.click('#koCommit');await p.waitForFunction(()=>purchasePaid('c2')===6000.08);
-    check('33. Оплата с трёх счетов прошла вместе, долг уменьшен на общую сумму',await p.evaluate(id=>{
-      const calc=walletCalc(),c=S.clients.find(x=>x.id==='c2');
-      return walletByVal(id).balance===999.99&&purchasesOf('c2').length===3&&koOutstanding(c)===R2(c.cost-6000.08)&&
-        S.wallets.every(w=>R2(calc[w.id]-w.balance)===0);
-    },third)&&body.ops.filter(o=>o.c==='kassaOps').length===3);
+    check('33. При трёх счетах всё равно одно списание',await p.evaluate(id=>
+      walletByVal(id).balance===2000&&purchasesOf('c2').length===1&&koOutstanding(S.clients.find(x=>x.id==='c2'))===R2(S.clients.find(x=>x.id==='c2').cost-6000.08),third));
     await p.evaluate(()=>{openKassaEdit('manual1');});
     await p.fill('#koAmt','1200');await p.click('#koCommit');
     await p.evaluate(()=>{S.kassaOps.find(o=>o.id==='manual1').desc='Изменено на другом устройстве';});

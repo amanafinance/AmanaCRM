@@ -152,12 +152,22 @@ function validate(ctx) {
     }else if(delta!==(expected[id]||0))bad('Изменение остатка счёта не совпадает с кассой');
     if(expected[id]&&!w.dirty)bad('Изменение кассы должно менять остаток счёта');
   }
+  const purchaseAccounts=new Map();
   for(const s of changed.filter(s=>s.c==='kassaOps'&&s.exists&&s.data.type==='purchase')){
+    // Запрет распространяется на новые списания, в том числе из старых вкладок.
+    if(!s.existed){
+      const {refId,wallet}=s.data;
+      if(purchaseAccounts.has(refId)&&purchaseAccounts.get(refId)!==wallet)bad('Для одной оплаты поставщику выберите один счёт.');
+      purchaseAccounts.set(refId,wallet);
+    }
     const d=load('clients',s.data.refId||'missing');if(!d.exists)bad('Договор закупки не найден');
     const total=cash().filter(o=>o.type==='purchase'&&o.refId===d.id).reduce((n,o)=>n+cents(o.amount),0);
     if(total>cents(d.data.cost))bad('Закупка больше себестоимости');
   }
-  if(changed.some(s=>['investors','invOps','invMonths'].includes(s.c))){
+  const entries=changed.filter(s=>['invOps','kassaOps'].includes(s.c));
+  if(entries.some(s=>s.existed&&s.orig.settlementId))bad('Нельзя изменить часть окончательного расчёта');
+  const group=entries.filter(s=>s.exists&&s.data.settlementId);
+  if(group.length||changed.some(s=>['investors','invOps','invMonths'].includes(s.c))){
     const closing=changed.filter(s=>s.c==='invMonths');
     const linked=o=>o.type==='reinvest'&&o.auto===true&&!!o.month;
     if(closing.length>1)bad('Закрывайте по одному месяцу');
@@ -170,7 +180,29 @@ function validate(ctx) {
     const data={};for(const c of ['clients','payments','kassaOps','investors','invOps','invMonths','wallets'])data[c]=rows(c);
     const model=require(`${__hooks}/amana_model.js`),before={...data,invOps:rows('invOps',true),invMonths:rows('invMonths',true)};
     const previous=model.build(before),next=model.build(data);
-    for(const s of changed.filter(s=>s.c==='investors'&&s.exists&&s.data.archived&&(!s.existed||!s.orig.archived))){const b=next.bal[s.id]||{};if(cents(b.capital)||cents(b.payable))bad('Участника можно архивировать только с нулевым капиталом и прибылью к выплате');}
+    if(group.length){
+      const {settleDep:id,settlementId,wallet}=group[0].data;
+      const main=group.find(s=>s.c==='invOps'&&s.id===settlementId)?.data;
+      const t=previous.tranches[id],plan=main&&model.finalTransfer(previous,id,main.type,main.amount);
+      if(!t||!plan||model.unsettledLoss(previous,id))bad('Проверьте остатки и расчёт последнего месяца');
+      const at=Date.parse(main.date?.$date),withdraw=main.type==='withdraw';
+      if(at!==now&&(!withdraw||day(main.date)>=currentDay))bad('Нужна дата сервера или предыдущий день вывода');
+      if(withdraw&&previous.capEvents.some(e=>e.depId===id&&+e._d>at))bad('Есть более поздние операции по вкладу');
+      const expected={[main.type]:plan.amount,[withdraw?'inv_out':'inv_pay']:plan.amount,other_exp:plan.extra};
+      for(const s of changed){
+        const o=s.data;
+        if(s.c==='wallets'&&s.id===wallet)continue;
+        if(s.c==='invOps'&&s.id===id&&s.exists&&s.existed&&Object.keys({...s.orig,...o}).every(k=>['autoOwn','autoCompany'].includes(k)||equal(s.orig[k],o[k])))continue;
+        if(s.existed||!s.exists||!group.includes(s)||o.settlementId!==settlementId||o.settleDep!==id||
+          o.auto!==true||o.wallet!==wallet||Date.parse(o.date?.$date)!==at||!expected[o.type]||
+          cents(o.amount)!==cents(expected[o.type])||(s.c==='invOps'&&(o.depId!==id||o.invId!==t.invId||Date.parse(o.createdAt?.$date)!==now)))bad('Расчёт изменился. Откройте вклад заново');
+        delete expected[o.type];
+      }
+      const op=next.tranches[id].op;
+      if(Object.values(expected).some(Boolean)||op.autoOwn||op.autoCompany||cents(next.tcapNow[id])||cents(next.tpay[id])!==(withdraw?cents(previous.tpay[id]):0))bad('Остатки вклада изменились. Проверьте сумму');
+    }
+    for(const s of changed.filter(s=>s.c==='investors'&&s.exists&&s.data.archived&&(!s.existed||!s.orig.archived))){const b=next.bal[s.id]||{};if(Object.values(next.tranches).some(t=>t.invId===s.id&&!next.tcapNow[t.id]&&model.settlement(next,t.id).pending))bad('Дождитесь расчёта последнего месяца');
+      if(cents(b.capital)||cents(b.payable))bad('Участника можно архивировать только с нулевым капиталом и прибылью к выплате');}
     for(const s of changed.filter(s=>s.c==='invOps')){
       const d=s.exists?s.data:s.orig;
       if(s.exists){
@@ -179,6 +211,9 @@ function validate(ctx) {
         }
         if(d.autoCompany&&data.investors.find(i=>i.id===d.invId)?.role!=='founder')bad('Прибыль компании доступна только учредителю');
       }
+      if(s.exists&&!s.existed&&d.type==='withdraw'&&d.depId&&!d.settlementId&&!cents(next.tcapNow[d.depId]))bad('Обновите страницу для полного вывода капитала');
+      if(s.exists&&d.type==='reinvest'&&d.depId&&model.settlement(previous,d.depId)?.locked)bad('По вкладу уже произведён расчёт');
+      if(s.exists&&s.existed&&(d.autoOwn||d.autoCompany)&&model.settlement(previous,s.id)?.locked)bad('Вклад закрывается');
       if(d.type==='reinvest'&&(d.month||d.auto||linked(s.orig||{}))){
         if(!linked(d)||!closing.length||!d.depId||d.wallet||d.kassaOpId)bad('Автоматический реинвест связан с закрытием месяца');
         if(s.exists&&(Date.parse(d.date?.$date)!==now||Date.parse(d.createdAt?.$date)!==now))bad('Нужна дата закрытия месяца');

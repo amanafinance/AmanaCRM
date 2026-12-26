@@ -50,9 +50,6 @@ body :is(.ux-grid,.ux-stack,.ux-tools) .btn,body .mft .btn{white-space:normal;he
 #kWallets>.sc:first-child .sv{color:var(--text);font-size:var(--fs-2xl)!important}
 #koClientDropdown .selected,#koClientDropdown button:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
 #koClientDropdown .ux-hint{padding-inline:12px}
-#purchaseSplit{margin-bottom:12px}
-.split-row{border-top:1px solid var(--line);padding-top:10px;margin-bottom:12px}
-.split-row label:first-child{grid-column:1/-1}
 #debtSearch{margin-top:12px}
 #koImpact>b{display:block;padding-block:4px}
 @media(max-width:768px){
@@ -549,6 +546,8 @@ body.light #dStats .portfolio-now>.sc:first-child .ss,body.light .report-caption
 .io-amount-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
 .io-amount-label .lbl{margin-bottom:0}
 #ioAmountRow .btn{color:var(--green)}
+#ioWhole[hidden]{display:none}
+#ioWhole{margin-top:8px;min-height:44px;white-space:normal;width:100%}
 #ioHint,#idHint,.inv-next{line-height:1.5}
 #ioHint .report-caption b{white-space:normal;overflow-wrap:anywhere}
 #ioHint .ux-row,#idHint .ux-row,#imBody .ux-row{font-size:var(--fs-sm);row-gap:2px;line-height:1.4;padding-block:7px}
@@ -661,7 +660,6 @@ body.light .mf-modal input[type=date]{color-scheme:light}
   .payment-terms{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Сумма закупки остаётся общей, даже если оплачивают с нескольких счетов. */
 .cash-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cash-terms .fgp{min-width:0}
 #koClientHint{overflow-wrap:anywhere;line-height:1.55}
@@ -673,11 +671,6 @@ body.light .mf-modal input[type=date]{color-scheme:light}
 #koImpact{font-size:var(--fs-sm);padding:10px 12px}
 #koImpact .ux-row{padding-block:7px}
 #koImpact .ux-row b{margin-left:auto}
-#splitRows{gap:0}
-#splitHint{overflow-wrap:anywhere}
-#splitRows .split-row{align-items:end;gap:8px}
-#splitRows .split-row .btn{width:auto;min-width:0}
-#splitRows .split-row label{font-size:var(--fs-sm)}
 #koDesc:read-only{font-size:var(--fs-sm)}
 @media(max-width:768px){
   #page-kassa>.ph{flex-direction:row;align-items:center}
