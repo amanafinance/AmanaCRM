@@ -253,6 +253,19 @@ function reinvestPlan(M,d,at=new Date()){
   }
   return items;
 }
-const api={reinvestPlan,installments,build(input){const M=engine(input).build();M._source=input;return M;},month(M,mk){return engine(M._source).month(M,mk);}};
+// К выплате попадают только начисления уже закрытых месяцев.
+function settlement(M,id){
+  const t=M.tranches[id];if(!t)return null;
+  const cap=Math.round((M.tcapNow[id]||0)*100),pay=Math.round((M.tpay[id]||0)*100);
+  const last=!cap&&M.capEvents.filter(e=>e.depId===id&&e.delta<0).pop();
+  const until=last?new Date(+last._d+10800000).toISOString().slice(0,7):M.curMk;
+  const pending=!M.closed[until],total=Math.ceil((cap+pay)/100);
+  const locked=M.ops.some(o=>o.depId===id&&o.settlementId);
+  return {cap:cap/100,pay:pay/100,extra:(total*100-cap-pay)/100,total,until,pending,locked};
+}
+function unsettledLoss(M,id){
+  return M.months.some(m=>!M.closed[m]&&api.month(M,m).rows.some(r=>r.deps.some(d=>d.depId===id&&d.total<0)));
+}
+const api={settlement,unsettledLoss,reinvestPlan,installments,build(input){const M=engine(input).build();M._source=input;return M;},month(M,mk){return engine(M._source).month(M,mk);}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AmanaModel=api;
 })(typeof window!=='undefined'?window:this);
