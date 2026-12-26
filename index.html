@@ -1932,18 +1932,36 @@ function getMonthlyInfo(c){
 
 // ---------- STATS (с учётом скидки на еж. платежах) ----------
 // Платежи, разложенные по договорам (пересчитывается, только когда меняется список платежей)
+const noPayments=Object.freeze([]);
 let _pIdx={src:null,map:new Map()};
 function paysOf(id){
-  if(_pIdx.src!==S.payments){const m=new Map();S.payments.forEach(p=>{let a=m.get(p.clientId);if(!a)m.set(p.clientId,a=[]);a.push(p);});_pIdx={src:S.payments,map:m};}
-  return _pIdx.map.get(id)||[];
+  if(_pIdx.src!==S.payments){
+    const map=new Map();
+    for(const payment of S.payments){
+      const key=payment.clientId;
+      if(!map.has(key))map.set(key,[]);
+      map.get(key).push(payment);
+    }
+    // Неизменившиеся записи имеют прежние ссылки. Сравниваем и порядок,
+    // чтобы учесть исправления, удаления и переносы между договорами.
+    for(const [key,items] of map){
+      const old=_pIdx.map.get(key);
+      if(old&&old.length===items.length&&items.every((p,i)=>p===old[i]))map.set(key,old);
+    }
+    _pIdx={src:S.payments,map};
+  }
+  return _pIdx.map.get(id)||noPayments;
 }
-// Расчёт договора запоминается, пока не изменились сам договор, платежи или дата
 let _stC=new WeakMap(),_stKey='';
 function getStats(c,ap){
   if(ap)return calcStats(c,ap.filter(p=>p.clientId===c.id));
-  const key=dayKey(new Date());if(_stKey!==key||_stC.src!==S.payments){_stC=new WeakMap();_stC.src=S.payments;_stKey=key;}
-  let s=_stC.get(c);if(!s){s=calcStats(c,paysOf(c.id));_stC.set(c,s);}
-  return s;
+  const key=dayKey(new Date());
+  if(_stKey!==key){_stC=new WeakMap();_stKey=key;}
+  const payments=paysOf(c.id),cached=_stC.get(c);
+  if(cached&&cached.payments===payments)return cached.stats;
+  const stats=calcStats(c,payments);
+  _stC.set(c,{payments,stats});
+  return stats;
 }
 function calcStats(c,cp){return window.AmanaModel.installments(c,cp,today(),parseD,R2);}
 function effStatus(c,cs){const price=parseFloat(c.price)||0;if(price>0){const s=cs||getStats(c);if(s.balance<=0)return'завершён';}return'активный';}
@@ -1968,7 +1986,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='23.12.2026 · автоматический реинвест';
+const CRM_VERSION='26.12.2026 · ускорение и выход';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -2005,7 +2023,21 @@ const purchaseDebtLoaded={deals:false,cash:false};
 const checksLoaded={wallets:false,payments:false,persons:false};
 function initApp(){if(_inited)return;_inited=true;installPermGuards();applyPerms();const vEl=document.getElementById('crmVer');if(vEl)vEl.textContent='версия '+CRM_VERSION;initMenuGroups();document.getElementById('dashDate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});restoreRoute();if(window.DB)startAll();else window.addEventListener('dbReady',startAll);}
 async function startAll(){const{live,liveTombs,checkEpoch}=window.DB;await checkEpoch();loadSettings();await liveTombs();if(typeof startInv==='function')startInv();
-  live('persons',{},s=>{S.persons=s.docs.map(d=>({id:d.id,...d.data()}));checksLoaded.persons=true;renderIntegrity();const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();if(pageOn('client')&&S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c)renderDetail(c);}});let c0=false,p0=false;live('clients',{},s=>{S.clients=s.docs.map(d=>({id:d.id,...d.data()}));c0=true;purchaseDebtLoaded.deals=true;if(p0)refreshAll();},e=>toast('Err: '+e.message,'ter'));live('payments',{order:'date'},s=>{S.payments=s.docs.map(d=>({id:d.id,...d.data()}));checksLoaded.payments=true;p0=true;if(c0)refreshAll();},()=>{p0=true;if(c0)refreshAll();});live('wallets',{},s=>{S.wallets=s.docs.map(d=>({id:d.id,...d.data()}));checksLoaded.wallets=true;ensureCashWallet();refreshInvestmentPreview();if(c0&&p0){renderKassa();renderDashIfVisible();}renderSettings();});live('kassaOps',{order:'date'},s=>{S.kassaOps=s.docs.map(d=>({id:d.id,...d.data()}));purchaseDebtLoaded.cash=true;if(c0&&p0){renderKassa();renderDashIfVisible();}renderRecon();if(pageOn('settings'))renderWalletSettings();if(typeof renderInvIfVisible==='function')renderInvIfVisible();},()=>{});}
+  // Ответ на оплату содержит сразу договор, платёж, кассу и счёт.
+  // Обновить отчёты один раз после применения всей пачки.
+  let queued=false,all=false;
+  function queueRefresh(full){
+    all=all||full;
+    if(queued)return;
+    queued=true;
+    queueMicrotask(()=>{
+      queued=false;
+      const redraw=all;all=false;
+      if(redraw)refreshAll();
+      else{renderKassa();renderDashIfVisible();}
+    });
+  }
+  live('persons',{},s=>{S.persons=s.docs.map(d=>({id:d.id,...d.data()}));checksLoaded.persons=true;renderIntegrity();const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();if(pageOn('client')&&S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c)renderDetail(c);}});let c0=false,p0=false;live('clients',{},s=>{S.clients=s.docs.map(d=>d.item||{id:d.id,...d.data()});c0=true;purchaseDebtLoaded.deals=true;if(p0)queueRefresh(true);},e=>toast('Err: '+e.message,'ter'));live('payments',{order:'date'},s=>{S.payments=s.docs.map(d=>d.item||{id:d.id,...d.data()});checksLoaded.payments=true;p0=true;if(c0)queueRefresh(true);},()=>{p0=true;if(c0)queueRefresh(true);});live('wallets',{},s=>{S.wallets=s.docs.map(d=>({id:d.id,...d.data()}));checksLoaded.wallets=true;ensureCashWallet();refreshInvestmentPreview();if(c0&&p0){queueRefresh(false);}renderSettings();});live('kassaOps',{order:'date'},s=>{S.kassaOps=s.docs.map(d=>d.item||{id:d.id,...d.data()});purchaseDebtLoaded.cash=true;if(c0&&p0){queueRefresh(false);}renderRecon();if(pageOn('settings'))renderWalletSettings();if(typeof renderInvIfVisible==='function')renderInvIfVisible();},()=>{});}
 // Открыта ли страница. Скрытые страницы не перерисовываются — их рисует переход на страницу (goTo)
 function pageOn(p){const e=document.getElementById('page-'+p);return!!e&&e.style.display!=='none';}
 function refreshAll(){if(pageOn('finance'))renderFinance();if(typeof renderInvIfVisible==='function')renderInvIfVisible();renderDash();renderClients();renderKassa();if(typeof renderReminders==='function')renderReminders();{const pp=document.getElementById('page-people');if(pp&&pp.style.display!=='none')renderPeople();const ps=document.getElementById('page-person');if(ps&&ps.style.display!=='none')renderPerson();}if(S.curClient){const c=S.clients.find(x=>x.id===S.curClient);if(c&&document.getElementById('page-client').style.display!=='none')renderDetail(c);}}
@@ -4014,7 +4046,7 @@ function staffLogoutAll(id){const u=_staff&&_staff.list.find(x=>x.id===id);if(!u
     '<p class="ux-hint">Все сеансы этой учётной записи завершатся. Для следующего входа на телефонах и компьютерах понадобится пароль.</p>'+
     (me?'<div class="ux-warning">Вход на этом устройстве тоже завершится.</div>':'')+
     (devices?'<p class="ux-hint">Последние входы</p><div class="sched-changes">'+devices+'</div>':''),async()=>{
-    try{await window.DB.staff.save(id,{logoutAll:true});await logA('Выход на всех устройствах',u.email).catch(()=>{});toast('Готово: все входы сброшены','tok');if(me)setTimeout(()=>location.reload(),800);else renderStaff();}catch(e){toast('Ошибка: '+e.message,'ter');}});}
+    try{await window.DB.staff.save(id,{logoutAll:true});await logA('Выход на всех устройствах',u.email).catch(()=>{});toast('Готово: все входы сброшены','tok');if(me)window.SIGN_OUT().finally(()=>location.reload());else renderStaff();}catch(e){toast('Ошибка: '+e.message,'ter');}});}
 const presetOf=perms=>{if(perms==='*')return PERM_PRESETS[0];const set=PERM_KEYS.filter(k=>perms.indexOf(','+k+',')>=0).sort().join();return PERM_PRESETS.find(p=>p[2]!=='*'&&p[2].slice().sort().join()===set)||null;};
 function openStaff(id){
   const u=id&&_staff?_staff.list.find(x=>x.id===id):null;_staffEdit=u;const self=u&&_staff&&u.id===_staff.me;
