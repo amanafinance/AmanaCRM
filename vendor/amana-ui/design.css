@@ -121,7 +121,17 @@ body.light{--audit-accent:#395810}
 #app #bankWalletToggle{width:100%;text-align:left;display:block;padding:0}
 #app #bankWalletToggle>*{display:block}
 #app #bankWalletToggle .ui-icon{vertical-align:middle}
-#app #bankWallets{margin-top:8px}
+#app #bankWallets{grid-column:1/-1;margin:0;min-width:0}
+#kList .cash-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+#kList .cash-row-actions .ib{width:34px;height:34px;margin:0;padding:0;line-height:1}
+#kList .cash-row-actions svg{display:block;width:18px;height:18px}
+@media(min-width:769px){
+  #app #bankWallets:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;padding-top:12px;border-color:var(--brd)}
+  #app #bankWallets .ux-row{min-width:0;align-items:center;gap:6px 12px;border:1px solid var(--brd);border-radius:12px;background:var(--card);padding:12px 14px}
+  #app #bankWallets .ux-row b{font-size:16px;font-variant-numeric:tabular-nums}
+  #app #bankWalletToggle .sl{display:flex;justify-content:flex-start;gap:6px}
+  #app #bankWalletToggle .ui-icon{color:var(--green)}
+}
 #app #kPurchaseDebts>summary,.audit-note>summary{display:flex;align-items:center;gap:7px;min-height:44px;font:700 14px/1.32 var(--fb);letter-spacing:-.01em;cursor:pointer;list-style:none;margin:0}
 .audit-note>summary::-webkit-details-marker{display:none}
 #app #kPurchaseDebts .purchase-debt-summary{display:flex;justify-content:space-between;align-items:center;flex:1;flex-wrap:wrap}
@@ -283,7 +293,6 @@ body .modal .ux-row{font-size:14px;line-height:1.4}
   #app #cDetail .cd-main .cph:first-child{border-radius:16px 16px 0 0;margin-bottom:0}
   #app #cDetail .cd-main .cph:nth-child(2){border-radius:0 0 16px 16px;margin-top:-1px!important}
   #app #kWallets>.sc:first-child{border-bottom:1px solid var(--brd);padding-bottom:10px;grid-column:1/-1}
-  #app #kWallets>.sc:has(#bankWallets:not([hidden])){grid-column:1/-1}
   #app #journalSearchBar input.inp{flex:1 1 100%;width:100%}
   #app #invStats{gap:13px}
   #app .settings-jump .btn{font-size:12px;padding-inline:3px}

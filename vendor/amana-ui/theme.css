@@ -475,7 +475,6 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
 #dStats .kt.folded .kt-vis{display:block}
 #dStats .portfolio-now>.sc:first-child .sv, .report-received .sv{font-size:var(--fs-2xl)}
 #dStats .portfolio-now>.sc:first-child .ss{background:var(--focus);border-radius:16px;align-self:start;padding:4px 8px;color:var(--green);width:fit-content}
-#dealScrollHint{font-size:var(--fs-xs);color:var(--t2);padding:8px 12px;border-bottom:1px solid var(--brd2)}
 #dealTable:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
 #finBody .report-top>.sc:not(details){align-self:stretch}
 #finBody .report-top .report-profit{display:flex;flex-direction:column}
