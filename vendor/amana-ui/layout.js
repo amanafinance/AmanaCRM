@@ -90,15 +90,15 @@ small.addEventListener('change',rename);rename();
   }
   directory(sections[0]);
   const sec=[...document.querySelectorAll('.security-links button')];
-  function security(i){
-    sec.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-    by('staffCard').hidden=i>=2;
+  function security(target){
+    sec.forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-controls')===target)));
+    by('staffCard').hidden=target!=='staffCard';
     by('dataCheckTab').hidden=!can('v_kassa');
-    by('cashChecks').hidden=i!==3||!can('v_kassa');
+    by('cashChecks').hidden=target!=='cashChecks'||!can('v_kassa');
     if(!by('cashChecks').hidden){renderRecon();renderIntegrity();}
-    by('bkCard').hidden=i!==2;
+    by('bkCard').hidden=target!=='bkCard';
   }
-  sec.forEach((b,i)=>b.addEventListener('click',()=>security(i),true));
+  sec.forEach(b=>b.addEventListener('click',()=>security(b.getAttribute('aria-controls')),true));
 
   const group=el('div','audit-base');
   by('nav-clients').after(group);
