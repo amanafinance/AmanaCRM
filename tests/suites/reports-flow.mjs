@@ -6,6 +6,15 @@ export default async function(){
   try{
     await login(p);
     p.setDefaultTimeout(5000);
+    const funding=await p.evaluate(()=>{
+      const sample={deals:[{c:{cost:1000000,prepay:500000,date:'05.02.2025'}},{c:{cost:100,prepay:200,date:'10.02.2025'}},{c:{prepay:50,date:'11.02.2025'}}],
+        pays:[{type:'prepay',date:new Date(2025,1,6),amount:200}],plan:[],due:[],ev:[],kassa:[],rem:[]};
+      const ctx={bk:{'2025-02':sample},cache:{}};
+      const month=finFactF('2025-02',ctx,new Date(2025,1,1),new Date(2025,2,1));
+      const part=finFactF('2025-02',ctx,new Date(2025,1,4),new Date(2025,1,6));
+      return {month,part};
+    });
+    check('Финансирование по договорам, без взаимозачёта и смешения с поступлениями',funding.month.financed===500000&&funding.month.dealAdvances===500250&&funding.month.missingCosts===1&&funding.month.prepay===200&&funding.part.financed===500000&&funding.part.prepay===0);
     const due=await p.evaluate(()=>{
       const sample=[
         {c:{id:'d1',clientPid:'a'},left:10000,origOver:true,over:true,days:90},
@@ -134,6 +143,7 @@ export default async function(){
     check('36, 38. Будущий и завершённый периоды, обе базы сравнения и нулевой план',metric.future&&metric.past&&metric.demo.includes('55,7%')&&metric.demo.includes('44,6%')&&!/NaN|Infinity|0%/.test(metric.empty),metric);
     await p.evaluate(()=>{S.perFin={v:'l24'};setFinanceTab('opiu');});
     const slice=()=>p.evaluate(()=>({names:[...document.querySelectorAll('#finTable thead th.n:not(.fin-tot)')].map(e=>e.textContent.trim()),total:document.querySelector('#finTable .fin-b .fin-tot').textContent}));
+    check('Финансирование показано в итогах',await p.locator('#finTable tr').filter({hasText:'Сумма финансирования'}).locator('.fin-tot').first().isVisible());
     const last=await slice();
     await p.selectOption('#finChoose','0');
     const first=await slice();

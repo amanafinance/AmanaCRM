@@ -323,8 +323,13 @@ function reportMonth(c){
     ${!future&&S.inv.length?uxRow('Доля инвесторов',amount(d.invShare))+uxRow('Прибыль компании',amount(d.company)):''}
     ${!future?'<details class="report-fold"><summary>Продажи и движение денег '+uiIcon('sortDown')+'</summary>'+
         uxRow('Новые договоры',String(d.deals))+uxRow('Продажи',amount(d.sales))+uxRow('Себестоимость',amount(d.cost))+
+        uxRow('Первые взносы по новым договорам',amount(d.dealAdvances))+uxRow('Сумма финансирования',amount(d.financed),'cg')+fundingNote(d)+
         uxRow('Пришло в кассу',amount(d.kIn))+uxRow('Ушло из кассы',amount(d.kOut))+uxRow('Денежный поток',amount(d.flow))+'</details>':''}
   </div>`;
+}
+function fundingNote(d){
+  return '<div class="dsh-note">По каждому новому договору из себестоимости вычитаем первый взнос. Если он покрыл всю себестоимость, финансирование равно нулю.'+
+    (d.missingCosts?' <span class="cy">В расчёт не вошли договоры без себестоимости ('+d.missingCosts+').</span>':'')+'</div>';
 }
 function reportOpiu(r){
   const {controls,span,compact,full}=reportView(r);
@@ -336,6 +341,8 @@ function reportOpiu(r){
     {l:'Новых договоров',k:'deals',int:1},
     {l:'Сумма договоров',k:'sales'},
     {l:'Себестоимость товаров',k:'cost',neg:1},
+    {l:'Первые взносы по новым договорам',k:'dealAdvances'},
+    {l:'Сумма финансирования',k:'financed',b:1},
     {l:'Наценка по новым договорам',k:'margin',b:1},
     {h:'Поступления от клиентов'},
     {l:'План без первых взносов',k:'plan',plan:1,all:1},
@@ -377,7 +384,7 @@ function reportOpiu(r){
     if(r.neg)return'<td class="n'+cls+'">'+(a>0.004?'−':'')+fmt(Math.abs(a))+'</td>';
     return'<td class="n'+cls+(a<-0.004?' cr':'')+'">'+(a<-0.004?'−':'')+fmt(Math.abs(a))+'</td>';
   };
-  const noEstimate=new Set(['deals','sales','cost','margin','prepay','disc','invShare','company','purchase','invIn','invOut','invPay','kIn','kOut','flow','planPct','rate','planDue','planPaid']);
+  const noEstimate=new Set(['deals','sales','cost','dealAdvances','financed','margin','prepay','disc','invShare','company','purchase','invIn','invOut','invPay','kIn','kOut','flow','planPct','rate','planDue','planPaid']);
   const headings=span.map(c=>`<th scope="col" class="n ${c.kind==='cur'?'fin-cur':c.kind==='fut'?'fin-fut':''}">
     ${c.label}${c.kind==='past'?'':'<div class="fin-tag">'+(c.kind==='cur'?'сейчас':'прогноз')+'</div>'}</th>`).join('');
   const totals=(!future?`<th scope="col" class="n fin-tot">${hasFut?'Факт на сегодня':'Итого за период'}</th>`:'')+
@@ -405,6 +412,7 @@ function reportOpiu(r){
         <thead><tr><th scope="col" class="fin-l">Показатель, ₽</th>${headings}${totals}</tr></thead><tbody>${body}</tbody>
       </table>
     </div>
+    ${future?'':fundingNote(fact)}
     <div class="dsh-note">В правых столбцах показаны итоги всего выбранного периода. Прогноз уже включает факт. Прибыль учитывается по мере оплаты, в том числе с первых взносов. Скидка уменьшает наценку следующих платежей. Отдельно показана только скидка ниже себестоимости. В прогноз входят ожидаемые платежи без просрочки и средние расходы за три предыдущих полных месяца.</div>
   </div>
   <details class="ux-panel report-fold"><summary>Выполнение плана и собираемость ${uiIcon('sortDown')}</summary>${basisRows(fact)}</details>`;
