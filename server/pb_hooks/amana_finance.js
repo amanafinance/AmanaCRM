@@ -179,6 +179,8 @@ function validate(ctx) {
     }))bad('Закрытие и отмена месяца выполняются отдельной операцией');
     const data={};for(const c of ['clients','payments','kassaOps','investors','invOps','invMonths','wallets'])data[c]=rows(c);
     const model=require(`${__hooks}/amana_model.js`),before={...data,invOps:rows('invOps',true),invMonths:rows('invMonths',true)};
+    // Доплата компании возникает в момент вывода. Она не является убытком до вывода.
+    if(group.length)before.kassaOps=rows('kassaOps',true);
     const previous=model.build(before),next=model.build(data);
     if(group.length){
       const {settleDep:id,settlementId,wallet}=group[0].data;
