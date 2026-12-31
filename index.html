@@ -1386,8 +1386,8 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 .ar-toggle input:disabled{opacity:.65}
 .ar-block{padding:10px 12px;margin-bottom:12px;background:var(--bg3);border-radius:12px}
 </style>
-<link href="./vendor/amana-ui/theme.css?v=5" rel="stylesheet">
-<link href="./vendor/amana-ui/design.css?v=3" rel="stylesheet">
+<link href="./vendor/amana-ui/theme.css?v=6" rel="stylesheet">
+<link href="./vendor/amana-ui/design.css?v=4" rel="stylesheet">
 
 </head>
 <body>
@@ -1519,12 +1519,11 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <div class="card" style="padding:0;overflow:hidden"><div id="jList"></div></div></div>
 <div id="page-security" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Безопасность</h1><div class="ps">Сотрудники, права и резервные копии базы</div></div>
 <div class="ux-actions security-links">
-  <button class="btn bgh bsm perm-staff" type="button" onclick="securityJump('staffCard')">Сотрудники</button>
-  <button class="btn bgh bsm perm-staff" type="button" onclick="securityJump('devices')">Устройства</button>
-  <button class="btn bgh bsm perm-bk" type="button" onclick="securityJump('bkCard')">Копия</button>
+  <button class="btn bgh bsm perm-staff" type="button" aria-controls="staffCard" onclick="securityJump('staffCard')">Сотрудники</button>
+  <button class="btn bgh bsm perm-bk" type="button" aria-controls="bkCard" onclick="securityJump('bkCard')">Копия</button>
   <button class="btn bgh bsm" type="button" id="dataCheckTab" aria-controls="cashChecks" onclick="securityJump('cashChecks')">Проверка данных</button>
 </div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
-<div class="card perm-staff" id="staffCard" style="display:none"><div class="ct">Сотрудники и права</div><div id="staffBody"></div></div>
+<div class="card perm-staff" id="staffCard" style="display:none"><div id="staffBody"></div></div>
 <div class="card perm-bk" id="bkCard"><div class="ct">Резервная копия</div><div id="bkBody"></div></div>
 <div id="cashChecks" hidden>
 <details class="card k-recon" id="kRecon"><summary class="ct" style="margin:0;cursor:pointer;list-style:none">Сверка касс <span id="reconBadge"></span><span class="recon-toggle"><span class="recon-show">Показать</span><span class="recon-hide">Скрыть</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></summary><div style="font-size:var(--fs-xs);color:var(--t3);margin:10px 0 8px;line-height:1.5">Как работает: остаток каждого счёта, который хранится в базе, сравнивается с суммой всех операций по этому счёту (приходы − расходы ± переводы). Если сходится — всё записалось правильно. Если нет — значит, когда-то остаток внесли вручную, не через операцию кассы, или запись прошла не полностью. «Исправить» приводит остаток к сумме операций.</div><div id="reconList"></div></details>
@@ -1839,7 +1838,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <script src="./vendor/amana-ui/common.js?v=1"></script>
 <script src="./vendor/amana-ui/lists.js?v=2"></script>
 <script src="./vendor/amana-ui/directories.js?v=2"></script>
-<script src="./vendor/amana-ui/security.js?v=1"></script>
+<script src="./vendor/amana-ui/security.js?v=2"></script>
 <script src="./vendor/amana-ui/history.js?v=1"></script>
 <script src="./vendor/amana-ui/contract.js?v=1"></script>
 <script src="./vendor/amana-ui/deals.js?v=3"></script>
@@ -1982,7 +1981,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='26.12.2026 · вывод капитала и расчёт прибыли';
+const CRM_VERSION='31.12.2026 · сотрудники и история входов';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -2063,7 +2062,7 @@ function goTo(p){
   if(p==='dashboard')renderDash();
   if(p==='finance')renderFinance();
   if(p==='settings')renderSettings();
-  if(p==='security'){auditUI.security(can('staff')?0:2);renderBackup();renderStaff();}
+  if(p==='security'){auditUI.security(can('staff')?'staffCard':'bkCard');renderBackup();renderStaff();}
   if(p==='kassa')renderKassa();
   if(p==='clients'){
     if(position?.clients){_clientsShown=position.clients;renderClientsPaged();}
@@ -3984,7 +3983,7 @@ function applyPerms(){
   if(!can('v_kassa')&&pageOn('kassa'))goBase();
   if(!can('v_inv')&&(pageOn('investors')||pageOn('investor')))goBase();
   if(!can('v_journal')&&pageOn('journal'))goBase();
-  if(pageOn('security')&&window.auditUI)auditUI.security(can('staff')?0:2);
+  if(pageOn('security')&&window.auditUI)auditUI.security(can('staff')?'staffCard':'bkCard');
   if(['settings','security'].some(x=>pageOn(x)&&!pageAllowed(x)))goBase();
 }
 window.addEventListener('permsChanged',()=>{if(_inited)applyPerms();});
@@ -4018,26 +4017,51 @@ async function renderStaff(){
   const me=_staff.me,rows=_staff.list.map(u=>{
     const own=u.perms==='*',n=own?0:PERM_KEYS.filter(k=>u.perms.indexOf(','+k+',')>=0).length,pr=presetOf(u.perms);
     const what=own?'Владелец — все права':(pr?pr[1]+' · ':'')+n+' '+invPlural(n,'право','права','прав');
-    return'<div class="sit st-row'+(u.disabled?' st-off':'')+'"><div><div style="font-size:var(--fs-sm);font-weight:600">'+esc(u.name||u.email)+(u.id===me?' <span class="st-tag">это вы</span>':'')+(u.disabled?' <span class="st-tag st-tag-off">вход отключён</span>':'')+'</div>'+
-      '<div style="font-size:var(--fs-xs);color:var(--t3);overflow-wrap:anywhere">'+(u.name?esc(u.email)+' · ':'')+esc(what)+'</div>'+staffDevHtml(u)+'</div>'+
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn bgh bsm" onclick="openStaff(\''+u.id+'\')">Права</button>'+
-      (u.id===me?'':'<button class="btn bgh bsm" onclick="staffToggle(\''+u.id+'\')">'+(u.disabled?'Включить вход':'Отключить вход')+'</button><button class="btn br bsm" onclick="staffDel(\''+u.id+'\')">Удалить</button>')+'</div></div>';}).join('');
-  el.innerHTML='<div class="bk-t">Каждому сотруднику — свой вход и свои права. Права проверяет сервер: без права действие не выполнится, а скрытые разделы и себестоимость сотрудник не получит вовсе.</div><div class="slist">'+rows+'</div><div class="bk-row" style="margin-top:10px"><button class="btn bg" onclick="openStaff()">+ Сотрудник</button></div>';
+    const self=u.id===me;
+    return `<article class="st-row${u.disabled?' st-off':''}" data-user="${esc(u.id)}">
+      <div class="st-title"><div class="st-who">
+        <strong>${esc(u.name||u.email)}</strong>${self?' <span class="st-tag">это вы</span>':''}
+        ${u.disabled?'<span class="st-tag st-tag-off">вход отключён</span>':''}
+        ${u.name?'<div>'+esc(u.email)+'</div>':''}<div>${esc(what)}</div>
+      </div><div class="st-buttons">
+        <button class="btn bgh bsm" onclick="openStaff(this.closest('article').dataset.user)">Права</button>
+        <button class="btn bgh bsm st-more" aria-label="Действия · ${esc(u.name||u.email)}" aria-haspopup="dialog" onclick="staffMenu(this.closest('article').dataset.user)">•••</button>
+      </div></div>${staffDevHtml(u)}</article>`;
+  }).join('');
+  el.innerHTML='<div class="st-title st-heading"><div class="ct">Сотрудники и права</div><button class="btn bg bsm" onclick="openStaff()">+ Сотрудник</button></div><div class="slist">'+rows+'</div>';
 }
-// Устройства сотрудника: последний вход сразу, весь список — по нажатию (свёрнут, пока не откроете)
+function staffMenu(id){
+  const u=_staff?.list.find(x=>x.id===id);if(!u)return;
+  const layer=field('confirmLayer');
+  const actions=[['Выйти на всех устройствах',staffLogoutAll]];
+  if(id!==_staff.me)actions.push([u.disabled?'Включить вход':'Отключить вход',staffToggle],['Удалить сотрудника',staffDel]);
+  layer.innerHTML=`<div class="confirm-ov"><div class="confirm-box"><div class="confirm-title">${esc(u.name||u.email)}</div>
+    <div class="st-menu">${actions.map(([title,fn])=>'<button class="btn '+(fn===staffDel?'br':'bgh')+'">'+title+'</button>').join('')}
+    <button class="btn bgh" id="cfCancel">Отмена</button></div></div></div>`;
+  layer.querySelectorAll('button').forEach((btn,n)=>btn.onclick=()=>{closeConfirmation();if(actions[n])actions[n][1](id);});
+  layer.firstElementChild.onclick=e=>{if(e.target===layer.firstElementChild)closeConfirmation();};
+  enterDialog(layer);
+}
 const stDT=ms=>{if(!ms)return'—';const d=new Date(ms);return fmtD(d)+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});};
-const _stDevOpen={};
+let staffHistoryId='';
 function staffDevHtml(u){
-  const ds=u.devices||[],mine=window.DB&&window.DB.deviceId,me=_staff&&u.id===_staff.me;
-  if(!ds.length)return'<div class="st-last">Ещё не входил</div>';
-  const last=ds[0],item=d=>'<div class="st-dev-it'+(me&&d.key===mine?' st-here':'')+'"><div style="font-weight:600">'+esc(d.name||'Устройство')+(me&&d.key===mine?' <span class="st-tag">это устройство</span>':'')+'</div>'+
-    '<div>Последний вход: <b>'+stDT(d.last)+'</b> · <span class="nw">первый: '+stDT(d.first)+'</span> · <span class="nw">входов: '+(d.count||1)+'</span>'+(d.ip?' · <span class="nw">IP '+esc(d.ip)+'</span>':'')+'</div></div>';
-  return'<div class="st-last">Последний вход: <b>'+stDT(last.last)+'</b> · '+esc(last.name||'')+'</div>'+
-    '<details class="st-dev"'+(_stDevOpen[u.id]?' open':'')+' ontoggle="_stDevOpen[\''+u.id+'\']=this.open"><summary>'+uiIcon('right')+' Устройства: '+ds.length+'</summary><div class="ux-hint">Здесь показана история входов. Некоторые устройства уже могли выйти.</div>'+ds.map(item).join('')+
-    '<button class="btn bgh bsm" style="margin-top:6px" onclick="staffLogoutAll(\''+u.id+'\')">Выйти на всех устройствах</button></details>';
+  const ds=(u.devices||[]).slice(0,5);
+  if(!ds.length)return '<div class="st-last">Ещё не входил</div>';
+  const badge=d=>d.kind==='new'?'<span class="badge by2">Новое устройство</span>':'';
+  const last=ds[0],legacy=d=>d.kind==='legacy'||!d.kind;
+  return `<div class="st-last">${legacy(last)?'Последняя активность':'Последний вход'} · ${stDT(last.last)}
+    <div>${esc(last.name)} ${badge(last)}</div></div>
+    <details class="st-dev" name="staff-history" ${staffHistoryId===u.id?'open':''}
+      ontoggle="if(this.isConnected){const id=this.closest('article').dataset.user;if(this.open)staffHistoryId=id;else if(staffHistoryId===id)staffHistoryId=''}">
+      <summary>${uiIcon('right')} История входов (${ds.length})</summary>
+      ${ds.map(d=>`<div class="st-dev-it"><strong>${esc(d.name)}</strong> ${badge(d)}
+        ${u.id===_staff.me&&d.key===window.DB.deviceId?'<span class="st-tag">это устройство</span>':''}
+        <div>${stDT(d.last)}${legacy(d)?' · активность до обновления':''}</div></div>`).join('')}
+      <div class="ux-hint">До пяти последних записей. Новым отмечен браузер, которого не было среди пяти предыдущих входов.</div>
+    </details>`;
 }
 function staffLogoutAll(id){const u=_staff&&_staff.list.find(x=>x.id===id);if(!u)return;const me=u.id===_staff.me;
-  const devices=(u.devices||[]).map(d=>uxRow(d.name||'Устройство',stDT(d.last)+(me&&d.key===window.DB.deviceId?' · это устройство':''))).join('');
+  const devices=(u.devices||[]).filter(d=>d.kind&&d.kind!=='legacy').slice(0,5).map(d=>uxRow(d.name||'Устройство',stDT(d.last)+(me&&d.key===window.DB.deviceId?' · это устройство':''))).join('');
   showConfirm('Выйти на всех устройствах?', '<b>'+esc(u.name||u.email)+'</b>'+
     '<p class="ux-hint">Все сеансы этой учётной записи завершатся. Для следующего входа на телефонах и компьютерах понадобится пароль.</p>'+
     (me?'<div class="ux-warning">Вход на этом устройстве тоже завершится.</div>':'')+
@@ -7352,6 +7376,6 @@ function blurInside(el){const a=document.activeElement;if(a&&a!==document.body&&
 </script>
 
 <dialog id="listOptions" aria-labelledby="ddTitle"></dialog>
-<script src="./vendor/amana-ui/layout.js?v=2"></script>
+<script src="./vendor/amana-ui/layout.js?v=3"></script>
 </body>
 </html>

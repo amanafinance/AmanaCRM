@@ -324,8 +324,27 @@ body:not(.light) #mClient input[type=date]{color-scheme:dark}
 #stPerms .st-deps{display:block;color:var(--t2);font-weight:500;line-height:1.55;font-size:var(--fs-sm);margin-top:5px}
 #stReview .ux-row>b{max-width:100%;margin-left:auto;text-align:right}
 #mStaff .mft button{white-space:normal;height:auto;line-height:1.35}
-#staffBody .st-here{padding:12px;border:1px solid var(--green);border-radius:12px;background:var(--bg3)}
-#staffBody .st-dev-it{font-size:var(--fs-sm)}
+#app #page-security #staffCard{padding:0;background:none;border:0;box-shadow:none;min-width:0}
+.st-title,.st-buttons{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.st-heading{align-items:center;margin-bottom:12px}
+.st-heading .ct{margin:0;font-size:var(--fs-md,16px)}
+.st-heading .btn,.st-buttons .btn{min-height:44px;padding-inline:10px;white-space:nowrap}
+.st-buttons{flex:none}
+.st-buttons .st-more{width:44px}
+.st-row{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:14px;min-width:0;overflow-wrap:anywhere}
+.st-who{min-width:0;font-size:var(--fs-sm);color:var(--t2)}
+#staffBody .st-tag{white-space:nowrap}
+.st-who strong{color:var(--text);font-size:16px}
+.st-who>div{margin-top:4px}
+#staffBody .slist{gap:12px}
+#staffBody .st-last{font-size:var(--fs-sm);margin-top:12px;line-height:1.6}
+#staffBody .st-dev{border-top:1px solid var(--brd2);font-size:var(--fs-sm);margin:10px 0 -7px}
+#staffBody .st-dev-it{font-size:var(--fs-sm);padding:10px 0}
+#staffBody .st-dev:not([open])>:not(summary){display:none}
+#staffBody .st-dev .ux-hint{margin-bottom:10px}
+.st-menu{display:grid;gap:10px}
+.st-menu button{min-height:46px;white-space:normal}
+#confirmLayer:has(.st-menu) .confirm-title{overflow-wrap:anywhere}
 #staffCard,#bkCard{scroll-margin-block:16px}
 #page-security .security-links{width:auto;gap:6px}
 #page-security .security-links button{font-size:var(--fs-sm);padding-inline:10px}

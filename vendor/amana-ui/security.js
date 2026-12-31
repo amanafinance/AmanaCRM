@@ -93,15 +93,6 @@ function backupComparison(B,now){
 }
 let currentStaffStep=1;
 function securityJump(target){
-  if(target==='devices'){
-    const list=field('staffBody');
-    const active=list.querySelector('.st-here')?.closest('details')||list.querySelector('.st-dev');
-    if(!active)return toast('Пока нет списка входов.','ter');
-    active.open=true;
-    active.querySelector('summary').focus();
-    active.scrollIntoView({block:'center'});
-    return;
-  }
   const card=field(target);
   card.tabIndex=-1;
   card.focus({preventScroll:true});

@@ -408,9 +408,12 @@ function staffGuard(e) { if (!has(myPerms(e), 'staff')) { e.json(403, { code: 'd
 function staffList(e, app) {
   if (!staffGuard(e)) return;
   const devs = {};
-  try { app.findAllRecords('devices').forEach((d) => { const u = d.getString('user'); (devs[u] = devs[u] || []).push({ key: d.getString('key'), name: d.getString('name'), ip: d.getString('ip'), first: d.getInt('first'), last: d.getInt('last'), count: d.getInt('count') }); }); } catch (x) {}
+  for(const d of app.findAllRecords('devices')){
+    const u=d.getString('user');
+    (devs[u]=devs[u]||[]).push({key:d.getString('key'),name:d.getString('name'),last:d.getInt('last'),kind:d.getString('eventKind')||'legacy'});
+  }
   const list = app.findAllRecords('users').map(staffView).sort((a, b) => (a.created < b.created ? -1 : 1))
-    .map((u) => Object.assign(u, { devices: (devs[u.id] || []).sort((a, b) => b.last - a.last) }));
+    .map((u) => Object.assign(u, { devices: (devs[u.id] || []).sort((a, b) => b.last - a.last).slice(0,5) }));
   return e.json(200, { list, me: e.auth.id, perms: PERMS.map((k) => ({ k, label: PERM_LABEL[k] })) });
 }
 function staffSave(e, app) {
@@ -463,7 +466,7 @@ function enrichClient(e) {
 }
 
 
-// ---------- Устройства: записываются при каждом входе и продлении входа ----------
+// ---------- История успешных входов без продлений сессии ----------
 function devName(ua, app) {
   ua = String(ua || '');
   const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : 'Устройство';
@@ -471,19 +474,23 @@ function devName(ua, app) {
   return os + ' · ' + (app ? 'приложение на экране «Домой»' : br);
 }
 function noteDevice(e, app) {
+  if(String(e.authMethod)!=='password')return;
   const rec = e.record; if (!rec || rec.collection().name !== 'users') return;
   // заголовки запроса: имена в нижнем регистре, «-» → «_» (так их отдаёт requestInfo)
   const hs = (e.requestInfo().headers) || {}, h = (n) => String(hs[n] || ''), ua = h('user_agent').slice(0, 1000);
   let key = h('x_amana_device').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
   if (!key) { let x = 0; for (let i = 0; i < ua.length; i++) x = (x * 31 + ua.charCodeAt(i)) | 0; key = 'ua' + (x >>> 0).toString(36); }
-  const isApp = h('x_amana_app') === '1', now = Date.now();
-  let d = null;
-  try { d = app.findFirstRecordByFilter('devices', 'user = {:u} && key = {:k}', { u: rec.id, k: key }); } catch (x) { d = null; }
-  if (!d) { d = new Record(app.findCollectionByNameOrId('devices')); d.set('user', rec.id); d.set('key', key); d.set('first', now); d.set('count', 0); }
-  d.set('name', devName(ua, isApp)); d.set('ua', ua); d.set('ip', String(e.realIP() || '').slice(0, 100)); d.set('last', now); d.set('count', d.getInt('count') + 1);
-  app.save(d);
-  // не больше 30 устройств на сотрудника: самые давние стираются
-  try { const all = app.findRecordsByFilter('devices', 'user = {:u}', '-last', 0, 0, { u: rec.id }); all.slice(30).forEach((x) => app.delete(x)); } catch (x) {}
+  const isApp = h('x_amana_app') === '1';
+  app.runInTransaction(tx=>{
+    const recent=tx.findRecordsByFilter('devices','user = {:u}','-last,-id',0,0,{u:rec.id});
+    const seen=recent.some(d=>d.getString('key')===key);
+    const d=new Record(tx.findCollectionByNameOrId('devices'));
+    d.set('user',rec.id);d.set('key',key);d.set('name',devName(ua,isApp));
+    d.set('eventKind',seen?'known':'new');
+    d.set('last',Math.max(Date.now(),recent.length?recent[0].getInt('last')+1:0));
+    tx.save(d);
+    for(const old of recent.slice(4))tx.delete(old);
+  });
 }
 
 module.exports = { commit, Fail, staffList, staffSave, staffDelete, enrichClient, noteDevice, devName, has, PERMS };

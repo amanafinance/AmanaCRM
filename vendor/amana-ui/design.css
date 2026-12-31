@@ -467,7 +467,7 @@ body .modal .m-x,.more-title .m-x{display:inline-flex;align-items:center;justify
 #app #cashChecks .badge{margin-left:0!important}
 #app #cashChecks .ux-panel{margin-block:10px}
 @media(max-width:600px){
-  #app #page-security .security-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-  #app #page-security .security-links button{white-space:normal;line-height:1.2}
+  #app #page-security .security-links{display:flex;flex-wrap:nowrap;gap:3px}
+  #app #page-security .security-links button{flex:1 1 auto;padding-inline:4px;white-space:normal;line-height:1.2}
   #app #kPurchaseDebts{padding-inline:10px}
 }
