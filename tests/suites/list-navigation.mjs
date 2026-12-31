@@ -71,11 +71,11 @@ export default async function(){
     }
     const desktop=await p.evaluate(()=>{
       const body=field('cList'),table=field('dealTable');
-      return {scroll:table.tabIndex,wide:table.scrollWidth>table.clientWidth,hint:!field('dealScrollHint').hidden,
+      return {scroll:table.tabIndex,hint:!!field('dealScrollHint'),
         region:table.getAttribute('aria-label'),links:[...body.querySelectorAll('tr[data-key]')].every(tr=>tr.querySelectorAll('[tabindex="0"][role=link]').length===1),
         buttons:body.querySelectorAll('thead button').length};
     });
-    check('85, 86. В таблице по одной ссылке на сделку и кнопки заголовков, у широкой таблицы подсказка',desktop.scroll===0&&desktop.region&&desktop.links&&desktop.buttons>0&&desktop.wide===desktop.hint,desktop);
+    check('85, 86. В таблице по одной ссылке на сделку и кнопки заголовков, без подсказки о прокрутке',desktop.scroll===0&&desktop.region&&desktop.links&&desktop.buttons>0&&!desktop.hint,desktop);
     const first=p.locator('#cList tr[data-key] [tabindex]').first();
     const id=await first.evaluate(e=>e.closest('tr').dataset.key.slice(5));
     await first.press('Enter');

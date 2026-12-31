@@ -147,7 +147,7 @@ export default async function(){
     await p.waitForFunction(()=>field('finTable').scrollLeft>0);
     check('86. Область отчёта прокручивается стрелкой',await p.evaluate(()=>document.activeElement===field('finTable')));
     await p.evaluate(()=>goTo('clients'));
-    check('86. Таблица сделок подписана и получает фокус',await p.evaluate(()=>field('dealTable').tabIndex===0&&!!field('dealTable').getAttribute('aria-label')&&field('dealScrollHint').hidden===(field('dealTable').scrollWidth<=field('dealTable').clientWidth+1)));
+    check('86. Таблица сделок подписана и получает фокус',await p.evaluate(()=>field('dealTable').tabIndex===0&&!!field('dealTable').getAttribute('aria-label')&&!field('dealScrollHint')));
     await p.setViewportSize({width:320,height:740});
     await p.evaluate(()=>{goTo('finance');setReportView('pages');});
     const mobile=await p.evaluate(()=>[!!document.querySelector('.report-single'),!!field('finTable'),document.documentElement.scrollWidth]);

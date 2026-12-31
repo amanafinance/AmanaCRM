@@ -1216,9 +1216,9 @@ body.light .chx-b.b-est::after,body.light .chx-leg i.b-est::after{background:rep
   overflow:auto;scrollbar-gutter:stable;scrollbar-width:auto;
   scrollbar-color:var(--t3) var(--bg3);
 }
-#pplList,#kList {max-height:65dvh}
+#kList {max-height:65dvh}
 #pplList .scroll-sentinel,#kList .scroll-sentinel,#cList .scroll-sentinel {height:2px}
-#page-clients > .card > .tbl-wrap {max-height:var(--deal-list-height,65dvh)}
+#pplList,#page-clients > .card > .tbl-wrap {max-height:var(--list-height,65dvh)}
 #page-clients .tbl tfoot .sum-row td {
   position:sticky;top:auto;bottom:0;z-index:2;background:var(--bg3);
   color:var(--green);font-weight:700;border-top:1px solid var(--brd);
@@ -1386,8 +1386,8 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 .ar-toggle input:disabled{opacity:.65}
 .ar-block{padding:10px 12px;margin-bottom:12px;background:var(--bg3);border-radius:12px}
 </style>
-<link href="./vendor/amana-ui/theme.css?v=6" rel="stylesheet">
-<link href="./vendor/amana-ui/design.css?v=4" rel="stylesheet">
+<link href="./vendor/amana-ui/theme.css?v=7" rel="stylesheet">
+<link href="./vendor/amana-ui/design.css?v=5" rel="stylesheet">
 
 </head>
 <body>
@@ -1452,7 +1452,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <main class="main">
 <div id="page-dashboard" class="page"><div class="ph"><div><h1 class="pt" tabindex="-1">Главная</h1><div class="ps" id="dashDate"></div></div><div class="pa"><button class="btn bgh xl-btn" onclick="exportExcel()"><span data-glyph="download"></span>Excel</button><button class="btn bg" onclick="openNew()"><span data-glyph="plus"></span>Новый договор</button></div></div><div id="dStats"><div class="loading"><div class="spin"></div></div></div></div>
 <div id="page-finance" class="page" style="display:none"><div class="ph"><div><h1 class="pt" tabindex="-1">Обзор</h1><div id="finRange" class="ps fin-per-l">Доходы и расходы за выбранный период</div></div></div><div id="finBody"><div class="loading"><div class="spin"></div></div></div></div>
-<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><span data-glyph="view"></span>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()"><span data-glyph="download"></span>Excel</button><button class="btn bg" onclick="openNew()"><span data-glyph="plus"></span>Новый договор</button></div></div><div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><span data-glyph="filter"></span>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><span data-glyph="view"></span>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div id="dealScrollHint" class="scroll-help" hidden>Таблицу можно прокручивать по горизонтали мышью или стрелками клавиатуры.</div><div id="dealTable" class="tbl-wrap" role="region" aria-label="Список сделок"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
+<div id="page-clients" class="page" style="display:none"><div class="subtabs" role="navigation" aria-label="Разделы базы"><button class="stb" data-p="people" onclick="goBase('people')">Клиенты</button><button class="stb" data-p="clients" onclick="goBase('clients')">Сделки</button><button class="stb" data-p="reminders" onclick="goBase('reminders')">Контроль платежей</button></div><div class="ph"><div><h1 class="pt" tabindex="-1">Сделки</h1><div class="ps" id="cCount"></div></div><div class="pa"><button class="btn bgh vw-btn-pc" onclick="openView('cols')"><span data-glyph="view"></span>Колонки</button><button class="btn bgh xl-btn" onclick="exportExcel()"><span data-glyph="download"></span>Excel</button><button class="btn bg" onclick="openNew()"><span data-glyph="plus"></span>Новый договор</button></div></div><div class="ftabs"><button class="ft on" onclick="setTab('all',this)">Все</button><button class="ft" onclick="setTab('активный',this)">Активные</button><button class="ft" onclick="setTab('завершён',this)">Завершённые</button><button class="ft" onclick="setTab('over',this)">С просрочкой</button><button class="ft" onclick="setTab('archive',this)">Архив</button></div><button class="mobile-filter-btn" onclick="openMobileFilter()"><span data-glyph="filter"></span>Фильтры<span id="mfBadgeClients" class="mf-badge"></span></button><button class="mobile-filter-btn" onclick="openView('card')"><span data-glyph="view"></span>Вид карточки</button><div class="quick-find" role="search"><label for="dealFind">Поиск сделок</label><input class="inp" id="dealFind" type="search" placeholder="Имя, телефон, № договора" autocomplete="off" oninput="renderClients()"/></div><div class="card" style="padding:0;overflow:auto"><div id="dealTable" class="tbl-wrap" role="region" aria-label="Список сделок"><div id="cList"><div class="loading"><div class="spin"></div></div></div></div></div></div>
 <div id="page-client" class="page" style="display:none"><button class="bback" onclick="goBackTo(S.prevPage||'clients')"><span data-glyph="back"></span>Назад</button><div id="cDetail"></div></div>
 
 
@@ -1981,7 +1981,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='31.12.2026 · сотрудники и история входов';
+const CRM_VERSION='31.12.2026 · касса и списки';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -2178,6 +2178,7 @@ const crmGlyphs={
   right:'m9 6 6 6-6 6',
   down:'m6 9 6 6 6-6',
   up:'m6 15 6-6 6 6',
+  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
   edit:'M15 5l4 4M4 20l4-1L20 7l-4-4L4 15Z',
   ok:'m4 12 5 5L20 6',
 };
@@ -2681,21 +2682,23 @@ function renderClients(){
   updateMobileFilterBadge();
   renderClientsPaged();
 }
-function sizeDealList(){
-  const box=field('dealTable'),hint=field('dealScrollHint');
-  if(!box||!box.getClientRects().length)return;
+function sizeListViewport(box){
+  if(!box?.getClientRects().length)return;
   if(window.matchMedia('(max-width:768px)').matches){
-    box.removeAttribute('tabindex');box.removeAttribute('aria-describedby');hint.hidden=true;return;
+    box.removeAttribute('tabindex');
+    box.style.removeProperty('--list-height');
+    return;
   }
   box.tabIndex=0;
-  hint.hidden=box.scrollWidth<=box.clientWidth+1;
-  if(!hint.hidden)box.setAttribute('aria-describedby','dealScrollHint');
-  else box.removeAttribute('aria-describedby');
-  const bottom=window.innerHeight;
-  const height=Math.max(108,bottom-box.getBoundingClientRect().top-12);
-  box.style.setProperty('--deal-list-height',height+'px');
+  const top=box.getBoundingClientRect().top+window.scrollY;
+  box.style.setProperty('--list-height',Math.max(108,window.innerHeight-top-12)+'px');
 }
-window.addEventListener('resize',sizeDealList);
+function resizeBaseLists(){
+  sizeListViewport(field('dealTable'));
+  sizeListViewport(field('pplList'));
+}
+window.addEventListener('resize',resizeBaseLists);
+document.fonts.ready.then(resizeBaseLists);
 function matchingDeals(cf){
   let list=S.clients.filter(c=>S.tab==='archive'?c.archived:!c.archived).map(c=>{const s=getStats(c),st=effStatus(c,s),mi=getMonthlyInfo(c);return{...c,_st:st,_bal:s.balance,_over:s.overdue,_mi:mi,_s:s};});
   // Сортировка по номеру договора (новые сверху)
@@ -2722,7 +2725,7 @@ function renderClientsPaged(){
   const container=document.getElementById('cList');
   const expanded=!!container.querySelector('.deal-mobile-totals[open]');
   patchList(container,clTableHtml(visible,list)+mobileDealTotals(list,expanded)+mobileCardsHtml(visible)+loadMoreBtn);
-  sizeDealList();
+  sizeListViewport(field('dealTable'));
   setupInfiniteScroll();
 }
 function loadMoreClients(){_clientsShown+=_clientsPageSize;renderClientsPaged();}
@@ -4612,6 +4615,7 @@ function renderPeopleList(el,list,all,search,nf){
   const clear=search.trim()?'<button class="btn bgh bsm" onclick="clearListSearch(\'peopleFind\')">Очистить поиск</button>':'';
   const reset=nf?'<button class="btn bgh bsm" style="margin-left:10px" onclick="S.PF={};renderPeople()">Сбросить фильтры</button>':'';
   patchList(el,'<div class="ppl-desk"><table class="ptbl"><thead>'+head+'</thead><tbody>'+(list.length?rows:'<tr><td colspan="'+(cols.length+1)+'" style="text-align:center;padding:32px;color:var(--t3)">'+empty+clear+reset+'</td></tr>')+'</tbody></table></div><div class="ppl-mob">'+(list.length?cards:'<div class="empty">'+empty+clear+(reset?'<div style="margin-top:12px">'+reset+'</div>':'')+'</div>')+'</div>'+(view.length<list.length?'<div class="scroll-sentinel" data-target="people"></div>':''));
+  sizeListViewport(el);
   setupInfiniteScroll();
 }
 // Удалить карточку клиента можно, только если у него нет сделок и он нигде не поручитель
@@ -5192,8 +5196,8 @@ function renderKassa(){
         <span class="sl">На картах/счетах ${uiIcon('sortDown')}</span><span class="sv">${rubText(cardBal)}</span>
         <span class="ss">${cards.length} ${invPlural(cards.length,'карта','карты','карт')}</span>
       </button>
-      <div id="bankWallets"${cardsExpanded?'':' hidden'}>${cardsList}</div>
-    </div>`;
+    </div>
+    <div id="bankWallets"${cardsExpanded?'':' hidden'}>${cardsList}</div>`;
   // Grid columns: 3 на компе, 1 на мобильном (одна под другой)
   if(window.matchMedia('(max-width:768px)').matches){
     el.style.gridTemplateColumns='1fr 1fr';
@@ -5208,7 +5212,7 @@ function renderKassa(){
     ops=ops.filter(o=>{const m=kMeta(o.type);return m.group===S.kTab;});
   }
   field('cashMatches').textContent='Операций по условиям · '+ops.length;
-  const thead='<thead><tr><th class="plain">Дата</th><th class="plain">Тип</th><th class="plain">Сумма</th><th class="plain">Счёт</th><th class="plain">Баланс после</th><th class="plain">Описание</th><th style="width:40px"></th></tr></thead>';
+  const thead='<thead><tr><th class="plain">Дата</th><th class="plain">Тип</th><th class="plain">Сумма</th><th class="plain">Счёт</th><th class="plain">Баланс после</th><th class="plain">Описание</th><th class="plain" aria-label="Действия" style="width:1%"></th></tr></thead>';
   if(!ops.length){document.getElementById('kList').innerHTML='<table class="tbl">'+thead+'<tbody><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--t3)">Ничего не найдено</td></tr></tbody></table>';return;}
   // Посчитаем балансы кошельков "после" каждой операции.
   // S.kassaOps отсортированы по date DESC. Построим хронологию ASC и пройдёмся.
@@ -5253,12 +5257,12 @@ function renderKassa(){
     const walletCell=o.walletTo?esc(wName(o.wallet,o.walletName))+' → '+esc(wName(o.walletTo,o.walletToName)):esc(wName(o.wallet,o.walletName));
     const bal=balanceAfter[o.id];
     const balCell=bal?'<span class="amt" style="font-size:var(--fs-xs)">'+fmt(bal.wallet)+' ₽</span><div style="font-size:var(--fs-xs);color:var(--t3)">общий: '+fmt(bal.total)+' ₽</div>':'';
-    const editIco=crmIcon('edit');
-    const delBtn=(!m.auto&&!o.auto)?'<td style="white-space:nowrap"><button class="ib ig" style="width:22px;height:22px;margin-right:4px" onclick="openKassaEdit(\''+o.id+'\')" title="Изменить">'+editIco+'</button><button class="ib ir" style="width:22px;height:22px" onclick="delKassaOp(\''+o.id+'\')" title="Удалить"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>':'<td></td>';
+    const actions=(!m.auto&&!o.auto)?`<button type="button" class="ib ig kcard-action" onclick="openKassaEdit('${o.id}');event.stopPropagation()" title="Изменить" aria-label="Изменить операцию">${crmIcon('edit',18)}</button><button type="button" class="ib ir kcard-action" onclick="delKassaOp('${o.id}');event.stopPropagation()" title="Удалить" aria-label="Удалить операцию">${crmIcon('trash',18)}</button>`:'';
+    const delBtn=actions?'<td><div class="cash-row-actions">'+actions+'</div></td>':'<td></td>';
     rows+='<tr><td style="color:var(--t2)">'+esc(d)+'</td><td><span class="badge '+m.color+'">'+m.name+'</span></td><td><span class="amt '+cl+'">'+sign+fmt(o.amount)+' ₽</span></td><td style="font-size:var(--fs-xs);color:var(--t2)">'+walletCell+'</td><td>'+balCell+'</td><td class="k-dsc" style="font-size:var(--fs-xs)"><div class="ut">'+kDescHtml(o,o.auto||m.auto,'')+'</div></td>'+delBtn+'</tr>';
     // Мобильная карточка
     if(d!==ldM){mobileCards+='<div class="kcard-day">'+d+'</div>';ldM=d;}
-    const delBtnM=(!m.auto&&!o.auto)?'<div class="kcard-actions"><button class="ib ig kcard-action" onclick="event.stopPropagation();openKassaEdit(\''+o.id+'\')" title="Изменить" aria-label="Изменить операцию">'+editIco+'</button><button class="ib ir kcard-action" onclick="event.stopPropagation();delKassaOp(\''+o.id+'\')" title="Удалить" aria-label="Удалить операцию"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>':'';
+    const delBtnM=actions?'<div class="kcard-actions">'+actions+'</div>':'';
     const balLine=bal?'<span class="kcard-bal">'+fmt(bal.wallet)+' ₽</span> · общий '+fmt(bal.total)+' ₽':'';
     const kc=kOpClient(o);
     mobileCards+='<div class="kcard'+(kc?' kcard-link" role="link" tabindex="0" onclick="openC(\''+kc+'\')':'')+'"><div class="kcard-top"><span class="badge '+m.color+'">'+m.name+'</span><span class="kcard-amount '+cl+'">'+sign+fmt(o.amount)+' ₽</span></div><div class="kcard-desc">'+kDescHtml(o,o.auto||m.auto,'—',1)+'</div><div class="kcard-bot"><div class="kcard-meta"><span>'+walletCell+'</span><span>'+balLine+'</span></div>'+delBtnM+'</div></div>';
