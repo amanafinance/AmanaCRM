@@ -12,7 +12,18 @@ function toggleCashFilters(show=field('cashFilters').hidden){
   field('cashFiltersButton').setAttribute('aria-expanded',String(show));
 }
 let cashPeriod={from:'',to:''};
-function cashFilteredOperations(){
+// Порядок един для остатков и обеих версий списка. Дата договора/оплаты
+// остаётся прежней. Для записей без истории используем исходное время.
+function cashChronology(operations){
+  return operations.map(op=>{
+    const date=opDate(op);
+    const day=/^\d{2}\.\d{2}\.\d{4}$/.test(op.dateStr)
+      ?op.dateStr.split('.').reverse().join('-'):date?dayKey(date):'';
+    return {op,day,time:Number(op.cashRecordedAt)||Number(date)||0};
+  }).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.time-b.time||
+    (a.op.id<b.op.id?-1:a.op.id>b.op.id?1:0)).map(x=>x.op);
+}
+function cashFilteredOperations(ordered=cashChronology(S.kassaOps).reverse()){
   const q=field('cashSearch').value.toLowerCase().trim().replace(/^№\s*/,'');
   uxOptions(field('cashWallet'),S.wallets.map(w=>[w.id,w.name+(w.archived?' · закрыт':'')]),'Все счета');
   uxOptions(field('cashType'),Object.keys(kTypeMeta).filter(k=>S.kTab==='all'||kMeta(k).group===S.kTab).map(k=>[k,kMeta(k).name]),'Все операции');
@@ -24,7 +35,7 @@ function cashFilteredOperations(){
   const count=[wallet,type,from||to].filter(Boolean).length;
   auditUI.filterCount('cashFiltersButton',count);
   const deals=q?new Map(S.clients.map(c=>[c.id,c])):null;
-  return S.kassaOps.filter(o=>{
+  return ordered.filter(o=>{
     if(wallet&&o.wallet!==wallet&&o.walletTo!==wallet||type&&type!==o.type)return false;
     if(from||to){
       const d=opDate(o),day=d&&dayKey(d);

@@ -6,6 +6,29 @@ export default async function(){
   try{
     await login(p);
     await p.evaluate(()=>{goTo('kassa');field('kPurchaseDebts').open=true;renderPurchaseDebts();});
+    check('Остатки за день, обратный порядок, следующий день и поиск',await p.evaluate(()=>{
+      const previous=S.kassaOps;
+      const row=(id,day,hour,cashRecordedAt,amount,wallet,type='payment_in')=>{
+        const date=new Date(2027,0,day,hour);
+        return {id,date,dateStr:fmtD(date),cashRecordedAt,amount,wallet,type,desc:id};
+      };
+      try{
+        S.kassaOps=[
+          row('second',1,12,5,12000,'w2'),
+          row('first',1,12,4,7300,'w1'),
+          {...row('transfer',1,19,2,116000,'source','transfer'),walletTo:'w1'},
+          row('cash',0,10,1,40750,'w1'),row('card',0,10,1,30790,'w2'),
+          row('start',0,10,1,116000,'source'),row('next',2,1,3,100,'w1')
+        ];
+        renderKassa();
+        const totals=selector=>Array.from(document.querySelectorAll(selector),el=>
+          el.textContent.replace(/\s/g,'').match(/общий:?(\d+)/)?.[1]).slice(0,4).join(',');
+        const expected='206940,206840,194840,187540';
+        if(totals('#kList .kcard')!==expected||totals('#kList tbody tr:not(.day-sep)')!==expected)return false;
+        field('cashSearch').value='first';renderKassa();
+        return totals('#kList .kcard')==='194840'&&parseNum(field('kList').querySelector('.kcard-bal').textContent)===164050;
+      }finally{S.kassaOps=previous;field('cashSearch').value='';renderKassa();}
+    }));
     const allDebts=await p.textContent('#kPurchaseDebtTotal');
     await p.fill('#debtSearch','№ 00002');
     check('33. Итог по найденным договорам отделён от общего долга',await p.evaluate(all=>{
@@ -41,6 +64,7 @@ export default async function(){
     let body;
     p.on('request',req=>{if(req.url().endsWith('/api/amana/commit'))body=req.postDataJSON();});
     await p.click('#koCommit');await p.waitForFunction(()=>purchasePaid('c1')===5000.25);
+    check('Время создания операции пришло с сервера',await p.evaluate(()=>Number.isFinite(purchasesOf('c1')[0].cashRecordedAt)));
     check('33. В запросе одно списание',body?.ops?.filter(o=>o.c==='kassaOps').length===1);
     check('33. Сумма списывается только с выбранного счёта',await p.evaluate(b=>{
       const calc=walletCalc();
@@ -66,8 +90,9 @@ export default async function(){
     await p.click('#cashFilters button[onclick="resetCashFilters()"]');
     check('32. Сброс убирает и предупреждение о периоде',await p.evaluate(()=>!cashPeriod.from&&!cashPeriod.to&&!field('cashFilters').querySelector('.bounds-issue,[aria-invalid=true]')));
     await p.click('#cashFiltersButton');
-    await p.fill('#cashSearch','00002');
-    check('32. Операции ищутся по договору во всей истории',await p.evaluate(()=>cashFilteredOperations().length===S.kassaOps.filter(o=>o.contractId==='00002'||o.desc?.includes('00002')).length&&cashFilteredOperations().some(o=>S.kassaOps.indexOf(o)>50)));
+    // У 12-го договора есть оплаты за прошлые месяцы даже до 4-го числа.
+    await p.fill('#cashSearch','00012');
+    check('32. Операции ищутся по договору во всей истории',await p.evaluate(()=>cashFilteredOperations().length===S.kassaOps.filter(o=>o.contractId==='00012'||o.desc?.includes('00012')).length&&cashFilteredOperations().some(o=>S.kassaOps.indexOf(o)>50)));
     // Вносим деньги на третий счёт через обычный перевод.
     const third=await p.evaluate(async()=>{
       field('newWallet').value='Вторая карта';await addWallet();

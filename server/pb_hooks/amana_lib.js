@@ -240,6 +240,12 @@ function commit(e, app) {
         }
         let rec = s.rec;
         if (!rec) { rec = new Record(tx.findCollectionByNameOrId(s.c)); rec.set('id', s.id); }
+        if (s.c === 'kassaOps' && req.mode !== 'restore') {
+          // Не сдвигать старые строки при редактировании, даже если нет журнала.
+          const stamp = s.existed ? s.orig.cashRecordedAt : now;
+          if (stamp) s.data.cashRecordedAt = stamp;
+          else delete s.data.cashRecordedAt;
+        }
         rec.set('data', s.data); rec.set('u', now); rec.set('d', dateMs(s.data));
         tx.save(rec);
         if ((s.c === 'wallets' || s.c === 'kassaOps') && !has(perms, 'v_kassa')) return;

@@ -1844,7 +1844,7 @@ div.overdue-group,.overdue-group summary{padding:12px 10px}
 <script src="./vendor/amana-ui/deals.js?v=3"></script>
 <script src="./vendor/amana-ui/payments.js?v=2"></script>
 <script src="./vendor/amana-ui/people.js?v=1"></script>
-<script src="./vendor/amana-ui/cash.js?v=3"></script>
+<script src="./vendor/amana-ui/cash.js?v=4"></script>
 <script>
 // ---------- STATE ----------
 // Пустой фильтр сделок (и «Контроля платежей» на телефоне)
@@ -1981,7 +1981,7 @@ function showConfirm(t,m,ok,options={}){
   document.getElementById('cfCancel').focus({preventScroll:true});
 }
 
-const CRM_VERSION='01.01.2027 · касса, списки и финансирование';
+const CRM_VERSION='02.01.2027 · порядок операций в кассе';
 // ---------- AUTH ----------
 let _inited=false;
 document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -5214,7 +5214,8 @@ function renderKassa(){
   }
   document.getElementById('kassaDate').textContent=S.kassaOps.length+' '+invPlural(S.kassaOps.length,'операция','операции','операций');
   renderRecon();renderIntegrity();
-  let ops=cashFilteredOperations();
+  const allOpsAsc=cashChronology(S.kassaOps);
+  let ops=cashFilteredOperations(allOpsAsc.slice().reverse());
   // Фильтр по группе (таб)
   if(S.kTab!=='all'){
     ops=ops.filter(o=>{const m=kMeta(o.type);return m.group===S.kTab;});
@@ -5223,12 +5224,6 @@ function renderKassa(){
   const thead='<thead><tr><th class="plain">Дата</th><th class="plain">Тип</th><th class="plain">Сумма</th><th class="plain">Счёт</th><th class="plain">Баланс после</th><th class="plain">Описание</th><th class="plain" aria-label="Действия" style="width:1%"></th></tr></thead>';
   if(!ops.length){document.getElementById('kList').innerHTML='<table class="tbl">'+thead+'<tbody><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--t3)">Ничего не найдено</td></tr></tbody></table>';return;}
   // Посчитаем балансы кошельков "после" каждой операции.
-  // S.kassaOps отсортированы по date DESC. Построим хронологию ASC и пройдёмся.
-  const allOpsAsc=S.kassaOps.slice().sort((a,b)=>{
-    const da=a.date?.toDate?a.date.toDate():new Date(a.date||0);
-    const db2=b.date?.toDate?b.date.toDate():new Date(b.date||0);
-    return da-db2;
-  });
   // Накопительные балансы по кошелькам (стартуем с 0 в начале истории)
   const walletRunning={};
   S.wallets.forEach(w=>{walletRunning[w.id]=0;});
