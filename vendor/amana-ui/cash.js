@@ -15,13 +15,14 @@ let cashPeriod={from:'',to:''};
 // Порядок един для остатков и обеих версий списка. Дата договора/оплаты
 // остаётся прежней. Для записей без истории используем исходное время.
 function cashChronology(operations){
+  // При совпадении времени сохраняем прежний порядок по ID в обратном списке.
   return operations.map(op=>{
     const date=opDate(op);
     const day=/^\d{2}\.\d{2}\.\d{4}$/.test(op.dateStr)
       ?op.dateStr.split('.').reverse().join('-'):date?dayKey(date):'';
     return {op,day,time:Number(op.cashRecordedAt)||Number(date)||0};
   }).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.time-b.time||
-    (a.op.id<b.op.id?-1:a.op.id>b.op.id?1:0)).map(x=>x.op);
+    (a.op.id<b.op.id?1:a.op.id>b.op.id?-1:0)).map(x=>x.op);
 }
 function cashFilteredOperations(ordered=cashChronology(S.kassaOps).reverse()){
   const q=field('cashSearch').value.toLowerCase().trim().replace(/^№\s*/,'');

@@ -30,7 +30,7 @@ async function fill(put,opts={}){
         bal[w]+=a;
       }
     }
-    const m1=new Date(now.getFullYear(),now.getMonth(),1,10);
+    const m1=new Date(now.getFullYear(),now.getMonth()-(opts.previousMonthExpense?1:0),1,10);
     await put('kassaOps/manual1',{type:'opex',amount:1000,wallet:'w1',walletName:'Наличные',desc:'Тест',date:Timestamp.fromDate(m1),dateStr:f(m1),auto:false});bal.w1-=1000;
     if(opts.investors!==false){
       const m3=new Date(now.getFullYear(),now.getMonth()-3,1,12);

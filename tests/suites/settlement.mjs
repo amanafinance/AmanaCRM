@@ -1,6 +1,7 @@
 import {device,reseed,login,noErrors,check,PB_URL,pbAdmin} from '../lib.mjs';
 export default async function(){
-  await reseed();
+  // До 4-го числа текущий месяц без оплат. Для сценария без убытка расход относится к прошлому месяцу.
+  await reseed({previousMonthExpense:true});
   const docs=[{c:'invOps',id:'profit1',data:{invId:'INV1',depId:'dep1',type:'profit',amount:15500.60,auto:true,date:{$date:new Date(Date.now()-86400000).toISOString()}}}];
   const now=new Date(),date=day=>({$date:new Date(now.getFullYear(),now.getMonth()-3,day,12).toISOString()});
   docs.push({c:'invOps',id:'dep2',data:{type:'deposit',invId:'INV1',amount:500000,pct:50,date:date(1)}},
